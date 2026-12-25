@@ -4405,8 +4405,8 @@ const App: React.FC = () => {
   };
   const handleStaleRevisionRefusal = () => {
     setIsSubmitting(false);
-    toast('The agent revised the plan', {
-      description: 'Review the new version, then decide again.',
+    toast('Agent 修订了计划', {
+      description: '请审阅新版本，然后重新做出决定。',
     });
     planRevisions.refreshNow();
   };
@@ -6643,13 +6643,13 @@ const App: React.FC = () => {
       ? [
           {
             id: 'feedback',
-            label: 'Send feedback to bot',
+            label: '向机器人发送反馈',
             onSelect: handleCallbackFeedback,
             disabled: compactActionBusy || !callbackShareUrlReady,
           },
           {
             id: 'approve',
-            label: 'Approve design',
+            label: '批准设计',
             onSelect: handleCallbackApprove,
             disabled: compactActionBusy || !callbackShareUrlReady,
           },
@@ -6707,7 +6707,7 @@ const App: React.FC = () => {
                       : feedbackAnnotationCount > 0
                         ? `${feedbackAnnotationCount} annotation${feedbackAnnotationCount === 1 ? '' : 's'}`
                         : hasFeedbackToSend
-                          ? 'Edited document'
+                          ? '已编辑文档'
                           : undefined,
                     onSelect: submitPrimaryDecision,
                     disabled: compactActionBusy,
@@ -6762,12 +6762,12 @@ const App: React.FC = () => {
     : feedbackAnnotationCount > 0
       ? `${feedbackAnnotationCount} annotation${feedbackAnnotationCount === 1 ? '' : 's'} ${feedbackAnnotationCount === 1 ? 'is' : 'are'} ready.`
       : hasReviewDocumentChanges
-        ? 'Document edits are ready to send with your review.'
+        ? '文档编辑已准备好随你的审阅一起发送。'
         : compactCanApprove
           ? annotateMode && !gate
-            ? 'No feedback added. You can finish or keep reviewing.'
-            : 'No feedback added. You can approve or keep reviewing.'
-          : 'No feedback added. You can keep reviewing or close the session.';
+            ? '尚未添加反馈。你可以完成或继续审阅。'
+            : '尚未添加反馈。你可以批准或继续审阅。'
+          : '尚未添加反馈。你可以继续审阅或关闭会话。';
   const compactRowsFromDecisionSpec = isApiMode && (!linkedDocHook.isActive || annotateMode)
     && !archive.archiveMode && !goalSetupMode && compactReviewActions.length > 0;
   const compactPrimaryReviewActionId: CompactPlanReviewAction['id'] | undefined =
@@ -6787,7 +6787,7 @@ const App: React.FC = () => {
         ...(!goalSetupMode
           ? [{
               id: 'annotations' as const,
-              label: 'Annotations',
+              label: '批注',
               subtitle: feedbackAnnotationCount > 0
                 ? `${feedbackAnnotationCount} item${feedbackAnnotationCount === 1 ? '' : 's'}`
                 : undefined,
@@ -6797,7 +6797,7 @@ const App: React.FC = () => {
         ...(!goalSetupMode && canUseAI
           ? [{
               id: 'ai' as const,
-              label: 'Ask AI',
+              label: '询问 AI',
               subtitle: aiMessages.length > 0
                 ? `${aiMessages.length} message${aiMessages.length === 1 ? '' : 's'}`
                 : undefined,
@@ -6807,12 +6807,12 @@ const App: React.FC = () => {
         ...(compactReviewActions.length > 0
           ? [{
               id: 'review' as const,
-              label: 'Review and finish',
+              label: '审阅并完成',
               subtitle: hasFeedbackToSend
-                ? 'Feedback ready'
+                ? '反馈已就绪'
                 : compactCanApprove
-                  ? 'Approve or send feedback'
-                  : 'Close when finished',
+                  ? '批准或发送反馈'
+                  : '完成后关闭',
               onSelect: () => openCompactPlanSurface('review'),
             }]
           : compactModeActions),
@@ -7449,7 +7449,7 @@ const App: React.FC = () => {
           <CompactPlanStage
             id="pn-compact-plan-annotations"
             closing={annotationsPresence.closing}
-            title="Annotations"
+            title="批注"
             subtitle={compactDocumentTitle}
             count={feedbackAnnotationCount}
             onClose={closeCompactPlanSurface}
@@ -7464,7 +7464,7 @@ const App: React.FC = () => {
           <CompactPlanStage
             id="pn-compact-plan-ai"
             closing={aiPresence.closing}
-            title="Ask AI"
+            title="询问 AI"
             subtitle={compactDocumentTitle}
             count={aiMessages.length}
             onClose={closeCompactPlanSurface}
@@ -7479,7 +7479,7 @@ const App: React.FC = () => {
           <CompactPlanStage
             id="pn-compact-plan-review"
             animated={false}
-            title="Review"
+            title="审阅"
             subtitle={compactDocumentTitle}
             onClose={closeCompactPlanSurface}
           >
@@ -8096,21 +8096,21 @@ const App: React.FC = () => {
           isOpen={showSourceFileEditWarning}
           onClose={closeSourceFileEditWarning}
           onConfirm={confirmSourceFileEditWarning}
-          title={sourceFileEditWarningAction === 'close' ? 'Unsaved File Edits' : "File Edits Won't Be Sent"}
+          title={sourceFileEditWarningAction === 'close' ? '未保存的文件编辑' : "文件编辑不会被发送"}
           message={
             sourceFileEditWarningAction === 'close'
-              ? <>You have unsaved file edits. They are not saved to disk and will be lost if you close this session.</>
-              : <>You have unsaved file edits. They are not saved to disk, and {agentName} won't get them if you {sourceFileEditWarningAction === 'approve' ? 'approve' : 'send feedback'}.</>
+              ? <>你有未保存的文件编辑。它们尚未保存到磁盘，关闭此会话后将丢失。</>
+              : <>你有未保存的文件编辑。它们尚未保存到磁盘，并且 {agentName} 将不会在你{sourceFileEditWarningAction === 'approve' ? '批准' : '发送反馈'}时收到它们。</>
           }
-          subMessage="Save or discard the file edits first if you want Plannotator to keep them."
+          subMessage="如果希望 Plannotator 保留这些文件编辑，请先保存或丢弃。"
           confirmText={
             sourceFileEditWarningAction === 'approve'
-              ? 'Approve Anyway'
+              ? '仍然批准'
               : sourceFileEditWarningAction === 'close'
-                ? 'Close Anyway'
-                : 'Send Anyway'
+                ? '仍然关闭'
+                : '仍然发送'
           }
-          cancelText="Cancel"
+          cancelText="取消"
           variant="warning"
           showCancel
         />
@@ -8169,7 +8169,7 @@ const App: React.FC = () => {
             title={compactConfirmItem.confirm.title}
             message={compactConfirmItem.confirm.message}
             confirmText={compactConfirmItem.confirm.confirmText}
-            cancelText="Cancel"
+            cancelText="取消"
             variant="warning"
             showCancel
           />

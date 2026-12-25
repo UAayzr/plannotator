@@ -179,7 +179,7 @@ export interface DecisionPlatformInput {
   selfRequestChangesBlocked?: boolean;
 }
 
-export const DECISION_NOTE_PLACEHOLDER = 'Add a note...';
+export const DECISION_NOTE_PLACEHOLDER = '添加备注…';
 
 function annotationNoun(count: number): string {
   return count === 1 ? 'annotation' : 'annotations';
@@ -201,13 +201,13 @@ function buildEmptySpec(input: DecisionSpecInput, approvalFlow: boolean): Decisi
   const positive: DecisionMenuItem | null = approvalFlow && input.approvalNotesSupported
     ? {
         id: 'note-with-approval',
-        label: 'Approve with a note…',
-        subtitle: 'Approve and send a short note with it',
+        label: '批准并备注…',
+        subtitle: '批准并附带一条简短备注',
         tone: 'success',
         icon: 'check',
         composer: {
-          title: 'Approve with a note',
-          actionLabel: 'Approve and send note',
+          title: '批准并备注',
+          actionLabel: '批准并发送备注',
           tone: 'success',
           icon: 'check',
           placeholder: DECISION_NOTE_PLACEHOLDER,
@@ -219,14 +219,14 @@ function buildEmptySpec(input: DecisionSpecInput, approvalFlow: boolean): Decisi
     ? {
         id: 'request-changes',
         // Frozen copy (maintainer-approved): 'Request changes…'.
-        label: 'Request changes…',
-        subtitle: 'Write overall feedback, sent as a change request',
+        label: '请求修改…',
+        subtitle: '写下总体反馈，作为修改请求发送',
         tone: 'primary',
         icon: 'send',
         dividerBefore: positive !== null,
         composer: {
-          title: 'Request changes',
-          actionLabel: 'Send as feedback',
+          title: '请求修改',
+          actionLabel: '作为反馈发送',
           tone: 'primary',
           icon: 'send',
           placeholder: DECISION_NOTE_PLACEHOLDER,
@@ -256,8 +256,8 @@ function buildEmptySpec(input: DecisionSpecInput, approvalFlow: boolean): Decisi
       ? {
           id: 'primary',
           // Frozen copy (maintainer-approved): 'Approve'.
-          label: 'Approve',
-          title: 'Approve: no changes requested',
+          label: '批准',
+          title: '批准：未请求修改',
           tone: 'success',
           icon: 'check',
         }
@@ -487,7 +487,7 @@ function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformI
 }
 
 /** Frozen label (owner-approved mock): the plan primary when only answers are ready. */
-const SEND_ANSWERS = 'Send answers';
+const SEND_ANSWERS = '发送回答';
 /** The longest agent name the Approve primary carries before it is cut. */
 const APPROVE_TARGET_MAX = 24;
 
@@ -527,7 +527,7 @@ function planFeedbackPhrase(count: number, plan: DecisionPlanInput): { text: str
 function decideInHostItem(agentName: string, confirm?: DecisionConfirm): DecisionMenuItem {
   return {
     id: 'decide-in-host',
-    label: `Decide in ${agentName} instead`,
+    label: `改为在 ${agentName} 中决定`,
     subtitle: '',
     tone: 'primary',
     icon: 'handover',
@@ -564,17 +564,17 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
   }
 
   const { text: what, plural } = planFeedbackPhrase(input.count, plan);
-  const sendLabel = plan.answersOnly ? SEND_ANSWERS : 'Send Feedback';
+  const sendLabel = plan.answersOnly ? SEND_ANSWERS : '发送反馈';
   const items: DecisionMenuItem[] = [
     {
       id: 'note-with-feedback',
-      label: plan.answersOnly ? 'Send answers with a note…' : 'Send with a note…',
+      label: plan.answersOnly ? '发送回答并备注…' : '发送并备注…',
       subtitle: `Add an overall note on top of your ${what}`,
       tone: 'primary',
       icon: 'send',
       composer: {
-        title: 'Send with a note',
-        actionLabel: plan.answersOnly ? 'Send answers with note' : 'Send feedback with note',
+        title: '发送并备注',
+        actionLabel: plan.answersOnly ? '发送回答并备注' : '发送反馈并备注',
         tone: 'primary',
         icon: 'send',
         placeholder: DECISION_NOTE_PLACEHOLDER,
@@ -586,7 +586,7 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     items.push({
       id: 'approve-with-notes',
       // Frozen copy (maintainer-approved): 'Approve with notes'.
-      label: `Approve with notes${target}`,
+      label: `批准并备注${target}`,
       subtitle: `Approve; your ${what} ${plural ? 'ride' : 'rides'} along as non-blocking guidance`,
       tone: 'success',
       icon: 'check',
@@ -601,25 +601,25 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     // told), different words.
     items.push({
       id: 'discard-and-finish',
-      label: 'Approve without telling the agent…',
-      subtitle: "Already on disk; the agent isn't told. Asks to confirm",
+      label: '批准但不告知 Agent…',
+      subtitle: '更改已在磁盘上；不会告知 Agent。需要确认',
       tone: 'destructive',
       icon: 'check',
       dividerBefore: !input.approvalNotesSupported,
       confirm: {
-        title: 'Approve without telling the agent?',
+        title: '批准但不告知 Agent？',
         message: plan.savedFilesOnly,
         // Frozen copy (maintainer-approved): 'Discard & approve' is the
         // discard confirm's; this one discards nothing.
-        confirmText: 'Approve',
+        confirmText: '批准',
       },
     });
   } else items.push({
     id: 'discard-and-finish',
     label: `Approve, discard ${what}…`,
     subtitle: input.approvalNotesSupported
-      ? 'Asks to confirm: nothing is sent'
-      : `${plan.agentName} can't take notes on approval; asks to confirm`,
+      ? '需要确认：不会发送任何内容'
+      : `${plan.agentName} 不接受批准时的备注；需要确认`,
     tone: 'destructive',
     icon: 'check',
     dividerBefore: !input.approvalNotesSupported,
@@ -629,16 +629,16 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
         ? `Approving without ${pronoun} tells the agent no changes are needed.`
         : `${plan.agentName} doesn't take feedback on approval, so your ${what} would be lost. To send ${pronoun}, use ${sendLabel}.`,
       // Frozen copy (maintainer-approved): 'Discard & approve'.
-      confirmText: 'Discard & approve',
+      confirmText: '丢弃并批准',
     },
   });
   if (plan.hostDialogApproval) {
     // Claude Code's dialog takes no comments: the close warning the
     // annotation session's Close raises, and nothing is sent.
     items.push(decideInHostItem(plan.agentName, {
-      title: "Feedback Won't Be Sent",
+      title: '不会发送反馈',
       message: plan.savedFilesOnly ?? `You have ${what} that will be lost if you close. To send ${pronoun}, use ${sendLabel} instead.`,
-      confirmText: 'Close Anyway',
+      confirmText: '仍然关闭',
     }));
   }
 
@@ -649,17 +649,17 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
           // Frozen copy (owner-approved mock): 'Send answers'.
           label: SEND_ANSWERS,
           mobileLabel: SEND_ANSWERS,
-          title: 'Send your answers to the agent',
+          title: '将你的回答发送给 Agent',
           tone: 'primary',
           icon: 'send',
         }
       : {
           id: 'primary',
           // Frozen copy (maintainer-approved): 'Send Feedback'.
-          label: 'Send Feedback',
-          shortLabel: 'Send',
-          mobileLabel: 'Send feedback',
-          title: 'Send your feedback to the agent',
+          label: '发送反馈',
+          shortLabel: '发送',
+          mobileLabel: '发送反馈',
+          title: '将你的反馈发送给 Agent',
           tone: 'primary',
           icon: 'send',
         },
