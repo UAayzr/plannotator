@@ -145,7 +145,7 @@ export const DecisionNoteField: React.FC<DecisionNoteFieldProps> = ({
   onTextChange,
   onSubmit,
   onCancel,
-  placeholder = 'Add a note...',
+  placeholder = '添加备注…',
   disabled = false,
   autoFocus = true,
   enterSubmits = false,
@@ -690,7 +690,7 @@ export const DecisionControl: React.FC<DecisionControlProps> = ({
           title={confirmItem.confirm.title}
           message={confirmItem.confirm.message}
           confirmText={confirmItem.confirm.confirmText}
-          cancelText="Cancel"
+          cancelText="取消"
           variant="warning"
           showCancel
         />

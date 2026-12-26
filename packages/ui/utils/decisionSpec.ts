@@ -182,7 +182,7 @@ export interface DecisionPlatformInput {
 export const DECISION_NOTE_PLACEHOLDER = '添加备注…';
 
 function annotationNoun(count: number): string {
-  return count === 1 ? 'annotation' : 'annotations';
+  return count === 1 ? '条批注' : '条批注';
 }
 
 /**
@@ -237,14 +237,14 @@ function buildEmptySpec(input: DecisionSpecInput, approvalFlow: boolean): Decisi
         // Same id and route as the old change request (plain /api/feedback,
         // no approval framing) — only the copy is new. Free prose, NOT frozen.
         id: 'request-changes',
-        label: 'Send a note…',
-        subtitle: 'Write a note and send it as feedback',
+        label: '发送备注…',
+        subtitle: '写下备注并作为反馈发送',
         tone: 'primary',
         icon: 'send',
         dividerBefore: false,
         composer: {
-          title: 'Send a note',
-          actionLabel: 'Send as feedback',
+          title: '发送备注',
+          actionLabel: '作为反馈发送',
           tone: 'primary',
           icon: 'send',
           placeholder: DECISION_NOTE_PLACEHOLDER,
@@ -264,8 +264,8 @@ function buildEmptySpec(input: DecisionSpecInput, approvalFlow: boolean): Decisi
       : {
           id: 'primary',
           // Frozen copy (maintainer-approved): 'Done'.
-          label: 'Done',
-          title: 'Finish: records that you reviewed with no feedback',
+          label: '完成',
+          title: '完成：记录你已审阅且无反馈',
           // Maintainer ruling (post-demo): Done without a gate is a positive
           // finish, NOT an approval — no success tone, no check icon, so it
           // can never be mistaken for the gate/review Approve.
@@ -286,16 +286,16 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
   const items: DecisionMenuItem[] = [
     {
       id: 'note-with-feedback',
-      label: 'Send with a note…',
+      label: '发送并备注…',
       subtitle:
         count > 0
-          ? `Add an overall note on top of your ${count} ${noun}`
-          : 'Add an overall note on top of your feedback',
+          ? `在你的${count}${noun}基础上添加一条总体备注`
+          : '在你的反馈基础上添加一条总体备注',
       tone: 'primary',
       icon: 'send',
       composer: {
-        title: 'Send with a note',
-        actionLabel: 'Send feedback with note',
+        title: '发送并备注',
+        actionLabel: '发送反馈并备注',
         tone: 'primary',
         icon: 'send',
         placeholder: DECISION_NOTE_PLACEHOLDER,
@@ -315,11 +315,11 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
     items.push({
       id: 'approve-with-notes',
       // Frozen copy (maintainer-approved): 'Approve with notes'.
-      label: 'Approve with notes',
+      label: '批准并备注',
       subtitle:
         count > 0
-          ? `Approve; your ${count} ${noun} ride along as non-blocking guidance`
-          : 'Approve; your edits and attachments ride along as non-blocking guidance',
+          ? `批准；你的${count}${noun}将作为非阻塞指导一并提交`
+          : '批准；你的编辑和附件将作为非阻塞指导一并提交',
       tone: 'success',
       icon: 'check',
       dividerBefore: dividerPending,
@@ -334,9 +334,9 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
     items.push({
       id: 'discard-and-finish',
       label: approvalFlow
-        ? `Approve, discard ${count} ${noun}…`
-        : `Done, discard ${count} ${noun}…`,
-      subtitle: 'Asks to confirm: the annotations are not sent',
+        ? `批准并丢弃${count}${noun}…`
+        : `完成并丢弃${count}${noun}…`,
+      subtitle: '需要确认：不会发送这些批注',
       tone: 'destructive',
       icon: 'check',
       dividerBefore: dividerPending,
@@ -345,18 +345,18 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
       // Free prose, NOT frozen.
       confirm: approvalFlow
         ? {
-            title: `Discard ${count} ${noun} and approve?`,
+            title: `丢弃${count}${noun}并批准？`,
             message:
-              'These annotations are change requests, including any from other tools. Approving without them tells the agent no changes are needed.',
+              '这些批注是修改请求，包括来自其他工具的批注。不附带这些批注就批准，会告知 Agent 无需更改。',
             // Frozen copy (maintainer-approved): 'Discard & approve'.
-            confirmText: 'Discard & approve',
+            confirmText: '丢弃并批准',
           }
         : {
-            title: `Discard ${count} ${noun} and finish?`,
+            title: `丢弃${count}${noun}并完成？`,
             message:
-              'These annotations are change requests, including any from other tools. Finishing without them sends a positive review record; any direct edits still ride along.',
+              '这些批注是修改请求，包括来自其他工具的批注。不附带这些批注就完成，会发送一条正面审阅记录；直接编辑仍会一并发送。',
             // Frozen copy (maintainer-approved): 'Discard & finish'.
-            confirmText: 'Discard & finish',
+            confirmText: '丢弃并完成',
           },
     });
   }
@@ -365,10 +365,10 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
     primary: {
       id: 'primary',
       // Frozen copy (maintainer-approved): 'Send Feedback'.
-      label: 'Send Feedback',
-      shortLabel: 'Send',
-      mobileLabel: 'Send feedback',
-      title: 'Send your feedback to the agent',
+      label: '发送反馈',
+      shortLabel: '发送',
+      mobileLabel: '发送反馈',
+      title: '将你的反馈发送给 Agent',
       tone: 'primary',
       icon: 'send',
     },
@@ -385,25 +385,25 @@ function buildFeedbackSpec(input: DecisionSpecInput, approvalFlow: boolean): Dec
  */
 function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformInput): DecisionSpec {
   const { selfAuthored } = platform;
-  const noun = platform.mrLabel === 'MR' ? 'merge request' : 'pull request';
+  const noun = platform.mrLabel === 'MR' ? '合并请求' : '拉取请求';
   // Frozen copy (maintainer-approved): the self-approval mute reason.
-  const selfReason = `You can't approve your own ${noun} on ${platform.label}.`;
-  const selfReasonShort = `You can't approve your own ${platform.mrLabel}`;
+  const selfReason = `你无法在 ${platform.label} 上批准自己的${noun}。`;
+  const selfReasonShort = `你无法批准自己的 ${platform.mrLabel}`;
   const requestChangesUnsupported = platform.requestChangesSupported === false;
   // GitHub refuses REQUEST_CHANGES on your own PR, exactly like APPROVE.
   const requestChangesMuted = selfAuthored
     && platform.requestChangesSupported === true
     && platform.selfRequestChangesBlocked !== false;
-  const selfRequestChangesShort = `You can't request changes on your own ${platform.mrLabel}`;
-  const postsAsComment = `Posts as a comment; ${platform.label} has no request-changes review`;
+  const selfRequestChangesShort = `你无法请求修改自己的 ${platform.mrLabel}`;
+  const postsAsComment = `以评论形式发布；${platform.label} 不支持请求修改审阅`;
 
   if (!input.hasFeedback) {
     return {
       primary: {
         id: 'primary',
         // Frozen copy (maintainer-approved): 'Approve'.
-        label: 'Approve',
-        title: selfAuthored ? selfReason : 'Approve: no changes needed',
+        label: '批准',
+        title: selfAuthored ? selfReason : '批准：无需更改',
         tone: 'success',
         icon: 'check',
         ...(selfAuthored ? { muted: true } : {}),
@@ -413,10 +413,10 @@ function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformI
           id: 'note-with-approval',
           // Approved design (PR6 detail confirmed): the empty-state platform
           // menu is "Approve with a comment…" + "Request changes…".
-          label: 'Approve with a comment…',
+          label: '批准并评论…',
           subtitle: selfAuthored
             ? selfReasonShort
-            : 'Opens the submission dialog; the comment rides the review body',
+            : '打开提交对话框；评论会随审阅正文一起提交',
           tone: 'success',
           icon: 'check',
           ...(selfAuthored ? { muted: true } : {}),
@@ -424,12 +424,12 @@ function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformI
         {
           id: 'request-changes',
           // Frozen copy (maintainer-approved): 'Request changes…'.
-          label: 'Request changes…',
+          label: '请求修改…',
           subtitle: requestChangesMuted
             ? selfRequestChangesShort
             : requestChangesUnsupported
               ? postsAsComment
-              : 'Overall feedback, zero line comments, via the dialog',
+              : '通过对话框发送总体反馈，不含行内评论',
           tone: 'primary',
           icon: 'send',
           dividerBefore: true,
@@ -440,8 +440,8 @@ function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformI
         ...(requestChangesMuted
           ? [{
               id: 'note-with-feedback' as const,
-              label: 'Comment…',
-              subtitle: 'Overall feedback as a neutral comment, via the dialog',
+              label: '评论…',
+              subtitle: '通过对话框以中立评论发送总体反馈',
               tone: 'primary' as const,
               icon: 'send' as const,
             }]
@@ -454,30 +454,30 @@ function buildPlatformSpec(input: DecisionSpecInput, platform: DecisionPlatformI
     primary: {
       id: 'primary',
       // Frozen copy (maintainer-approved): 'Post Comments'.
-      label: 'Post Comments',
-      shortLabel: 'Post',
-      mobileLabel: 'Post comments',
-      title: `Post review to ${platform.label}`,
+      label: '发布评论',
+      shortLabel: '发布',
+      mobileLabel: '发布评论',
+      title: `将审阅发布到 ${platform.label}`,
       tone: 'primary',
       icon: 'send',
     },
     items: [
       {
         id: 'approve-with-notes',
-        label: 'Approve with comments…',
-        subtitle: selfAuthored ? selfReasonShort : 'Submission dialog in approve mode',
+        label: '批准并附带评论…',
+        subtitle: selfAuthored ? selfReasonShort : '以批准模式打开提交对话框',
         tone: 'success',
         icon: 'check',
         ...(selfAuthored ? { muted: true } : {}),
       },
       {
         id: 'note-with-feedback',
-        label: 'Post comments, then…',
+        label: '发布评论，然后…',
         subtitle: requestChangesUnsupported
           ? postsAsComment
           : requestChangesMuted
-            ? `Posts as a neutral comment; you can't request changes on your own ${platform.mrLabel}`
-            : 'Request changes or stay neutral, chosen in the dialog',
+            ? `以中立评论发布；你无法请求修改自己的 ${platform.mrLabel}`
+            : '在对话框中选择请求修改或保持中立',
         tone: 'primary',
         icon: 'send',
         dividerBefore: true,
@@ -508,14 +508,14 @@ function planFeedbackPhrase(count: number, plan: DecisionPlanInput): { text: str
   const answers = Math.min(Math.max(plan.answers, 0), Math.max(count, 0));
   const others = Math.max(count, 0) - answers;
   const parts = [
-    answers > 0 ? `${answers} answer${answers === 1 ? '' : 's'}` : '',
-    others > 0 ? `${others} ${annotationNoun(others)}` : '',
-    plan.directEdits ? 'direct edits' : '',
+    answers > 0 ? `${answers}条回答` : '',
+    others > 0 ? `${others}${annotationNoun(others)}` : '',
+    plan.directEdits ? '直接编辑' : '',
   ].filter(Boolean);
-  if (parts.length === 0) return { text: 'feedback', plural: false };
+  if (parts.length === 0) return { text: '反馈', plural: false };
   const text = parts.length === 1
     ? parts[0]
-    : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+    : `${parts.slice(0, -1).join('、')}和${parts[parts.length - 1]}`;
   return { text, plural: parts.length > 1 || answers + others > 1 || plan.directEdits };
 }
 
@@ -551,7 +551,7 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     answers: 0,
     directEdits: false,
     answersOnly: false,
-    agentName: 'The agent',
+    agentName: 'Agent',
   };
   const target = approveTargetSuffix(plan.approveTarget);
 
@@ -569,7 +569,7 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     {
       id: 'note-with-feedback',
       label: plan.answersOnly ? '发送回答并备注…' : '发送并备注…',
-      subtitle: `Add an overall note on top of your ${what}`,
+      subtitle: `在你的${what}基础上添加一条总体备注`,
       tone: 'primary',
       icon: 'send',
       composer: {
@@ -587,14 +587,14 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
       id: 'approve-with-notes',
       // Frozen copy (maintainer-approved): 'Approve with notes'.
       label: `批准并备注${target}`,
-      subtitle: `Approve; your ${what} ${plural ? 'ride' : 'rides'} along as non-blocking guidance`,
+      subtitle: `批准；你的${what}${plural ? '都' : ''}将作为非阻塞指导一并提交`,
       tone: 'success',
       icon: 'check',
       dividerBefore: true,
     });
   }
 
-  const pronoun = plural ? 'them' : 'it';
+  const pronoun = plural ? '它们' : '它';
   if (plan.savedFilesOnly) {
     // Nothing is lost on approval: the changes stay on disk. Same confirm
     // (one click away from a plain Approve would hide that the agent is not
@@ -616,7 +616,7 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     });
   } else items.push({
     id: 'discard-and-finish',
-    label: `Approve, discard ${what}…`,
+    label: `批准并丢弃${what}…`,
     subtitle: input.approvalNotesSupported
       ? '需要确认：不会发送任何内容'
       : `${plan.agentName} 不接受批准时的备注；需要确认`,
@@ -624,10 +624,10 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     icon: 'check',
     dividerBefore: !input.approvalNotesSupported,
     confirm: {
-      title: `Discard ${what} and approve?`,
+      title: `丢弃${what}并批准？`,
       message: input.approvalNotesSupported
-        ? `Approving without ${pronoun} tells the agent no changes are needed.`
-        : `${plan.agentName} doesn't take feedback on approval, so your ${what} would be lost. To send ${pronoun}, use ${sendLabel}.`,
+        ? `不附带${pronoun}批准，即告知 Agent 无需更改。`
+        : `${plan.agentName} 不接受批准时的反馈，因此你的${what}将会丢失。若要发送${pronoun}，请使用${sendLabel}。`,
       // Frozen copy (maintainer-approved): 'Discard & approve'.
       confirmText: '丢弃并批准',
     },
@@ -637,7 +637,7 @@ function buildPlanSpec(input: DecisionSpecInput): DecisionSpec {
     // annotation session's Close raises, and nothing is sent.
     items.push(decideInHostItem(plan.agentName, {
       title: '不会发送反馈',
-      message: plan.savedFilesOnly ?? `You have ${what} that will be lost if you close. To send ${pronoun}, use ${sendLabel} instead.`,
+      message: plan.savedFilesOnly ?? `你有${what}，关闭后会丢失。若要发送${pronoun}，请改用${sendLabel}。`,
       confirmText: '仍然关闭',
     }));
   }
