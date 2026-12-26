@@ -3,20 +3,20 @@ import { createShortcutScopeHook } from '../runtime';
 
 export const annotateSidebarShortcuts = defineShortcutScope({
   id: 'annotate-sidebar',
-  title: 'Annotate Sidebar',
+  title: '批注侧边栏',
   shortcuts: {
     toggleContents: {
-      description: 'Toggle Contents sidebar',
+      description: '切换目录侧边栏',
       bindings: ['Mod+B'],
-      section: 'Sidebar',
+      section: '侧边栏',
       displayOrder: 10,
       preventDefault: true,
     },
     toggleFiles: {
-      description: 'Toggle Files sidebar',
+      description: '切换文件侧边栏',
       bindings: ['Mod+Shift+B'],
-      section: 'Sidebar',
-      hint: 'Available when the Files tab is shown.',
+      section: '侧边栏',
+      hint: '显示文件标签页时可用。',
       displayOrder: 20,
       preventDefault: true,
     },
