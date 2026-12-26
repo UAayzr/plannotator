@@ -336,7 +336,7 @@ function AgentToolSettingRow({ setting, onChange }: {
         description={
           locked
             ? `由环境变量 PLANNOTATOR_AGENT_TOOL 设置，因此此处固定为${setting.enabled ? '开启' : '关闭'}。`
-            : `${agentToolHostName(setting.host)} can open reviews itself and keep working. ${agentToolCostNote(setting.host)} Applies from ${agentToolAppliesWhen(setting.host)}.`
+            : `${agentToolHostName(setting.host)} 可以自行打开审阅并继续工作。${agentToolCostNote(setting.host)}从${agentToolAppliesWhen(setting.host)}起生效。`
         }
       />
       {error && (

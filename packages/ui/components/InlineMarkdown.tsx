@@ -565,7 +565,7 @@ const HostResolvedMedia: React.FC<{ src: string; alt: string; writtenSrc: string
   return (
     <>
       {failed && (
-        <span key="unavailable" className={`${UNAVAILABLE_IMAGE_CLASS} annotation-exclude`} title={`${noun} could not be loaded`} data-image-unavailable="">
+        <span key="unavailable" className={`${UNAVAILABLE_IMAGE_CLASS} annotation-exclude`} title={`${noun}无法加载`} data-image-unavailable="">
           {alt || noun}
         </span>
       )}

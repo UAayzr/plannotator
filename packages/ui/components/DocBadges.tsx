@@ -225,7 +225,7 @@ export const DocBadges: React.FC<DocBadgesProps> = ({
                 onClick={linkedDocInfo.onBack}
                 className="rounded-sm text-[9px] font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                Close
+                关闭
               </button>
             )}
             {/* The hover text is the whole path, so it shows whether or not the name is cut. */}

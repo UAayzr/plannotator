@@ -454,7 +454,7 @@ export const AnnotationPanel: React.FC<PanelProps> = ({
                   onClick={onOtherFileAnnotationsClick}
                   className="px-3 pb-2 text-[10px] text-primary/70 hover:text-primary transition-colors cursor-pointer"
                 >
-                  +{otherFileAnnotations.count} in {otherFileAnnotations.files} other file{otherFileAnnotations.files === 1 ? '' : 's'}
+                  +{otherFileAnnotations.count} 条，位于其他 {otherFileAnnotations.files} {otherFileAnnotations.files === 1 ? '个文件' : '个文件'}
                 </button>
               </HostTitle>
             )
@@ -479,7 +479,7 @@ export const AnnotationPanel: React.FC<PanelProps> = ({
             onClick={onOtherFileAnnotationsClick}
             className="min-h-11 flex-shrink-0 border-b border-border/50 px-3 text-left text-xs text-primary/80 active:bg-muted"
           >
-            {otherFileAnnotations.count} more in {otherFileAnnotations.files} other file{otherFileAnnotations.files === 1 ? '' : 's'}
+            另 {otherFileAnnotations.files} {otherFileAnnotations.files === 1 ? '个文件' : '个文件'}中还有 {otherFileAnnotations.count} 条
           </button>
         </HostTitle>
       )}
@@ -664,7 +664,7 @@ export const AnnotationPanel: React.FC<PanelProps> = ({
                   onClick={() => onAnnotationScopeChange!('all')}
                   className={`${hideEmptyMessage ? '' : 'mt-3 '}cursor-pointer rounded-md px-2 py-1 text-[11px] text-primary/80 transition-colors hover:bg-surface-1 hover:text-primary`}
                 >
-                  View all {otherGroupCount} in {otherGroups.length} other file{otherGroups.length === 1 ? '' : 's'}
+                  查看其他 {otherGroups.length} {otherGroups.length === 1 ? '个文件' : '个文件'}中的全部 {otherGroupCount} 条
                 </button>
               )}
             </div>
