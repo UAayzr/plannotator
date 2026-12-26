@@ -9,21 +9,21 @@ const keyHint = (action: 'navigateBack' | 'navigateForward') => {
 };
 
 const VIA: Record<JumpCrumb['via'], string> = {
-  definition: 'Go to Definition',
-  references: 'References',
-  file: 'Go to File',
+  definition: '转到定义',
+  references: '引用',
+  file: '转到文件',
 };
 
 const samePlace = (a: NavLocation, b: NavLocation) => a.path === b.path && (a.line ?? null) === (b.line ?? null) && !!a.guide === !!b.guide;
 
 function backLabel(to: NavLocation | null | undefined, crumb: JumpCrumb | null | undefined): string {
-  if (!to) return 'Go back';
+  if (!to) return '后退';
   const via = crumb && samePlace(crumb.from, to) ? ` · ${VIA[crumb.via]}` : '';
-  return `Back to ${navLocationLabel(to)}${via}`;
+  return `返回到 ${navLocationLabel(to)}${via}`;
 }
 
 function forwardLabel(to: NavLocation | null | undefined): string {
-  return to ? `Forward to ${navLocationLabel(to)}` : 'Go forward';
+  return to ? `前进到 ${navLocationLabel(to)}` : '前进';
 }
 
 const Chevron: React.FC<{ d: string }> = ({ d }) => (

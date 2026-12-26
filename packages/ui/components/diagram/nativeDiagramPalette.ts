@@ -41,11 +41,11 @@ export function nativeDiagramPalette(tokens: Tokens | undefined) {
   };
   // The renderer takes a complete status entry. Keep its legend labels and line patterns.
   const statuses = {
-    live: status('Live', color('success', foreground), null),
-    building: status('Being built', warning, 'dashed'),
-    trial: status('In trial', primary, 'dashed'),
-    planned: status('Planned', muted, 'dotted'),
-    retiring: status('Retiring', color('destructive', primary), null),
+    live: status('已上线', color('success', foreground), null),
+    building: status('建设中', warning, 'dashed'),
+    trial: status('试用中', primary, 'dashed'),
+    planned: status('计划中', muted, 'dotted'),
+    retiring: status('即将下线', color('destructive', primary), null),
   };
   // The renderer shares these inks across paper, panels, tiles and status fills.
   const across = (color: RgbColor, minimum: number) => surfaces.reduce(

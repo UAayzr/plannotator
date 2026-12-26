@@ -16,7 +16,7 @@ export const ViewedControl: React.FC<{
   /** The file, for a screen reader's name; a host's rows pass it. */
   name?: string;
 }> = ({ isViewed, onToggle, name }) => (
-  <Tooltip content={isViewed ? 'Viewed — click to unmark' : 'Mark as viewed'} side="bottom">
+  <Tooltip content={isViewed ? '已查看 — 点击取消标记' : '标记为已查看'} side="bottom">
     <span
       role="checkbox"
       aria-checked={isViewed}

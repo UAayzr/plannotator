@@ -148,7 +148,7 @@ class Boundary extends React.Component<RegionBoundaryProps, BoundaryState> {
           error={this.state.error}
           focusWasIn={focusWasIn}
           onTryAgain={this.tryAgain}
-          close={this.props.onClose ? { label: this.props.closeLabel ?? 'Close', onClose: this.props.onClose } : null}
+          close={this.props.onClose ? { label: this.props.closeLabel ?? '关闭', onClose: this.props.onClose } : null}
         />
       </div>
     );
@@ -177,7 +177,7 @@ export function renderErrorReport(error: unknown, where: string, version: string
   const stack = (err?.stack ?? '').trimEnd();
   // V8 starts the stack with the name and message; Firefox and Safari give the frames only.
   const body = !stack ? head : stack.startsWith(head) ? stack : `${head}\n${stack}`;
-  return `${stripAddressQueries(body)}\n\nWhere: ${where}\nPlannotator ${version}\n${userAgent}`;
+  return `${stripAddressQueries(body)}\n\n位置：${where}\nPlannotator ${version}\n${userAgent}`;
 }
 
 /**
@@ -274,19 +274,19 @@ function RegionFailed({ name, error, focusWasIn, onTryAgain, close }: {
       <div className="pn-rf-body">
         {/* Said once, as the notice arrives; the buttons and what Copy error says after are not part of it. */}
         <div role="alert">
-          <div className="pn-rf-title">This part didn't load</div>
-          <div className="pn-rf-detail">Something went wrong drawing it.</div>
+          <div className="pn-rf-title">此部分未能加载</div>
+          <div className="pn-rf-detail">绘制此部分时出了点问题。</div>
         </div>
         <div className="pn-rf-row" data-closable={close ? '' : undefined}>
           <button ref={first} type="button" className="pn-rf-btn" onClick={onTryAgain} data-region-try-again="">
-            Try again
+            重试
           </button>
           <button type="button" className="pn-rf-btn" onClick={() => void reloadAfterFlush()} data-region-reload="">
-            Reload
+            重新加载
           </button>
           <button type="button" className="pn-rf-btn" onClick={() => void copy()} data-region-copy="">
             {/* Only this word is said when it changes ("Copied"), politely. */}
-            <span aria-live="polite">{copied === 'yes' ? 'Copied' : copied === 'no' ? "Couldn't copy" : 'Copy error'}</span>
+            <span aria-live="polite">{copied === 'yes' ? '已复制' : copied === 'no' ? '复制失败' : '复制错误'}</span>
           </button>
           {close && (
             <button type="button" className="pn-rf-btn" onClick={close.onClose} data-region-close="">

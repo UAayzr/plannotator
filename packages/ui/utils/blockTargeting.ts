@@ -97,29 +97,29 @@ function truncate(text: string, max: number): string {
 function inlineLabel(element: HTMLElement): string {
   const text = element.textContent?.trim() ?? '';
   const excerpt = truncate(text, 30);
-  if (element.tagName === 'STRONG') return `bold: "${excerpt}"`;
-  if (element.tagName === 'EM') return `italic: "${excerpt}"`;
-  if (element.tagName === 'A') return `link: "${truncate(text, 25)}"`;
-  return element.tagName === 'CODE' ? `code: \`${excerpt}\`` : excerpt;
+  if (element.tagName === 'STRONG') return `粗体: "${excerpt}"`;
+  if (element.tagName === 'EM') return `斜体: "${excerpt}"`;
+  if (element.tagName === 'A') return `链接: "${truncate(text, 25)}"`;
+  return element.tagName === 'CODE' ? `代码: \`${excerpt}\`` : excerpt;
 }
 
 function blockLabel(element: HTMLElement, listItem: boolean): string {
   const text = element.textContent?.trim() ?? '';
   const tag = element.tagName.toLowerCase();
   if (listItem) {
-    return text ? `list item: "${truncate(text, 30)}"` : 'list item';
+    return text ? `列表项: "${truncate(text, 30)}"` : '列表项';
   }
   if (element.dataset.blockType === 'heading' || /^h[1-6]$/.test(tag)) {
-    return `heading: "${truncate(text, 35)}"`;
+    return `标题: "${truncate(text, 35)}"`;
   }
-  if (tag === 'blockquote') return `blockquote: "${truncate(text, 30)}"`;
-  return text ? `paragraph: "${truncate(text, 35)}"` : tag;
+  if (tag === 'blockquote') return `引用块: "${truncate(text, 30)}"`;
+  return text ? `段落: "${truncate(text, 35)}"` : tag;
 }
 
 function codeBlockLabel(block: HTMLElement): string {
   const code = block.querySelector('code');
   const language = code?.className.match(/language-(\S+)/)?.[1];
-  return language ? `code block (${language})` : 'code block';
+  return language ? `代码块（${language}）` : '代码块';
 }
 
 function groupKey(group: HTMLElement): string {
@@ -131,9 +131,9 @@ function groupKey(group: HTMLElement): string {
 }
 
 function groupLabel(group: HTMLElement): string {
-  if (group.dataset.pinpointGroup === 'list') return 'list';
-  if (group.dataset.pinpointGroup === 'blockquote') return 'blockquote group';
-  return 'group';
+  if (group.dataset.pinpointGroup === 'list') return '列表';
+  if (group.dataset.pinpointGroup === 'blockquote') return '引用块组';
+  return '分组';
 }
 
 function listContentElement(block: HTMLElement): HTMLElement | null {
@@ -148,9 +148,9 @@ function listContentElement(block: HTMLElement): HTMLElement | null {
 function questionPartLabel(part: HTMLElement): string {
   const text = truncate(part.textContent?.trim() ?? '', 30);
   const kind = part.dataset.questionPart;
-  if (kind === 'choice') return `choice: "${text}"`;
-  if (kind === 'context') return `context: "${text}"`;
-  return `question: "${text}"`;
+  if (kind === 'choice') return `选项: "${text}"`;
+  if (kind === 'context') return `上下文: "${text}"`;
+  return `问题: "${text}"`;
 }
 
 function addInlineTargets(
@@ -224,7 +224,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
         key: `${blockId}:block`,
         blockId,
         element: block,
-        label: prompt ? questionPartLabel(prompt) : 'question',
+        label: prompt ? questionPartLabel(prompt) : '问题',
         kind: 'block',
         parentKey,
       };
@@ -284,7 +284,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
         key: `${blockId}:math`,
         blockId,
         element: mathElement,
-        label: 'formula',
+        label: '公式',
         kind: 'math',
         parentKey,
       };
@@ -299,7 +299,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
         key: `${blockId}:table`,
         blockId,
         element: block,
-        label: 'table',
+        label: '表格',
         kind: 'table',
         parentKey,
       };
@@ -312,7 +312,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
           key: `${blockId}:row:${rowIndex}`,
           blockId,
           element: row,
-          label: rowIndex === 0 ? 'table header row' : `table row ${rowIndex}`,
+          label: rowIndex === 0 ? '表头行' : `表格行 ${rowIndex}`,
           kind: 'row',
           parentKey: tableTarget.key,
           rowIndex,
@@ -325,7 +325,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
             key: `${blockId}:cell:${rowIndex}:${columnIndex}`,
             blockId,
             element: cell,
-            label: `table cell ${rowIndex + 1}, ${columnIndex + 1}`,
+            label: `表格单元格 ${rowIndex + 1}，${columnIndex + 1}`,
             kind: 'cell',
             parentKey: rowTarget.key,
             rowIndex,

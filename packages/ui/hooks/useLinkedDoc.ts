@@ -689,12 +689,12 @@ export function useLinkedDoc(options: UseLinkedDocOptions): UseLinkedDocReturn {
         if (request.signal.aborted) return;
 
         if (!res.ok || data.error) {
-          setError(data.error || "Failed to load document");
+          setError(data.error || '无法加载文档');
           return;
         }
 
         if (!data.filepath) {
-          setError("Failed to load document");
+          setError('无法加载文档');
           return;
         }
         activateCurrentDocument.current({ ...data, filepath: data.filepath }, targetTab, {
@@ -703,7 +703,7 @@ export function useLinkedDoc(options: UseLinkedDocOptions): UseLinkedDocReturn {
           restoreScroll: options?.restoreScroll,
         });
       } catch {
-        if (!request.signal.aborted) setError("Failed to connect to server");
+        if (!request.signal.aborted) setError('无法连接到服务器');
       } finally {
         if (!request.signal.aborted && pendingNavigation.current === request) {
           pendingNavigation.current = null;

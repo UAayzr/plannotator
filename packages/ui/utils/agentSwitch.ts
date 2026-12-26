@@ -33,9 +33,9 @@ export interface AgentSwitchSettings {
 
 // Fallback options when API is unavailable or for non-OpenCode origins
 export const AGENT_OPTIONS: { value: string; label: string; description: string }[] = [
-  { value: 'build', label: 'Build', description: 'Switch to build agent after approval' },
-  { value: 'custom', label: 'Custom', description: 'Switch to a custom agent after approval' },
-  { value: 'disabled', label: 'Disabled', description: 'Stay on current agent after approval' },
+  { value: 'build', label: '构建', description: 'Switch to build agent after approval' },
+  { value: 'custom', label: '自定义', description: 'Switch to a custom agent after approval' },
+  { value: 'disabled', label: '禁用', description: 'Stay on current agent after approval' },
 ];
 
 /** UI surface asking for the setting — only affects the unset default. */

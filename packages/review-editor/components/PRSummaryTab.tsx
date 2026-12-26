@@ -23,7 +23,7 @@ export const PRSummaryTab: React.FC<PRSummaryTabProps> = React.memo(({ context, 
                   ? 'bg-muted text-muted-foreground'
                   : 'bg-success/15 text-success'
           }`}>
-            {context.isDraft ? '草稿' : context.state}
+            {context.isDraft ? '草稿' : ({ OPEN: '打开中', CLOSED: '已关闭', MERGED: '已合并' } as Record<string, string>)[context.state] ?? context.state}
           </span>
           <a
             href={metadata.url}

@@ -36,5 +36,5 @@ export function folderViewedAction(paths: readonly string[], viewedFiles: Readon
 }
 
 export function folderViewedLabel(action: FolderViewedAction): string {
-  return `Mark ${plural(action.paths.length, 'file')} ${action.viewed ? 'viewed' : 'not viewed'}`;
+  return `将 ${plural(action.paths.length, '个文件', '个文件')} 标记为${action.viewed ? '已查看' : '未查看'}`;
 }

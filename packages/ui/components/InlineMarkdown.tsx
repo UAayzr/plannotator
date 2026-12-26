@@ -145,7 +145,7 @@ const CodeFileLink: React.FC<{
         onMouseLeave={handleMouseLeave}
         className={`code-file-link px-1.5 py-0.5 rounded bg-muted text-sm font-mono cursor-pointer hover:text-primary inline-flex items-center gap-1 transition-colors ${CODE_BIDI}`}
         dir="ltr"
-        title={isAmbiguous ? `${display} — multiple matches` : `View: ${display}`}
+        title={isAmbiguous ? `${display} — 多个匹配` : `查看：${display}`}
       >
         {display}
         <CodeFileIcon />
@@ -518,8 +518,8 @@ const HostResolvedImage: React.FC<{
   return (
     <>
       {failed && (
-        <span key="unavailable" className={`${UNAVAILABLE_IMAGE_CLASS} annotation-exclude`} title="Image could not be loaded" data-image-unavailable="">
-          {alt || 'Image'}
+        <span key="unavailable" className={`${UNAVAILABLE_IMAGE_CLASS} annotation-exclude`} title="图片无法加载" data-image-unavailable="">
+          {alt || '图片'}
         </span>
       )}
       <img
@@ -549,7 +549,7 @@ const HostResolvedImage: React.FC<{
 const HostResolvedMedia: React.FC<{ src: string; alt: string; writtenSrc: string; media: 'audio' | 'video' }> = ({ src, alt, writtenSrc, media }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = failedSrc === src;
-  const noun = media === 'audio' ? 'Sound' : 'Video';
+  const noun = media === 'audio' ? '音频' : '视频';
   const props = {
     src,
     controls: true,
@@ -1330,7 +1330,7 @@ export const InlineMarkdown: React.FC<{
           <span
             key={key++}
             className="text-muted-foreground line-through decoration-muted-foreground/60"
-            title="Document deleted"
+            title="文档已删除"
           >
             {display}
           </span>,
@@ -1345,7 +1345,7 @@ export const InlineMarkdown: React.FC<{
               onOpenLinkedDoc(targetPath);
             }}
             className="text-primary underline underline-offset-2 hover:text-primary/80 inline-flex items-center gap-1 cursor-pointer"
-            title={`Open: ${target}`}
+            title={`打开：${target}`}
           >
             {display}
             <svg
@@ -1390,7 +1390,7 @@ export const InlineMarkdown: React.FC<{
       } else if (tag.src) {
         parts.push(
           <span key={key++} className={UNAVAILABLE_IMAGE_CLASS} title={resolved?.kind === 'unavailable' ? resolved.title : undefined} data-image-unavailable="">
-            {tag.alt || 'Image'}
+            {tag.alt || '图片'}
           </span>,
         );
       }
@@ -1419,7 +1419,7 @@ export const InlineMarkdown: React.FC<{
               title={resolvedImage.title}
               data-image-unavailable=""
             >
-              {alt || 'Image'}
+              {alt || '图片'}
             </span>,
           );
         }
@@ -1591,7 +1591,7 @@ export const InlineMarkdown: React.FC<{
               onOpenLinkedDoc(linkedDocPath);
             }}
             className="text-primary underline underline-offset-2 hover:text-primary/80 inline-flex items-center gap-1 cursor-pointer"
-            title={`Open: ${linkUrl}`}
+            title={`打开：${linkUrl}`}
           >
             {label}
             <svg
@@ -1620,7 +1620,7 @@ export const InlineMarkdown: React.FC<{
               onOpenCodeFile(codeFilePath);
             }}
             className="text-primary underline underline-offset-2 hover:text-primary/80 inline-flex items-center gap-1 cursor-pointer"
-            title={`View: ${linkUrl}`}
+            title={`查看：${linkUrl}`}
           >
             {label}
             <CodeFileIcon />
