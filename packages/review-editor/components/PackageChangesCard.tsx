@@ -44,10 +44,10 @@ const SHOW_DOWNLOADS = true;
 const NARROW_PX = 600;
 
 const SECTION_TAG: Record<string, string> = {
-  dependencies: 'prod',
-  devDependencies: 'dev',
-  peerDependencies: 'peer',
-  optionalDependencies: 'optional',
+  dependencies: '生产',
+  devDependencies: '开发',
+  peerDependencies: '对等',
+  optionalDependencies: '可选',
 };
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -57,11 +57,11 @@ const fullDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 export function releasedAgo(iso: string, now = Date.now()): string {
   const days = Math.floor((now - Date.parse(iso)) / 86_400_000);
   if (!Number.isFinite(days)) return '';
-  if (days < 1) return 'today';
-  if (days < 45) return `${days}d`;
+  if (days < 1) return '今天';
+  if (days < 45) return `${days} 天`;
   const months = Math.floor(days / 30.44);
-  if (months < 12) return `${months}mo`;
-  return `${Math.floor(days / 365.25)}y`;
+  if (months < 12) return `${months} 个月`;
+  return `${Math.floor(days / 365.25)} 年`;
 }
 
 /** Published under 7 days ago: the age many teams wait before installing. */
@@ -70,12 +70,12 @@ export function isFreshRelease(iso: string | null | undefined, now = Date.now())
 }
 
 const KIND: Record<PackageChange['kind'], { glyph: string; label: string; tone: string }> = {
-  added: { glyph: '+', label: 'Added', tone: 'text-success' },
-  removed: { glyph: '−', label: 'Removed', tone: 'text-destructive' },
-  upgraded: { glyph: '↑', label: 'Upgraded', tone: 'text-foreground/70' },
-  downgraded: { glyph: '↓', label: 'Downgraded', tone: 'text-foreground/70' },
-  changed: { glyph: '~', label: 'Changed', tone: 'text-muted-foreground' },
-  moved: { glyph: '⇄', label: 'Moved', tone: 'text-muted-foreground' },
+  added: { glyph: '+', label: '新增', tone: 'text-success' },
+  removed: { glyph: '−', label: '移除', tone: 'text-destructive' },
+  upgraded: { glyph: '↑', label: '升级', tone: 'text-foreground/70' },
+  downgraded: { glyph: '↓', label: '降级', tone: 'text-foreground/70' },
+  changed: { glyph: '~', label: '更改', tone: 'text-muted-foreground' },
+  moved: { glyph: '⇄', label: '移动', tone: 'text-muted-foreground' },
 };
 
 const PackageIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -143,13 +143,13 @@ const NameTags: React.FC<{ change: PackageChange; meta?: PackageMetadata; withhe
     ) : null}
     {change.workspace && <span className="flex-none truncate font-mono text-xs text-muted-foreground">{change.workspace}</span>}
     {withheld && (
-      <Tooltip content="Not sent to npm">
+      <Tooltip content="未发送到 npm">
         <span className="flex-none text-muted-foreground"><LockIcon /><span className="sr-only">Not sent to npm</span></span>
       </Tooltip>
     )}
     {meta?.deprecated && (
       <Tooltip content={meta.deprecated} wide>
-        <span><Pill tone="warning">deprecated</Pill></span>
+        <span><Pill tone="warning">已弃用</Pill></span>
       </Tooltip>
     )}
   </>
@@ -163,7 +163,7 @@ const VersionText: React.FC<{ version: string | null; spec: string | null; muted
   const specHint = spec && version && spec !== version ? spec : null;
   if (!specHint && !major) return <span className={cls}>{text}</span>;
   return (
-    <Tooltip content={<span>{major && 'Breaking under semver'}{major && specHint && ' · '}{specHint && <span className="font-mono">{specHint}</span>}</span>}>
+    <Tooltip content={<span>{major && '按 semver 属于破坏性更改'}{major && specHint && ' · '}{specHint && <span className="font-mono">{specHint}</span>}</span>}>
       <span className={cls}>
         {text}
         {major && <span className="sr-only"> (major)</span>}
@@ -176,7 +176,7 @@ const Released: React.FC<{ iso: string | null | undefined }> = ({ iso }) => {
   if (!iso) return <span className="text-muted-foreground">—</span>;
   const fresh = isFreshRelease(iso);
   return (
-    <Tooltip content={fresh ? `${fullDate.format(new Date(iso))} · under 7 days` : fullDate.format(new Date(iso))}>
+    <Tooltip content={fresh ? `${fullDate.format(new Date(iso))} · 不足 7 天` : fullDate.format(new Date(iso))}>
       <span className={`whitespace-nowrap tabular-nums ${fresh ? 'text-warning' : ''}`}>{releasedAgo(iso)}</span>
     </Tooltip>
   );
@@ -293,8 +293,8 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
     return (
       <div ref={rootRef} data-package-changes="error" className="flex items-center gap-2 border-b border-border bg-muted/20 px-4 py-1.5 text-xs text-muted-foreground">
         <PackageIcon className="h-3.5 w-3.5 flex-none" />
-        <Tooltip content={`${card.error.side === 'old' ? 'Previous' : 'New'} side: ${card.error.reason}`}>
-          <span>Unreadable {card.path.split('/').pop()}</span>
+        <Tooltip content={`${card.error.side === 'old' ? '旧版' : '新版'}侧：${card.error.reason}`}>
+          <span>无法读取 {card.path.split('/').pop()}</span>
         </Tooltip>
       </div>
     );
@@ -305,7 +305,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
   const indirect = card.indirect;
 
   const headerRight = consent ? (
-    <Tooltip content="Counts the packages of every card in this review" side="bottom" align="end">
+    <Tooltip content="统计本次审阅中每张卡片的依赖包数量" side="bottom" align="end">
       <button
         type="button"
         data-package-lookup-allow=""
@@ -315,13 +315,13 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
         aria-label={`Look up ${consent.names} package ${consent.names === 1 ? 'name' : 'names'} from every card in this review on npm: sends them to registry.npmjs.org`}
         className="ml-auto flex-none rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
       >
-        Look up {consent.names} on npm
+        在 npm 上查询 {consent.names} 个包
       </button>
     </Tooltip>
   ) : failure ? (
     <span className="ml-auto flex flex-none items-center gap-1 text-xs text-muted-foreground" role="status" data-package-lookup-state="failed">
-      <span>{failure === 'offline' || failure === 'timed out' ? 'npm unreachable' : failure === 'rate limited' ? 'npm rate limited' : 'npm lookup failed'}</span>
-      <button type="button" data-pn-touch-target={touch} onClick={onRetry} className={quietButton}>Retry</button>
+      <span>{failure === 'offline' || failure === 'timed out' ? 'npm 无法访问' : failure === 'rate limited' ? 'npm 请求受限' : 'npm 查询失败'}</span>
+      <button type="button" data-pn-touch-target={touch} onClick={onRetry} className={quietButton}>重试</button>
     </span>
   ) : null;
 
@@ -378,7 +378,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
       className={`${quietButton} inline-flex items-center gap-1`}
     >
       <Chevron open={showIndirect} />
-      {indirect.length} indirect
+      {indirect.length} 个间接依赖
     </button>
   ) : null;
 
@@ -404,7 +404,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
         >
           <Chevron open={!folded} />
           <PackageIcon className="h-3.5 w-3.5 flex-none text-muted-foreground" />
-          <span className="whitespace-nowrap font-medium text-foreground">Packages</span>
+          <span className="whitespace-nowrap font-medium text-foreground">依赖包</span>
           {total > 0 && <span className="rounded bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{total}</span>}
         </button>
         {!folded && narrow && total > 1 && (
@@ -415,10 +415,10 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
               onChange={(e) => setSort(e.target.value as SortKey)}
               className="rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground"
             >
-              <option value="change">Change</option>
-              <option value="name">Name</option>
-              {showMeta && <option value="released">Released</option>}
-              {showMeta && SHOW_DOWNLOADS && <option value="downloads">Downloads</option>}
+              <option value="change">更改</option>
+              <option value="name">名称</option>
+              {showMeta && <option value="released">发布时间</option>}
+              {showMeta && SHOW_DOWNLOADS && <option value="downloads">下载量</option>}
             </select>
           </label>
         )}
@@ -449,7 +449,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
                         <>
                           {m.license && <span>{m.license}</span>}
                           {m.publishedAt && <Released iso={m.publishedAt} />}
-                          {SHOW_DOWNLOADS && m.weeklyDownloads != null && <span className="tabular-nums text-muted-foreground/70">{compact.format(m.weeklyDownloads)}/wk</span>}
+                          {SHOW_DOWNLOADS && m.weeklyDownloads != null && <span className="tabular-nums text-muted-foreground/70">{compact.format(m.weeklyDownloads)}/周</span>}
                         </>
                       ) : null}
                     </div>
@@ -464,12 +464,12 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
               <caption className="sr-only">Package changes in {card.path}</caption>
               <thead className="border-b border-border/70 text-xs text-muted-foreground">
                 <tr>
-                  {sortHeader('name', 'Package')}
-                  <th scope="col" className="px-2 py-1 font-medium">Previous</th>
-                  <th scope="col" className="px-2 py-1 font-medium">Version</th>
-                  {showMeta && <th scope="col" className="px-2 py-1 font-medium">License</th>}
-                  {showMeta && sortHeader('released', 'Released')}
-                  {showMeta && SHOW_DOWNLOADS && sortHeader('downloads', 'Downloads', 'right', 'Last 7 days')}
+                  {sortHeader('name', '包')}
+                  <th scope="col" className="px-2 py-1 font-medium">原版本</th>
+                  <th scope="col" className="px-2 py-1 font-medium">版本</th>
+                  {showMeta && <th scope="col" className="px-2 py-1 font-medium">许可证</th>}
+                  {showMeta && sortHeader('released', '发布时间')}
+                  {showMeta && SHOW_DOWNLOADS && sortHeader('downloads', '下载量', 'right', '最近 7 天')}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -500,7 +500,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {sorted.length > ROW_CAP && (
               <button type="button" data-pn-touch-target={touch} onClick={() => setShowAll((v) => !v)} className={quietButton}>
-                {showAll ? 'Fewer' : `${sorted.length - ROW_CAP} more`}
+                {showAll ? '收起' : `还有 ${sorted.length - ROW_CAP} 个`}
               </button>
             )}
             {indirectToggle}
@@ -519,7 +519,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
             {indirect.length > indirectShown && (
               <li className="px-1.5 pt-0.5">
                 <button type="button" data-pn-touch-target={touch} onClick={() => setIndirectShown((n) => n + INDIRECT_STEP)} className={quietButton}>
-                  {indirect.length - indirectShown} more
+                  还有 {indirect.length - indirectShown} 个
                 </button>
               </li>
             )}

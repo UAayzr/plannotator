@@ -46,7 +46,7 @@ export function commitRangeLine(
   const top = commits.findIndex((c) => c.sha === range.newest);
   const bottom = commits.findIndex((c) => c.sha === range.oldest);
   if (top === -1 || bottom === -1 || bottom < top) return null;
-  return `${bottom - top + 1} commits · ${commits[bottom].shortSha}..${commits[top].shortSha}`;
+  return `${bottom - top + 1} 条提交记录 · ${commits[bottom].shortSha}..${commits[top].shortSha}`;
 }
 
 /**

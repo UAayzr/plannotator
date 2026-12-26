@@ -62,7 +62,7 @@ function DocumentPreview({
     return (
       <div ref={previewRef} className="absolute inset-0 overflow-hidden bg-white">
         <iframe
-          title={`${artifact.name} preview`}
+          title={`${artifact.name} 预览`}
           srcDoc={injectArtifactBaseUrl(state.content, artifact.url, provider)}
           sandbox=""
           tabIndex={-1}
@@ -151,7 +151,7 @@ export function PRArtifactGallery({
   if (artifacts.length === 0) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        No visible artifacts
+        没有可见的产物
       </div>
     );
   }

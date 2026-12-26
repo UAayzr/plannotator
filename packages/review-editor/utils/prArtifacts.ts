@@ -233,7 +233,7 @@ function sanitizeArtifactName(raw: string): string {
     .replace(/\s+/g, ' ')
     .replace(/^[\s.]+/, '')
     .trim();
-  return cleaned.slice(0, MAX_ARTIFACT_NAME_CHARS).trim() || 'artifact';
+  return cleaned.slice(0, MAX_ARTIFACT_NAME_CHARS).trim() || '产物';
 }
 
 function artifactName(ref: RawArtifactRef, url: URL): string {
