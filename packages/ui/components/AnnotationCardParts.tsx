@@ -24,9 +24,9 @@ export const ANNOTATION_TYPE_COLOR: Record<AnnotationType, string> = {
 };
 
 export const ANNOTATION_TYPE_LABEL: Record<AnnotationType, string> = {
-  [AnnotationType.DELETION]: 'Deletion',
-  [AnnotationType.COMMENT]: 'Comment',
-  [AnnotationType.GLOBAL_COMMENT]: 'Global',
+  [AnnotationType.DELETION]: '删除',
+  [AnnotationType.COMMENT]: '评论',
+  [AnnotationType.GLOBAL_COMMENT]: '全局',
 };
 
 /** A card's type word: `ANNOTATION_TYPE_LABEL`'s, or the host's `globalCommentLabels.type` on a global comment. */
@@ -51,10 +51,10 @@ export function formatAnnotationTime(ts: number): string {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (seconds < 60) return 'now';
-  if (minutes < 60) return `${minutes}m`;
-  if (hours < 24) return `${hours}h`;
-  if (days < 7) return `${days}d`;
+  if (seconds < 60) return '刚刚';
+  if (minutes < 60) return `${minutes} 分钟前`;
+  if (hours < 24) return `${hours} 小时前`;
+  if (days < 7) return `${days} 天前`;
 
   // An older date names its year: "Oct 20" alone reads as this October.
   return dayDate(ts, new Date(now));
@@ -100,7 +100,7 @@ export const AnnotationCardByline: React.FC<{
             <bdi>{author}</bdi>
           </span>
         </HostTitle>
-        {isMe ? <span data-annotation-me="true" className="shrink-0 whitespace-pre"> (me)</span> : null}
+        {isMe ? <span data-annotation-me="true" className="shrink-0 whitespace-pre">（我）</span> : null}
         <span className="shrink-0 whitespace-pre"> · </span>
       </>
     ) : null}
