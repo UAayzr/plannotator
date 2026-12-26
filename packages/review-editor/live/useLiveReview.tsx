@@ -158,7 +158,9 @@ export function useLiveReview(input: {
       const comments = forgeCommentsOf(chosen);
       const count = comments.fileComments.length + comments.fileLevelComments.length;
       if (count === 0) return;
-      const body = getPRPlatformCapabilities({ platform }).reviewBodyRequired ? '详见行内评论。' : '';
+      // The platform review body itself, not page copy: keep the English
+      // placeholder every other submission path posts.
+      const body = getPRPlatformCapabilities({ platform }).reviewBodyRequired ? 'See inline comments.' : '';
       await postThreadsToPR({ action: 'comment', body, ...comments }).catch(failed);
       setPosted((current) => new Set([...current, ...chosen.map((p) => p.conversation.id)]));
     },

@@ -202,7 +202,9 @@ export function threadForgeText(thread: PlacedThread): string {
   const [first, ...rest] = thread.conversation.messages;
   // The person's words only: the Inbox's sentence for the agent is never posted to the forge.
   const lines = [first ? liveWords(first).trim() : ''];
-  for (const message of rest) lines.push(`**${authorName(message)}:** ${liveWords(message).trim()}`);
+  // Posted to the forge, so the person's name stays the English "You" the
+  // platform comment has always carried; the page itself shows 你.
+  for (const message of rest) lines.push(`**${isPersonAuthor(message.author) ? 'You' : authorName(message)}:** ${liveWords(message).trim()}`);
   return lines.filter(Boolean).join('\n\n');
 }
 
