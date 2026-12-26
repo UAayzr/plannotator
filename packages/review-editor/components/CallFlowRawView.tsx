@@ -192,7 +192,7 @@ export function CallFlowRawView({
   };
   const targetChips = useMemo<CommentTargetChip[]>(() => draftTargets.map((target) => ({
     key: `${rawInstanceId}:${target.treePath}`,
-    label: `Line ${target.rawLine}`,
+    label: `第 ${target.rawLine} 行`,
     excerpt: target.label,
   })), [draftTargets, rawInstanceId]);
   const moveLineFocus = (lineIndex: number) => {
@@ -264,12 +264,12 @@ export function CallFlowRawView({
   return (
     <section className={`call-flow-raw${compact ? ' call-flow-raw-compact' : ''}`} aria-label="Raw call diff">
       <div className="call-flow-raw-toolbar">
-        {!compact && <span className="call-flow-raw-hint">Click a line to comment · Shift-click adds lines</span>}
+        {!compact && <span className="call-flow-raw-hint">点击一行以评论 · Shift+点击可添加多行</span>}
         {searchOpen ? (
           <CallFlowSearchControls
             inputRef={searchInputRef}
             label="Search raw call diff"
-            placeholder="Find in raw output"
+            placeholder="在原始输出中查找"
             query={query}
             currentMatchIndex={currentMatchIndex}
             matchCount={matches.length}
@@ -284,14 +284,14 @@ export function CallFlowRawView({
             className="call-flow-icon-button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search raw call diff"
-            title="Search raw output"
+            title="搜索原始输出"
           >
             <Search aria-hidden="true" size={14} />
           </button>
         )}
         <button type="button" onClick={() => void copyRaw()} aria-label="Copy raw call diff">
           {copyState === 'copied' ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
-          {!compact && (copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy')}
+          {!compact && (copyState === 'copied' ? '已复制' : copyState === 'error' ? '复制失败' : '复制')}
         </button>
       </div>
       <div ref={rawPreRef} className="call-flow-raw-sections">
@@ -305,7 +305,7 @@ export function CallFlowRawView({
       {anchorEl && draftTargets.length > 0 && (
         <CommentPopover
           anchorEl={anchorEl}
-          contextText={`Raw line ${draftTargets[0]?.rawLine}: ${draftTargets[0]?.label}`}
+          contextText={`原始行 ${draftTargets[0]?.rawLine}：${draftTargets[0]?.label}`}
           isGlobal={false}
           allowImages={false}
           targetChips={targetChips}

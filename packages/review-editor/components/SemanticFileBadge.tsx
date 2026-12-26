@@ -31,7 +31,7 @@ const ShowInDiff: React.FC<{ on: boolean; onToggle: () => void }> = ({ on, onTog
     <span className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${on ? 'bg-primary' : 'bg-muted-foreground/25'}`}>
       <span className={`inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
     </span>
-    Show in the diff
+    在差异中显示
   </button>
 );
 
@@ -63,12 +63,12 @@ export const SemanticFileBadge: React.FC<{ filePath: string; semantic?: Semantic
     const pending = semantic?.state.status === 'working' || state?.semanticChanges === undefined;
     return (
       <span
-        title={pending ? 'Semantic changes are still being worked out' : 'No semantic changes in this file'}
+        title={pending ? '语义更改仍在计算中' : '此文件中没有语义更改'}
         data-semantic-file-badge={pending ? 'pending' : 0}
         data-semantic-note={semantic?.state.status}
         className={`${BADGE} ${NARROW_HIDDEN} opacity-50`}
       >
-        <span className="font-semibold tracking-[0.02em]">sem</span>
+        <span className="font-semibold tracking-[0.02em]">语义</span>
         <span className={COUNT}>{pending ? '–' : 0}</span>
       </span>
     );
@@ -89,10 +89,10 @@ export const SemanticFileBadge: React.FC<{ filePath: string; semantic?: Semantic
   const on = found ? found.status !== 'off' : changes.some((change) => !ORDINARY.has(change.changeType));
   const noted = found ? semanticNoteCount(found.summary) : 0;
   const count = changes.length || noted;
-  const changesText = `${count} semantic change${count === 1 ? '' : 's'}`;
+  const changesText = `${count} 项语义更改`;
   const kinds = found ? semanticNoteParts(found.summary).join(', ') : '';
   const both = kinds !== '' && changes.length > 0 && changes.length !== noted;
-  const text = !kinds ? changesText : on ? (both ? `${changesText}; ${kinds}` : kinds) : both ? `${changesText}; ${kinds} not shown in the diff` : `${kinds}, not shown in the diff`;
+  const text = !kinds ? changesText : on ? (both ? `${changesText}；${kinds}` : kinds) : both ? `${changesText}；${kinds} 未在差异中显示` : `${kinds}，未在差异中显示`;
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -104,7 +104,7 @@ export const SemanticFileBadge: React.FC<{ filePath: string; semantic?: Semantic
           <button
             type="button"
             onClick={(event) => event.stopPropagation()}
-            title={on || !found ? (kinds ? text : `${text} in this file`) : `${text}. Open to show ${noted === 1 ? 'it' : 'them'}.`}
+            title={on || !found ? (kinds ? text : `此文件中：${text}`) : `${text}。打开以在差异中显示。`}
             aria-label={`Semantic changes for ${filePath}: ${text}`}
             data-semantic-file-badge={count}
             data-semantic-note={found?.status}
@@ -112,7 +112,7 @@ export const SemanticFileBadge: React.FC<{ filePath: string; semantic?: Semantic
           />
         }
       >
-        <span className={`font-semibold tracking-[0.02em] ${TIGHT_WORD}`}>sem</span>
+        <span className={`font-semibold tracking-[0.02em] ${TIGHT_WORD}`}>语义</span>
         <span data-semantic-drawn={on ? '' : undefined} className={`${COUNT} ${on ? 'bg-primary/15 text-primary' : 'text-primary/80 ring-1 ring-inset ring-primary/40'}`}>{count}</span>
         <ChevronDown aria-hidden="true" className={`w-3 h-3 flex-none text-muted-foreground ${TIGHT_WORD}`} />
       </Popover.Trigger>
@@ -124,7 +124,7 @@ export const SemanticFileBadge: React.FC<{ filePath: string; semantic?: Semantic
             className="w-[min(30rem,90vw)] max-h-[min(24rem,70vh)] overflow-auto p-1.5 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg font-mono text-[13px] leading-[1.55] tabular-nums outline-none popover-enter"
           >
             <div className="flex items-center gap-2 px-2 pt-1 pb-1.5 mb-1 border-b border-border text-muted-foreground">
-              <span className="font-semibold tracking-[0.02em]">sem</span>
+              <span className="font-semibold tracking-[0.02em]">语义</span>
               <span className="min-w-0 truncate text-foreground" title={filePath}>{filePath}</span>
               {found && semantic && <ShowInDiff on={on} onToggle={semantic.onToggle} />}
             </div>

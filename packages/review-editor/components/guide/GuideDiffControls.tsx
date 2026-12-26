@@ -44,7 +44,7 @@ export const GuideDiffControls: React.FC<{
             type="button"
             onClick={onCollapseAll}
             className={BUTTON}
-            title={folded ? 'Expand all files' : 'Collapse all files'}
+            title={folded ? '展开所有文件' : '折叠所有文件'}
             aria-label={folded ? 'Expand all files' : 'Collapse all files'}
             data-guide-collapse-all={folded ? 'collapsed' : 'open'}
           >

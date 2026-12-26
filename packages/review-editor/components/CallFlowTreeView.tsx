@@ -207,11 +207,11 @@ function CallFlowNodeRow({
     Boolean(loadNodeSource && node.file && node.line),
   );
   const targetTitle = annotatable
-    ? `${inPatch ? `Comment on ${node.label}.` : `Comment on ${node.label} as Call Flow feedback.`} Shift-click to add or remove this step from the open comment.`
+    ? `${inPatch ? `评论 ${node.label}。` : `作为调用流反馈评论 ${node.label}。`} Shift+点击可在当前打开的评论中添加或移除此步骤。`
     : navigable
-      ? `Open ${location}`
+      ? `打开 ${location}`
       : node.file && node.line
-        ? 'Outside the reviewed patch'
+        ? '在审阅补丁之外'
         : node.label;
 
   return (
@@ -257,7 +257,7 @@ function CallFlowNodeRow({
               ? <span className="call-flow-node-branch-label"><CallFlowSearchText text={node.label} query={searchQuery} /></span>
               : <CallFlowSignature label={node.label} query={searchQuery} />}
           </span>
-          {node.kind === 'branch' && <span className="call-flow-node-kind">branch</span>}
+          {node.kind === 'branch' && <span className="call-flow-node-kind">分支</span>}
         </button>
         {path && node.line ? (
           <button
@@ -273,7 +273,7 @@ function CallFlowNodeRow({
               sourcePreview.dismiss();
               onOpen(node);
             }}
-            title={navigable ? `Open ${location}` : 'Outside the reviewed patch'}
+            title={navigable ? `打开 ${location}` : '在审阅补丁之外'}
             aria-label={navigable ? `Open ${location}` : `Source ${location} is outside the reviewed patch`}
           >
             <span className="call-flow-node-chip">
@@ -413,10 +413,10 @@ function CallFlowEntrySection({
         onClick={() => onToggleEntry(treePath)}
       >
         <ChevronRight aria-hidden="true" size={13} strokeWidth={2} className="call-flow-entry-mark call-flow-chevron" />
-        <span className="call-flow-entry-kicker">Entry</span>
+        <span className="call-flow-entry-kicker">入口</span>
         <span className="call-flow-entry-label">{entry.entry}</span>
         <span className="call-flow-entry-meta">
-          {changedCount.toLocaleString()} changed
+          {changedCount.toLocaleString()} 处更改
         </span>
       </button>
       {expanded && (
@@ -504,7 +504,7 @@ export function CallFlowTreeView({
   }, [trees]);
   const { changedSubtrees, nearbySubtrees, entryChangedCounts, totalNodes } = treeShape;
   const defaultSubtrees = initialContext === 'nearby' ? nearbySubtrees : changedSubtrees;
-  const focusedContextLabel = initialContext === 'nearby' ? 'Show nearby context' : 'Show changed paths';
+  const focusedContextLabel = initialContext === 'nearby' ? '显示附近上下文' : '显示已更改路径';
   const hiddenContextNodes = initialContext === 'all' ? 0 : totalNodes - defaultSubtrees.size;
   const [showAllContext, setShowAllContext] = useState(initialContext === 'all');
   const [collapsedPaths, setCollapsedPaths] = useState<ReadonlySet<string>>(() => new Set());
@@ -763,7 +763,7 @@ export function CallFlowTreeView({
   const targetChips = useMemo<CommentTargetChip[]>(() => draftTargets.map((target) => {
     const sourceLabel = target.filePath
       ? `${splitCallFlowFilePath(target.filePath).name}${target.lineStart ? `:${target.lineStart}` : ''}`
-      : 'inferred step';
+      : '推断步骤';
     return {
       key: `${treeInstanceId}:${target.treePath}`,
       label: sourceLabel,
@@ -778,8 +778,8 @@ export function CallFlowTreeView({
           <div className="call-flow-tree-toolbar">
             {hiddenContextNodes > 0 && <span className="call-flow-context-summary">
               {showAllContext
-                ? `${totalNodes.toLocaleString()} inferred steps`
-                : `${hiddenContextNodes.toLocaleString()} more context steps hidden`}
+                ? `${totalNodes.toLocaleString()} 个推断步骤`
+                : `已隐藏另外 ${hiddenContextNodes.toLocaleString()} 个上下文步骤`}
             </span>}
             <div className={`call-flow-tree-actions${searchOpen ? ' call-flow-tree-actions-searching' : ''}`}>
               {hiddenContextNodes > 0 && (
@@ -788,14 +788,14 @@ export function CallFlowTreeView({
                   aria-pressed={showAllContext}
                   onClick={() => setShowAllContext((visible) => !visible)}
                 >
-                  {showAllContext ? focusedContextLabel : 'Show all context'}
+                  {showAllContext ? focusedContextLabel : '显示全部上下文'}
                 </button>
               )}
               {searchOpen ? (
                 <CallFlowSearchControls
                   inputRef={searchInputRef}
                   label="Search call paths"
-                  placeholder="Find calls or files"
+                  placeholder="查找调用或文件"
                   query={searchQuery}
                   currentMatchIndex={currentSearchIndex}
                   matchCount={searchMatches.length}
@@ -810,7 +810,7 @@ export function CallFlowTreeView({
                   className="call-flow-icon-button"
                   onClick={() => setSearchOpen(true)}
                   aria-label="Search call paths"
-                  title="Search call paths (Cmd/Ctrl+F)"
+                  title="搜索调用路径（Cmd/Ctrl+F）"
                 >
                   <Search aria-hidden="true" size={14} />
                 </button>
@@ -820,7 +820,7 @@ export function CallFlowTreeView({
                 onClick={toggleAllEntries}
                 aria-label={allEntriesExpanded ? 'Collapse all paths' : 'Expand all paths'}
               >
-                {allEntriesExpanded ? 'Collapse all' : 'Expand all'}
+                {allEntriesExpanded ? '全部折叠' : '全部展开'}
               </button>
             </div>
           </div>

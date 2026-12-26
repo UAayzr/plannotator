@@ -28,7 +28,7 @@ export function ChangeIcon({ changeType }: { changeType: string }) {
   return <Icon className={`semantic-diff-symbol semantic-diff-symbol-${getChangeClass(changeType)}`} size={14} strokeWidth={1.75} aria-hidden="true" />;
 }
 
-const SHORT_STATUS: Record<string, string> = { 'moved & edited': 'moved, edited' };
+const SHORT_STATUS: Record<string, string> = { 'moved & edited': '移动并编辑', added: '新增', deleted: '删除', modified: '修改', renamed: '重命名', moved: '移动', reordered: '重排', reformatted: '重新格式化', extracted: '提取', inlined: '内联' };
 
 export function statusWord(changeType: string): string {
   return SHORT_STATUS[changeType] ?? changeType;
@@ -57,7 +57,7 @@ export function getBinaryDisplayName(change: SemanticDiffBinaryChange): string {
   if (change.oldFilePath && change.oldFilePath !== change.filePath) {
     return `${change.oldFilePath} -> ${change.filePath}`;
   }
-  return 'file';
+  return '文件';
 }
 
 export function getBinaryStatus(change: SemanticDiffBinaryChange): string {
@@ -141,8 +141,8 @@ function SemanticDiffChangeRow({
 }) {
   const range = lineSelectionForChange(change);
   const linked = change.origin === 'second-opinion';
-  const band = change.band === 'very-likely' ? 'Very likely' : change.band === 'likely' ? 'Likely' : '';
-  const model = change.model?.split(' ')[0]?.replace(/^jev.*/, 'Jev').replace(/^clef.*/, 'Clef').replace(/^gpt-6-luna.*$/, POWER_UP_PROVIDER_NAMES.openai) ?? 'the model';
+  const band = change.band === 'very-likely' ? '很可能' : change.band === 'likely' ? '可能' : '';
+  const model = change.model?.split(' ')[0]?.replace(/^jev.*/, 'Jev').replace(/^clef.*/, 'Clef').replace(/^gpt-6-luna.*$/, POWER_UP_PROVIDER_NAMES.openai) ?? '模型';
   const sourcePath = change.changeType === 'deleted' ? change.oldFilePath ?? change.filePath : change.filePath;
   const sourcePreview = useHoverPreview<ReviewFileSource>(
     () => (loadSource && range ? loadSource(sourcePath, range.side === 'deletions' ? 'old' : 'new') : Promise.resolve(null)),
@@ -201,8 +201,8 @@ function SemanticDiffChangeRow({
           actions={onOpenFile || (linked && onReject && change.candidateId) ? (
             <>
             {linked && (
-              <span className="text-[10px]" data-power-up-linked="" title={`Linked by ${model}. The engine alone wasn't sure.`}>
-                Linked by {model}{band ? ` · ${band}` : ''}
+              <span className="text-[10px]" data-power-up-linked="" title={`由 ${model} 关联。引擎本身不确定。`}>
+                由 {model} 关联{band ? ` · ${band}` : ''}
               </span>
             )}
             {linked && onReject && change.candidateId && (
@@ -215,7 +215,7 @@ function SemanticDiffChangeRow({
                   onReject(change.candidateId!);
                 }}
               >
-                Not moved
+                未移动
               </button>
             )}
             {onOpenFile && (<button
@@ -227,7 +227,7 @@ function SemanticDiffChangeRow({
                 onOpenFile(sourcePath, range.start);
               }}
             >
-              Open file
+              打开文件
             </button>)}
             </>
           ) : undefined}
@@ -320,7 +320,7 @@ export function SemanticDiffRows({
             title={change.oldFilePath && change.oldFilePath !== change.filePath ? getBinaryDisplayName(change) : change.filePath}
           >
             <ChangeIcon changeType={status} />
-            <span className="semantic-diff-kind">binary</span>
+            <span className="semantic-diff-kind">二进制</span>
             <span className="semantic-diff-name">{getBinaryDisplayName(change)}</span>
             <span className="semantic-diff-status">{status}</span>
           </button>

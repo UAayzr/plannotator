@@ -204,7 +204,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
   if (shown === 'fallback') return <>{fallback}</>;
   if (shown === 'too-large') return <>{tooLargeFallback}</>;
 
-  const sideLabel = (side: ReviewImageSide) => (unchanged ? 'Image' : status === 'added' ? 'Added' : status === 'deleted' ? 'Deleted' : side === 'old' ? 'Before' : 'After');
+  const sideLabel = (side: ReviewImageSide) => (unchanged ? '图片' : status === 'added' ? '新增' : status === 'deleted' ? '已删除' : side === 'old' ? '之前' : '之后');
   const reserve = layout ? undefined : { height: Math.min(maxHeight, IMAGE_LOADING_BOX_HEIGHT) };
   // Placeholders take exactly the room the loaded picture (or its error line) will.
   const scrollbar = scrollbarThickness();
@@ -260,7 +260,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
           </>
         ) : state.state === 'error' ? (
           <p className={`${IMAGE_ERROR_ROW_CLASS} text-muted-foreground`} data-image-error={state.error.reason}>
-            {label}: {describeImageError(state.error)}
+            {label}：{describeImageError(state.error)}
           </p>
         ) : (
           <div className="animate-pulse rounded-sm bg-muted/50 motion-reduce:animate-none" style={reserve ?? { height: Math.min(maxHeight, IMAGE_LOADING_BOX_HEIGHT) }} aria-label="Loading image" />
@@ -271,7 +271,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
           {side === 'new' && comparable && beforeBytes !== undefined && afterBytes !== undefined && (
             <span data-image-delta="" className="ml-1 whitespace-nowrap">{sizeChange(beforeSize, afterSize, beforeBytes, afterBytes)}</span>
           )}
-          {unchanged && <span className="ml-1 whitespace-nowrap">· contents unchanged</span>}
+          {unchanged && <span className="ml-1 whitespace-nowrap">· 内容未变</span>}
           {image && side === 'new' && differencesText && <span className="ml-1 whitespace-nowrap">· {differencesText}</span>}
         </figcaption>
       </figure>
@@ -280,7 +280,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
 
   const labelsAboveImage = narrow || !layout || layout.stage.width < LABELS_OVER_MIN_WIDTH || Math.min(layout.stage.height, maxHeight) < LABELS_OVER_MIN_HEIGHT;
   const differencesText = mask && comparable
-    ? `${((mask.changed / mask.total) * 100).toFixed(mask.changed / mask.total < 0.01 ? 2 : 1)}% of pixels differ`
+    ? `${((mask.changed / mask.total) * 100).toFixed(mask.changed / mask.total < 0.01 ? 2 : 1)}% 的像素不同`
     : null;
   const stackedMode = comparable && (mode === 'swipe' || mode === 'onion') && !!layout;
   const stacked = stackedMode && before && after;
@@ -307,7 +307,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
       <div ref={contentRef} className="min-w-0">
         {stackedMode && !stacked ? (
           <>
-            {mode === 'swipe' && labelsAboveImage && <StageLabelRow left="Before" right="After" width={layout!.stage.width} />}
+            {mode === 'swipe' && labelsAboveImage && <StageLabelRow left="之前" right="之后" width={layout!.stage.width} />}
             <div
               className="animate-pulse rounded-sm bg-muted/50 motion-reduce:animate-none"
               style={{ width: layout!.stage.width, height: boxHeight(width) }}
@@ -315,15 +315,15 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
               data-image-reserved=""
             />
             <div className={IMAGE_META_ROW_CLASS} style={metaStyle}>
-              <span className="whitespace-nowrap">Before {beforeBytes !== undefined ? imageCaption(null, beforeSize, beforeBytes) : ''}</span>
+              <span className="whitespace-nowrap">之前 {beforeBytes !== undefined ? imageCaption(null, beforeSize, beforeBytes) : ''}</span>
             </div>
           </>
         ) : stacked ? (
           <>
             <StackedStage
               mode={mode as 'swipe' | 'onion'}
-              before={stageImage('old', before!, 'Before')}
-              after={stageImage('new', after!, 'After')}
+              before={stageImage('old', before!, '之前')}
+              after={stageImage('new', after!, '之后')}
               layout={layout!}
               maxHeight={maxHeight}
               position={position}
@@ -334,7 +334,7 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
               labelsAbove={labelsAboveImage}
             />
             <div className={IMAGE_META_ROW_CLASS} style={metaStyle} data-image-meta="">
-              <span className="whitespace-nowrap">Before {imageCaption(null, beforeSize, before!.bytes)}</span>
+              <span className="whitespace-nowrap">之前 {imageCaption(null, beforeSize, before!.bytes)}</span>
               {mode === 'onion' ? (
                 <input
                   type="range"
@@ -349,11 +349,11 @@ export const ImageDiffPreview: React.FC<ImageDiffPreviewProps> = ({
               ) : (
                 <span aria-hidden="true">→</span>
               )}
-              <span className="whitespace-nowrap">After {imageCaption(null, afterSize, after!.bytes)}</span>
+              <span className="whitespace-nowrap">之后 {imageCaption(null, afterSize, after!.bytes)}</span>
               <span data-image-delta="" className="whitespace-nowrap">{sizeChange(beforeSize, afterSize, before!.bytes, after!.bytes)}</span>
               {dimensionsDiffer && (
-                <span data-image-sizes-differ="" title="Both images are aligned top left at one scale; neither is stretched" className={SIZES_DIFFER_CLASS}>
-                  sizes differ
+                <span data-image-sizes-differ="" title="两张图片以相同比例左上对齐；均未被拉伸" className={SIZES_DIFFER_CLASS}>
+                  尺寸不同
                 </span>
               )}
               {differencesText && <span className="whitespace-nowrap">· {differencesText}</span>}

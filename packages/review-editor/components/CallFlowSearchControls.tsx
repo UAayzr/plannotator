@@ -66,7 +66,7 @@ export function CallFlowSearchControls({
         onClick={() => onMoveMatch(-1)}
         disabled={matchCount === 0}
         aria-label="Previous match"
-        title="Previous match (Shift+Enter)"
+        title="上一个匹配（Shift+Enter）"
       >
         <ChevronUp aria-hidden="true" size={14} />
       </button>
@@ -76,7 +76,7 @@ export function CallFlowSearchControls({
         onClick={() => onMoveMatch(1)}
         disabled={matchCount === 0}
         aria-label="Next match"
-        title="Next match (Enter)"
+        title="下一个匹配（Enter）"
       >
         <ChevronDown aria-hidden="true" size={14} />
       </button>

@@ -9,9 +9,9 @@ export interface GuideGroup {
 }
 
 export function guideGroupLabel(key: SavedGuideWhere, prMode: boolean): string {
-  if (key === 'diff') return 'This diff';
-  if (key === 'target') return prMode ? 'This PR' : 'This branch';
-  return 'Earlier';
+  if (key === 'diff') return '此差异';
+  if (key === 'target') return prMode ? '此 PR' : '此分支';
+  return '更早';
 }
 
 export function groupSavedGuides(
@@ -34,25 +34,25 @@ export function groupSavedGuides(
 
 export function guideProgressText(progress: SavedGuideListEntry['progress']): string {
   if (progress.total === 0) return '';
-  if (progress.reviewed === 0) return `${progress.total} chapters, not started`;
-  if (progress.reviewed >= progress.total) return `All ${progress.total} chapters read`;
-  return `${progress.reviewed} of ${progress.total} read`;
+  if (progress.reviewed === 0) return `${progress.total} 个章节，尚未开始`;
+  if (progress.reviewed >= progress.total) return `已读完全部 ${progress.total} 个章节`;
+  return `已读 ${progress.reviewed}/${progress.total}`;
 }
 
 export function guideMismatchText(entry: Pick<SavedGuideListEntry, 'moved' | 'where'>): string | null {
-  if (entry.where === 'target' || (entry.where === undefined && entry.moved)) return 'Written for an earlier version of this diff';
+  if (entry.where === 'target' || (entry.where === undefined && entry.moved)) return '针对此差异的较早版本编写';
   return null;
 }
 
 export function savedAgo(savedAt: number, now = Date.now()): string {
   if (!savedAt) return '';
   const minutes = Math.floor((now - savedAt) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return '刚刚';
+  if (minutes < 60) return `${minutes} 分钟前`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours} 小时前`;
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return `${days} 天前`;
   return new Date(savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 

@@ -6,14 +6,14 @@ import type { PowerUpConfig, PowerUpStatus } from './powerUp';
 type SlotState = 'unavailable' | 'asking' | 'powered' | 'nothing';
 
 const UNAVAILABLE_TEXT: Record<string, string> = {
-  refusedKey: 'Power Up: key refused',
-  noCredit: 'Power Up: no credit left',
+  refusedKey: 'Power Up：密钥被拒绝',
+  noCredit: 'Power Up：额度已用完',
 };
 
 function providerLabel(provider: PowerUpConfig['provider'], endpoint?: string): string {
   // Only Jev and Custom go to an endpoint the person chose; OpenAI and Clef keep their names.
   if ((provider === 'jev' || provider === 'custom') && endpoint) return endpoint;
-  return provider ? POWER_UP_PROVIDER_NAMES[provider] : 'the model';
+  return provider ? POWER_UP_PROVIDER_NAMES[provider] : '模型';
 }
 
 function statusKind(status: PowerUpStatus): SlotState {
@@ -25,24 +25,22 @@ function statusKind(status: PowerUpStatus): SlotState {
 
 function statusText(state: SlotState, status: PowerUpStatus, model: string): string {
   if (status.unavailable) {
-    return UNAVAILABLE_TEXT[status.unavailable] ?? 'Power Up unavailable';
+    return UNAVAILABLE_TEXT[status.unavailable] ?? 'Power Up 不可用';
   }
-  if (state === 'asking') return `Asking ${model} · ${status.asking}`;
+  if (state === 'asking') return `正在询问 ${model} · ${status.asking}`;
   if (state === 'powered') {
-    const noun = status.links === 1 ? 'link' : 'links';
-    return `Powered up · ${status.links} ${noun}`;
+    return `已增强 · ${status.links} 处关联`;
   }
-  return 'Nothing to add';
+  return '没有可补充的内容';
 }
 
 function statusTitle(state: SlotState, links: number, model: string): string {
-  if (state === 'unavailable') return "You're seeing the engine's diff. Nothing is guessed.";
+  if (state === 'unavailable') return '你看到的是引擎的差异。没有进行任何推测。';
   if (state === 'powered') {
-    const noun = links === 1 ? 'change' : 'changes';
-    return `${model} linked ${links} ${noun} the engine alone wasn't sure of.`;
+    return `${model} 关联了引擎单独无法确定的 ${links} 处更改。`;
   }
-  if (state === 'nothing') return `${model} found nothing the engine missed.`;
-  return `Asking ${model} about the calls the engine was too strict to make.`;
+  if (state === 'nothing') return `${model} 没有发现引擎漏掉的内容。`;
+  return `正在就引擎因过于严格而未建立关联的调用询问 ${model}。`;
 }
 
 export const PowerUpStatusSlot: React.FC<{
@@ -80,7 +78,7 @@ export const PowerUpStatusSlot: React.FC<{
     setPoke((n) => n + 1);
   };
   const face = <PowerUpGuy state={state === 'asking' || state === 'unavailable' ? 'grey' : 'alive'} size={16} wakeKey={status.links} poke={poke} />;
-  const retryButton = <button type="button" className="rounded px-1 hover:bg-muted hover:text-foreground" onClick={onRetry}>Retry</button>;
+  const retryButton = <button type="button" className="rounded px-1 hover:bg-muted hover:text-foreground" onClick={onRetry}>重试</button>;
   return (
     <span
       ref={slotRef}
@@ -132,15 +130,15 @@ export const PowerUpStatusSlot: React.FC<{
           className={`absolute ${compact && fromLeft ? 'left-0' : 'right-0'} top-full z-50 mt-1 flex w-max flex-col gap-0.5 rounded-md border border-border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-md`}
         >
           {/* One title: a phone's card says the bar's words, which its face alone does not show. */}
-          <span className="font-medium">{compact ? text : state === 'unavailable' ? 'Power Up is unavailable' : 'Your diffs are powered up'}</span>
-          <span className="text-muted-foreground">Second opinion from {model}</span>
+          <span className="font-medium">{compact ? text : state === 'unavailable' ? 'Power Up 不可用' : '你的差异已增强'}</span>
+          <span className="text-muted-foreground">来自 {model} 的第二意见</span>
           <span className="max-w-64 text-muted-foreground">{title}</span>
           {onSettings ? (
             <button type="button" className="mt-1 self-start text-primary hover:underline" onClick={onSettings}>
-              Power Up settings
+              Power Up 设置
             </button>
           ) : (
-            <span className="mt-1 max-w-64 text-muted-foreground">{keyFromEnv ? 'Provided by PLANNOTATOR_OPINION_API_KEY' : "Model and key: code review's Settings › Semantic diffs"}</span>
+            <span className="mt-1 max-w-64 text-muted-foreground">{keyFromEnv ? '由 PLANNOTATOR_OPINION_API_KEY 提供' : '模型和密钥：代码审阅的设置 › 语义差异'}</span>
           )}
           {compact && state === 'unavailable' && <span className="mt-1 self-start">{retryButton}</span>}
         </span>
@@ -148,7 +146,7 @@ export const PowerUpStatusSlot: React.FC<{
       {!compact && state === 'unavailable' && (
         <>
           {retryButton}
-          {onSettings && <button type="button" className="rounded px-1 hover:bg-muted hover:text-foreground" onClick={onSettings}>Settings</button>}
+          {onSettings && <button type="button" className="rounded px-1 hover:bg-muted hover:text-foreground" onClick={onSettings}>设置</button>}
         </>
       )}
     </span>

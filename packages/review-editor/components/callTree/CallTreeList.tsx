@@ -105,7 +105,7 @@ export function CallTreeList({
             <CallFlowSearchControls
               inputRef={inputRef}
               label="Search call paths"
-              placeholder="Find calls or files"
+              placeholder="查找调用或文件"
               query={query}
               currentMatchIndex={currentIndex}
               matchCount={total}
@@ -123,7 +123,7 @@ export function CallTreeList({
               className="call-flow-icon-button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search call paths"
-              title="Search call paths (Cmd/Ctrl+F)"
+              title="搜索调用路径（Cmd/Ctrl+F）"
             >
               <Search aria-hidden="true" size={14} />
             </button>

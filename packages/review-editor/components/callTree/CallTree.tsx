@@ -170,7 +170,7 @@ const CallTreeRowView = memo(function CallTreeRowView({
           tabIndex={-1}
           className="call-tree-comment"
           aria-label={`Comment on ${node.label}`}
-          title={`Comment on ${node.label}`}
+          title={`评论 ${node.label}`}
           onClick={(event) => {
             event.stopPropagation();
             onComment(row, event.currentTarget.parentElement ?? event.currentTarget);
@@ -215,11 +215,11 @@ const CallTreeRowView = memo(function CallTreeRowView({
             {note.text}
           </span>
         ))}
-        {row.folded && <span className="call-tree-count">{row.childCount} {row.childCount === 1 ? 'call' : 'calls'}</span>}
-        {row.repeat && <span className="call-tree-repeat">↑ above</span>}
+        {row.folded && <span className="call-tree-count">{row.childCount} 个调用</span>}
+        {row.repeat && <span className="call-tree-repeat">↑ 上方</span>}
       </span>
       <span className="call-tree-ref">
-        {openable && <span className="call-tree-open" aria-hidden="true">⏎ open</span>}
+        {openable && <span className="call-tree-open" aria-hidden="true">⏎ 打开</span>}
         {location && (
           <button
             type="button"
@@ -236,7 +236,7 @@ const CallTreeRowView = memo(function CallTreeRowView({
               sourcePreview.dismiss();
               onSelect(row, openable);
             }}
-            title={openable ? `Open ${fullLocation}` : 'Outside the reviewed patch'}
+            title={openable ? `打开 ${fullLocation}` : '在审阅补丁之外'}
             aria-label={openable ? `Open ${fullLocation}` : `Source ${fullLocation} is outside the reviewed patch`}
           >
             <Marked text={location} query={query} />
@@ -430,7 +430,7 @@ export function CallTree({
     key: `${idPrefix}:${target.treePath}`,
     label: target.filePath
       ? `${target.filePath.split('/').pop()}${target.lineStart ? `:${target.lineStart}` : ''}`
-      : 'inferred step',
+      : '推断步骤',
     excerpt: `${target.entry} → ${target.label}`,
   })), [draftTargets, idPrefix]);
 
@@ -448,7 +448,7 @@ export function CallTree({
         <h3 className="call-tree-title">{doc.title}</h3>
         <span className="call-tree-provenance">
           <span className="call-tree-provenance-dot" aria-hidden="true" />
-          calls from analysis of the diff
+          来自差异分析的调用
         </span>
         <span className="call-tree-head-actions">
           <button
@@ -457,12 +457,12 @@ export function CallTree({
             aria-pressed={changesOnly}
             onClick={() => setChangesOnly((value) => !value)}
           >
-            Changes only
+            仅更改
           </button>
           {headerAccessory}
         </span>
         {doc.trail.length > 0 && (
-          <p className="call-tree-trail">from {doc.trail.join(' › ')}</p>
+          <p className="call-tree-trail">来自 {doc.trail.join(' › ')}</p>
         )}
       </header>
       <div

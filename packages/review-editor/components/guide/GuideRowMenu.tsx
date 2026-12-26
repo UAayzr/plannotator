@@ -64,25 +64,25 @@ export function GuideRowMenu({ id, title, onRename, onDelete }: { id: string; ti
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" role="menuitem" className={ITEM} onClick={pick(onRename)}>
-              <Pencil size={13} className="text-muted-foreground" /> Rename
+              <Pencil size={13} className="text-muted-foreground" /> 重命名
             </button>
             {info ? (
               <a role="menuitem" className={ITEM} href={`/api/guide/${encoded}/export`} download={info.filename} onClick={() => setOpen(false)}>
-                <Download size={13} className="text-muted-foreground" /> Download portable guide
+                <Download size={13} className="text-muted-foreground" /> 下载便携式引导
               </a>
             ) : (
-              <button type="button" role="menuitem" className={ITEM} disabled title="Its diff was not kept, so it cannot be exported">
-                <Download size={13} /> Download portable guide
+              <button type="button" role="menuitem" className={ITEM} disabled title="其差异未被保留，因此无法导出">
+                <Download size={13} /> 下载便携式引导
               </button>
             )}
             {share?.enabled && info && (
               <button type="button" role="menuitem" className={ITEM} onClick={pick(() => setShareOpen(true))}>
-                <Link2 size={13} className="text-muted-foreground" /> {share.existing ? 'Share link' : 'Create share link'}
+                <Link2 size={13} className="text-muted-foreground" /> {share.existing ? '分享链接' : '创建分享链接'}
               </button>
             )}
             <div className="my-1 h-px bg-border" />
             <button type="button" role="menuitem" className={ITEM} onClick={pick(onDelete)}>
-              <Trash2 size={13} className="text-muted-foreground" /> Delete
+              <Trash2 size={13} className="text-muted-foreground" /> 删除
             </button>
           </div>,
           document.body,

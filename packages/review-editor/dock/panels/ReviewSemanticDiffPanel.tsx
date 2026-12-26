@@ -25,17 +25,17 @@ type LoadState =
   | { status: 'error'; error: Error };
 
 const UNREAD_REASON: Record<string, string> = {
-  generated: 'generated file, skipped',
-  'too-large': 'too large to read',
-  unreadable: 'could not be loaded',
-  'timed-out': 'took too long',
+  generated: '已生成文件，已跳过',
+  'too-large': '文件过大，无法读取',
+  unreadable: '无法加载',
+  'timed-out': '耗时过长',
 };
 
 function unreadLine(data: SemanticDiffOkResponse): { text: string; detail: string } | null {
   const unread = data.unreadFiles ?? [];
   if (unread.length === 0) return null;
   return {
-    text: `Couldn't read ${unread.length} ${unread.length === 1 ? 'file' : 'files'}`,
+    text: `无法读取 ${unread.length} 个文件`,
     detail: unread.map((file) => `${file.path}: ${UNREAD_REASON[file.reason] ?? file.reason}`).join('\n'),
   };
 }
@@ -46,25 +46,25 @@ const MORE_KINDS = ['moved & edited', 'reformatted', 'extracted', 'inlined'];
 export function formatSummary(data: SemanticDiffOkResponse): string {
   const summary = data.summary;
   const parts = [
-    `${summary.added} added`,
-    `${summary.modified} modified`,
-    `${summary.deleted} deleted`,
+    `新增 ${summary.added}`,
+    `修改 ${summary.modified}`,
+    `删除 ${summary.deleted}`,
   ];
-  if (summary.renamed > 0) parts.push(`${summary.renamed} renamed`);
-  if (summary.moved > 0) parts.push(`${summary.moved} moved`);
-  if (summary.reordered > 0) parts.push(`${summary.reordered} reordered`);
+  if (summary.renamed > 0) parts.push(`重命名 ${summary.renamed}`);
+  if (summary.moved > 0) parts.push(`移动 ${summary.moved}`);
+  if (summary.reordered > 0) parts.push(`重排 ${summary.reordered}`);
   for (const kind of MORE_KINDS) {
     const count = data.changes.filter((change) => change.changeType === kind).length;
     // In the row's own words, except "moved, edited", which in a comma list would read as two kinds.
-    if (count > 0) parts.push(`${count} ${kind === 'moved & edited' ? kind : statusWord(kind)}`);
+    if (count > 0) parts.push(`${kind === 'moved & edited' ? '移动并编辑' : statusWord(kind)} ${count}`);
   }
-  if (summary.binary > 0) parts.push(`${summary.binary} binary`);
-  if (summary.orphan > 0) parts.push(`${summary.orphan} orphans`);
-  return `Summary: ${parts.join(', ')} across ${summary.fileCount} files`;
+  if (summary.binary > 0) parts.push(`二进制 ${summary.binary}`);
+  if (summary.orphan > 0) parts.push(`孤立项 ${summary.orphan}`);
+  return `摘要：${parts.join('，')}，共 ${summary.fileCount} 个文件`;
 }
 
 function formatLoadError(error: Error): string {
-  return error.message || 'Semantic diff failed.';
+  return error.message || '语义差异分析失败。';
 }
 
 
@@ -148,7 +148,7 @@ export function ReviewSemanticDiffPanel() {
     return (
       <div className="semantic-diff-panel">
         <div className="semantic-diff-terminal" aria-live="polite">
-          <div className="semantic-diff-loading">Running semantic diff...</div>
+          <div className="semantic-diff-loading">正在运行语义差异分析…</div>
         </div>
       </div>
     );
@@ -159,14 +159,14 @@ export function ReviewSemanticDiffPanel() {
       <div className="semantic-diff-panel">
         <div className="semantic-diff-terminal" aria-live="polite">
           <div className="semantic-diff-error" role="alert">
-            Semantic diff failed: {formatLoadError(loadState.error)}
+            语义差异分析失败：{formatLoadError(loadState.error)}
           </div>
           <button
             type="button"
             className="semantic-diff-retry"
             onClick={() => setRetryCount((count) => count + 1)}
           >
-            ↻ retry
+            ↻ 重试
           </button>
         </div>
       </div>
@@ -212,7 +212,7 @@ export function ReviewSemanticDiffPanel() {
 
         {loadState.status === 'empty' && (
           <div className="semantic-diff-empty">
-            {data.unreadFiles?.length ? 'No semantic changes found in the files that could be read.' : 'No semantic changes found.'}
+            {data.unreadFiles?.length ? '在可读取的文件中未找到语义更改。' : '未找到语义更改。'}
           </div>
         )}
         <div className="semantic-diff-summary">{formatSummary(data)}</div>
