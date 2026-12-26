@@ -136,12 +136,12 @@ function blockedCorruptRecovery(rootPrUrl: string): ReviewSubmissionRecovery {
     targets: [{
       prUrl: rootPrUrl,
       prNumber: 0,
-      prTitle: 'Saved retry state unavailable',
-      prRepo: 'Platform review',
+      prTitle: '保存的重试状态不可用',
+      prRepo: '平台审阅',
       fileCount: 0,
       annotationCount: 0,
       status: 'blocked',
-      error: 'Plannotator found saved review progress but could not read its retry contract. Automatic replay is blocked to avoid duplicate comments; inspect the platform review before starting again.',
+      error: 'Plannotator 找到了保存的审阅进度，但无法读取其重试约定。为避免重复评论，已阻止自动重放；重新开始前请检查平台上的审阅。',
     }],
   };
 }
@@ -213,7 +213,7 @@ export function buildReviewSubmissionRecovery(
       return [{
         ...base,
         status: 'blocked',
-        error: target.error ?? 'Retry blocked because the platform result is ambiguous.',
+        error: target.error ?? '由于平台结果不明确，已阻止重试。',
         ...(target.partial ? { partial: target.partial } : {}),
       }];
     }

@@ -172,7 +172,7 @@ const reviewImageRequest = (snapshot: string, path: string, side: ReviewImageSid
  */
 export async function readReviewImageBlob(snapshot: string, path: string, side: ReviewImageSide, fetchImpl: typeof fetch): Promise<Blob> {
   const response = await fetchImpl(reviewImageRequest(snapshot, path, side));
-  if (!response.ok) throw new Error(`The image could not be read (${response.status}).`);
+  if (!response.ok) throw new Error(`无法读取图片（${response.status}）。`);
   return response.blob();
 }
 

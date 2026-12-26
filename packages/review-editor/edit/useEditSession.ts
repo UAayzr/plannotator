@@ -383,7 +383,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
         const hunks = recoverDirtySessionHunks(session);
         if (hunks.length > 0) {
           const keep = window.confirm(
-            `The file view changed and ended your edit session on ${session.filePath}. Keep your changes there as suggestions?`,
+            `文件视图已更改，并结束了你在 ${session.filePath} 上的编辑会话。要将那里的更改保留为建议吗？`,
           );
           if (keep) onAddSuggestionsRef.current?.(session.filePath, hunks);
         }
@@ -401,7 +401,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       const handle = viewerRef.current;
       const item = handle?.getItem(itemId);
       if (handle == null || item == null || item.type !== 'diff') {
-        return { ok: false, reason: 'File is not available' };
+        return { ok: false, reason: '文件不可用' };
       }
       if (item.fileDiff.isPartial !== true) return { ok: true };
 
@@ -420,12 +420,12 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       } catch {
         data = null;
       }
-      if (fileSetKeyRef.current !== generation) return { ok: false, reason: 'Diff changed' };
+      if (fileSetKeyRef.current !== generation) return { ok: false, reason: '差异已更改' };
       if (!data || data.newContent == null) {
-        return { ok: false, reason: 'Full file content unavailable' };
+        return { ok: false, reason: '无法获取完整文件内容' };
       }
       if (!isContentConsistentWithPatch(file.patch, data.oldContent, data.newContent)) {
-        return { ok: false, reason: 'File changed since the diff was captured' };
+        return { ok: false, reason: '文件在捕获差异后已更改' };
       }
 
       let augmented: FileDiffMetadata | null = null;
@@ -441,12 +441,12 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       } catch {
         augmented = null;
       }
-      if (!augmented) return { ok: false, reason: 'Full file content unavailable' };
+      if (!augmented) return { ok: false, reason: '无法获取完整文件内容' };
 
       const liveHandle = viewerRef.current;
       const liveItem = liveHandle?.getItem(itemId);
       if (liveHandle == null || liveItem == null || liveItem.type !== 'diff') {
-        return { ok: false, reason: 'File is not available' };
+        return { ok: false, reason: '文件不可用' };
       }
       augmented.cacheKey = `${generation}::${itemId}#edit-full`;
       liveItem.fileDiff = augmented;
@@ -463,7 +463,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
     if (current) {
       if (current.dirty) {
         const proceed = window.confirm(
-          `Finish editing ${current.filePath} first? Your changes there will become suggestions.`,
+          `请先完成 ${current.filePath} 的编辑？那里的更改将变为建议。`,
         );
         if (!proceed) return;
         endSession(false);
@@ -475,7 +475,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
     const file = itemIdToFileRef.current.get(itemId);
     if (!file) return;
     if (file.status === 'deleted') {
-      markUnavailable(file.path, 'Deleted files have no content to edit');
+      markUnavailable(file.path, '已删除的文件没有可编辑的内容');
       refreshItem(itemId);
       return;
     }
@@ -485,7 +485,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       try {
         await loadPierreEdit();
       } catch {
-        markUnavailable(file.path, 'Editor failed to load');
+        markUnavailable(file.path, '编辑器加载失败');
         refreshItem(itemId);
         return;
       }
@@ -506,7 +506,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       try {
         pristine = cloneFileDiff(item.fileDiff);
       } catch {
-        markUnavailable(file.path, 'This diff cannot be edited');
+        markUnavailable(file.path, '无法编辑此差异');
         refreshItem(itemId);
         return;
       }

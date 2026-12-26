@@ -55,7 +55,7 @@ export function hostName(host: string | null | undefined): string {
 }
 
 export function authorName(message: LiveMessage): string {
-  if (isPersonAuthor(message.author)) return 'You';
+  if (isPersonAuthor(message.author)) return '你';
   const author = message.author as { host?: string | null; name?: string | null };
   return author.name || hostName(author.host);
 }
@@ -146,8 +146,8 @@ export function stepThread(order: readonly string[], current: string | null, dir
 }
 
 export function threadLines(now: ReviewThreadNow): string {
-  if (now.line_start === 0) return 'whole file';
-  return now.line_start === now.line_end ? `line ${now.line_start}` : `lines ${now.line_start}–${now.line_end}`;
+  if (now.line_start === 0) return '完整文件';
+  return now.line_start === now.line_end ? `第 ${now.line_start} 行` : `第 ${now.line_start}–${now.line_end} 行`;
 }
 
 export function unsentComments<C extends CommentLike & { text?: string }>(comments: readonly C[], placed: readonly PlacedThread[]): C[] {

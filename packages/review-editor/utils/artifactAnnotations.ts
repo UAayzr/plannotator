@@ -11,7 +11,7 @@ import { AnnotationType } from '@plannotator/ui/types';
 /** "0:42", or a stretch, "0:42 to 0:51". */
 export function formatVideoMoment({ timestamp, end }: { timestamp: number; end?: number }): string {
   const from = formatArtifactTimestamp(timestamp);
-  return end === undefined ? from : `${from} to ${formatArtifactTimestamp(end)}`;
+  return end === undefined ? from : `${from} 至 ${formatArtifactTimestamp(end)}`;
 }
 
 export function formatArtifactTimestamp(seconds: number): string {
@@ -29,20 +29,20 @@ export function formatArtifactTimestamp(seconds: number): string {
 export function artifactAnchorLabel(anchor: ArtifactAnnotationAnchor): string {
   switch (anchor.kind) {
     case 'document':
-      return anchor.originalText ? 'Selected text' : 'Document note';
+      return anchor.originalText ? '选中的文本' : '文档备注';
     case 'image':
-      return `Pin at ${Math.round(anchor.x * 100)}%, ${Math.round(anchor.y * 100)}%`;
+      return `固定于 ${Math.round(anchor.x * 100)}%, ${Math.round(anchor.y * 100)}%`;
     case 'video':
-      return `Video at ${formatVideoMoment(anchor)}`;
+      return `视频 ${formatVideoMoment(anchor)}`;
     case 'page':
-      return 'Whole artifact';
+      return '整个产物';
   }
 }
 
 /** The same for an agent or a posted review, which cannot see the frame: a video's spot or area in words too. */
 export function artifactAnchorWords(anchor: ArtifactAnnotationAnchor): string {
   const mark = anchor.kind === 'video' ? readInboxVideoMark(anchor.mark) : null;
-  return `${artifactAnchorLabel(anchor)}${mark ? `, ${inboxVideoMarkWords(mark)}` : ''}`;
+  return `${artifactAnchorLabel(anchor)}${mark ? `，${inboxVideoMarkWords(mark)}` : ''}`;
 }
 
 /** Preserve a document annotation's durable text offsets as an artifact anchor. */
@@ -91,5 +91,5 @@ export function videoNoteAsComment({ id, text, createdAt, author, anchor }: { id
 export function artifactAnnotationQuote(meta: ArtifactAnnotationMeta): string | undefined {
   if (meta.anchor.kind === 'document' && meta.anchor.originalText) return meta.anchor.originalText;
   const mark = meta.anchor.kind === 'video' ? readInboxVideoMark(meta.anchor.mark) : null;
-  return `${artifactAnchorLabel(meta.anchor)}${mark ? `, on ${mark.shape === 'pin' ? 'a spot' : 'an area'}` : ''}`;
+  return `${artifactAnchorLabel(meta.anchor)}${mark ? `，位于${mark.shape === 'pin' ? '某点' : '某区域'}` : ''}`;
 }

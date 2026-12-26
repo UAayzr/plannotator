@@ -19,10 +19,10 @@ export function LiveMessageRow({ message, messages, onTakeBack, tail }: { messag
           <span className="flex min-w-0 max-w-full items-baseline gap-x-1.5 whitespace-nowrap">
             <span className="min-w-0 truncate font-medium text-foreground" title={authorName(message)} data-live-author>{authorName(message)}</span>
             <span className="shrink-0">{time(message.created_at)}</span>
-            {delivery ? <span className="shrink-0" data-live-delivery={delivery}>· {delivery}</span> : null}
+            {delivery ? <span className="shrink-0" data-live-delivery={delivery}>· {delivery === 'Queued' ? '已排队' : delivery === 'Delivered' ? '已送达' : '已读'}</span> : null}
             {delivery === 'Queued' && onTakeBack ? (
               <button type="button" className={`${QUIET} shrink-0`} data-live-take-back data-pn-touch-target onClick={() => onTakeBack(message.id)}>
-                Take back
+                撤回
               </button>
             ) : null}
           </span>
@@ -55,9 +55,9 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
   if (resolved && !open) {
     return (
       <div className="live-thread mx-2 my-1 flex items-center gap-2 rounded border border-border bg-card px-3 py-1 text-[12px] leading-5 text-muted-foreground" data-live-thread={conversation.id} data-resolved>
-        <span>Resolved</span>
+        <span>已解决</span>
         <span className="min-w-0 flex-1 truncate">{liveShownText(first)}</span>
-        <button type="button" className={QUIET} data-pn-touch-target onClick={() => setOpen(true)}>Show</button>
+        <button type="button" className={QUIET} data-pn-touch-target onClick={() => setOpen(true)}>显示</button>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
   const controls = (
     <>
       <button ref={replyButton} type="button" className={QUIET} data-live-reply data-pn-touch-target onClick={() => setReplying(true)}>
-        Reply
+        回复
       </button>
       <span aria-hidden="true">·</span>
       <button
@@ -80,16 +80,16 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
           setOpen(false);
         }}
       >
-        {resolved ? 'Reopen' : 'Resolve'}
+        {resolved ? '重新打开' : '解决'}
       </button>
       {actions.current.postToPR ? (
         actions.current.posted.has(conversation.id) ? (
-          <span className="px-1">· On the forge</span>
+          <span className="px-1">· 在代码托管平台上</span>
         ) : (
           <>
             <span aria-hidden="true">·</span>
             <button type="button" className={QUIET} data-live-post data-pn-touch-target onClick={() => void actions.current.postToPR?.([conversation.id]).catch(() => {})}>
-              Post
+              发布
             </button>
           </>
         )
@@ -100,12 +100,12 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
     <div className="live-thread mx-2 my-1 rounded border border-border bg-card py-1" data-live-thread={conversation.id} data-place={now.place}>
       {now.place === 'changed' ? (
         <div className="px-3 py-1 text-[12px] leading-5 text-muted-foreground" data-live-changed>
-          <div>Code changed since this comment. It was:</div>
+          <div>此评论之后代码已更改。原代码为：</div>
           <pre className="mt-0.5 overflow-x-auto rounded bg-muted px-2 py-0.5 font-mono text-[12px] leading-5 text-muted-foreground">{conversation.anchor.code.join('\n')}</pre>
         </div>
       ) : now.place === 'moved' ? (
         <div className="px-3 py-0.5 text-[12px] leading-5 text-muted-foreground" data-live-moved>
-          Moved here from line {conversation.anchor.line_start}.
+          已从第 {conversation.anchor.line_start} 行移到这里。
         </div>
       ) : null}
       {visible.map((message, index) => {
@@ -117,7 +117,7 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
           <div key={message.id}>
             {folded > 0 && index === 1 ? (
               <button type="button" className={`${QUIET} mx-2`} data-live-earlier data-pn-touch-target onClick={() => setExpanded(true)}>
-                {folded} earlier {folded === 1 ? 'reply' : 'replies'}
+                更早的 {folded} 条回复
               </button>
             ) : null}
             {arriving ? (
@@ -134,8 +134,8 @@ export function LiveThreadCard({ thread, messages, actions }: { thread: PlacedTh
         <div className="mt-1 border-t border-border px-3 pb-1 pt-2">
           <LiveComposer
             agents={actions.current.agents}
-            placeholder="Reply, or @ an agent"
-            sendLabel="Reply"
+            placeholder="回复，或 @ 一个 Agent"
+            sendLabel="回复"
             autoFocus
             onFocus={actions.current.loadAgents}
             onCancel={() => setReplying(false)}

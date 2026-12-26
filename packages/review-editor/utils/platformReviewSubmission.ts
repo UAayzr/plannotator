@@ -10,7 +10,7 @@ import {
 } from './reviewSubmissionRecovery';
 
 const UNKNOWN_RESULT_ERROR =
-  'The platform may have accepted part of this review, but Plannotator could not confirm the result. Automatic retry is blocked to avoid duplicate comments. Inspect the pull request or merge request before starting another review.';
+  '平台可能已接受本次审阅的一部分，但 Plannotator 无法确认结果。为避免重复评论，已阻止自动重试。开始另一次审阅前，请检查该拉取请求或合并请求。';
 
 /** Fetch-compatible capability used to submit one platform review target. */
 export type PlatformReviewFetch = (
@@ -92,7 +92,7 @@ export async function submitPlatformReviewTarget(options: {
     return {
       target: response.ok
         ? markPlatformReviewAmbiguous(target)
-        : markPlatformReviewSafeFailure(target, 'Failed to submit review'),
+        : markPlatformReviewSafeFailure(target, '提交审阅失败'),
     };
   }
 
@@ -104,7 +104,7 @@ export async function submitPlatformReviewTarget(options: {
     return {
       target: markPlatformReviewSafeFailure(
         target,
-        readPRActionError(rawResponse) ?? 'Failed to submit review',
+        readPRActionError(rawResponse) ?? '提交审阅失败',
       ),
     };
   }

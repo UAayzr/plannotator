@@ -174,7 +174,7 @@ export const PaneTabs: React.FC<{
               tabIndex={active ? 0 : -1}
               data-pane-tab={tab.id}
               data-preview-tab={preview || undefined}
-              title={preview ? `${tabTooltip(tab)} (preview: double-click to keep it open)` : tabTooltip(tab)}
+              title={preview ? `${tabTooltip(tab)}（预览：双击可保持打开）` : tabTooltip(tab)}
               onClick={() => onActivate(tab.id)}
               onDoubleClick={preview && onKeep ? () => onKeep(tab.id) : undefined}
               onAuxClick={(event) => {

@@ -45,9 +45,9 @@ export function openPendingTab(
     // The PR page must not be able to reach back into this one.
     tab.opener = null;
     if (tab.document) {
-      tab.document.title = `Posting review to ${platformLabel}…`;
+      tab.document.title = `正在将审阅发布到 ${platformLabel}…`;
       if (tab.document.body) {
-        tab.document.body.textContent = `Posting your review to ${platformLabel}…`;
+        tab.document.body.textContent = `正在将你的审阅发布到 ${platformLabel}…`;
       }
     }
   } catch {

@@ -29,7 +29,7 @@ export function commentCopyText(
   a: CodeAnnotation,
   scope: CodeAnnotationScope = annotationScope(a),
 ): string {
-  return `${copyLocationPrefix(a, scope)}${a.text ?? ''}${a.reasoning ? `\n\nReasoning: ${a.reasoning}` : ''}`;
+  return `${copyLocationPrefix(a, scope)}${a.text ?? ''}${a.reasoning ? `\n\n推理：${a.reasoning}` : ''}`;
 }
 
 /**

@@ -303,7 +303,7 @@ export function usePierreTheme(options?: {
             user-select: none; white-space: nowrap;
           }
           [data-semantic-start][data-line-type='change-moved']::after { content: 'moved'; }
-          [data-semantic-start][data-line-type='change-moved-with-edit']::after { content: 'moved & edited'; }
+          [data-semantic-start][data-line-type='change-moved-with-edit']::after { content: '移动并编辑'; }
           [data-semantic-start][data-line-type='change-renamed']::after { content: 'renamed'; }
           [data-semantic-start][data-line-type='change-reordered']::after { content: 'reordered'; }
           [data-semantic-start][data-line-type='change-reformatted']::after { content: 'reformatted'; }
