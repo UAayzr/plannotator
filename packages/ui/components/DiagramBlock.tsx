@@ -43,8 +43,8 @@ const RETRY_EPOCHS: Record<DiagramKind, ReturnType<typeof createRuntimeRetryEpoc
 };
 
 /** The pop-out's title and the heading of the panel shown when a diagram cannot be drawn (a Mermaid fence may be drawn by Pele, so it names no engine). */
-const POPOUT_TITLES: Record<DiagramKind, string> = { mermaid: 'Diagram', graphviz: 'Graphviz diagram', excalidraw: 'Diagram' };
-const ERROR_TITLES: Record<DiagramKind, string> = { mermaid: 'Diagram error', graphviz: 'Graphviz Error', excalidraw: 'Diagram error' };
+const POPOUT_TITLES: Record<DiagramKind, string> = { mermaid: '图表', graphviz: 'Graphviz 图表', excalidraw: '图表' };
+const ERROR_TITLES: Record<DiagramKind, string> = { mermaid: '图表错误', graphviz: 'Graphviz 错误', excalidraw: '图表错误' };
 
 /** The diagram kind an anchor's family belongs to: a comment is only ever claimed by a block of its own kind. */
 const familyKind = (family: string | undefined): DiagramKind => (family === 'graphviz' ? 'graphviz' : family === 'excalidraw' ? 'excalidraw' : 'mermaid');
@@ -79,7 +79,7 @@ const CopySourceButton: React.FC<{ source: string }> = ({ source }) => {
     const timer = setTimeout(() => setCopied(false), 1500);
     return () => clearTimeout(timer);
   }, [copied]);
-  const label = copied ? 'Copied' : 'Copy source';
+  const label = copied ? '已复制' : '复制源码';
   return (
     <button
       type="button"
@@ -398,9 +398,9 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
                   type="button"
                   onClick={() => RETRY_EPOCHS[kind].bump()}
                   className="ml-auto rounded-md border border-destructive/30 px-2 py-0.5 text-xs text-destructive hover:bg-destructive/10"
-                  title="Retry loading the diagram renderer"
+                  title="重试加载图表渲染器"
                 >
-                  Retry
+                  重试
                 </button>
               )}
             </div>
@@ -445,7 +445,7 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
               type="button"
               onClick={() => setShowSource(true)}
               className={ICON_BUTTON}
-              title="Show source"
+              title="显示源码"
               aria-label="Show source"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -456,7 +456,7 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
               type="button"
               onClick={() => setIsExpanded(true)}
               className={ICON_BUTTON}
-              title="Expand diagram"
+              title="展开图表"
               aria-label="Expand diagram"
               data-diagram-expand=""
             >
@@ -474,7 +474,7 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
                 type="button"
                 onClick={() => setShowSource(false)}
                 className={ICON_BUTTON}
-                title="Show diagram"
+                title="显示图表"
                 aria-label="Show diagram"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

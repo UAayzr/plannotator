@@ -657,12 +657,12 @@ export function DiagramCanvas({
           size="icon"
           className="size-7"
           aria-label="Zoom out"
-          title="Zoom out (-)"
+          title="缩小 (-)"
           onClick={() => zoomStep(1 / ZOOM_STEP)}
         >
           <Minus aria-hidden="true" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className={showZoomPercent ? "h-7 w-auto gap-1 px-1.5" : "size-7"} aria-label="Fit diagram" title="Fit (0)" onClick={fit}>
+        <Button type="button" variant="ghost" size="icon" className={showZoomPercent ? "h-7 w-auto gap-1 px-1.5" : "size-7"} aria-label="Fit diagram" title="适应 (0)" onClick={fit}>
           <Maximize2 aria-hidden="true" />
           {/* One text node (`${n}%`), which the camera rewrites in place. */}
           {showZoomPercent && <span ref={percentRef} className="font-mono text-xs">{`${Math.round(scale * 100)}%`}</span>}
@@ -673,7 +673,7 @@ export function DiagramCanvas({
           size="icon"
           className="size-7"
           aria-label="Zoom in"
-          title="Zoom in (+)"
+          title="放大 (+)"
           onClick={() => zoomStep(ZOOM_STEP)}
         >
           <Plus aria-hidden="true" />

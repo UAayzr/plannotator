@@ -300,12 +300,12 @@ function Loader(props: NativeDiagramReviewProps) {
     {/* Several posters in a thread share the name; each is described by its drawing's own title. */}
     {drawing && props.poster ? <>
       <span className="sr-only" id={posterTitleId}>{drawing.title}</span>
-      <button type="button" className="ndr-poster" data-diagram-expand="" aria-label="Expand diagram" aria-describedby={posterTitleId} title="Expand diagram"
+      <button type="button" className="ndr-poster" data-diagram-expand="" aria-label="Expand diagram" aria-describedby={posterTitleId} title="展开图表"
         onClick={props.poster}>{picture && <img src={picture} alt="" draggable={false} width={drawing.diagram.width} height={drawing.diagram.height} />}</button>
     </>
     : drawing ? <ReviewSurface {...props} drawing={drawing} parts={parts} /> : error
-      ? <div className="ndr-status" role="alert"><strong>Couldn’t draw the diagram</strong><p>{error}</p></div>
-      : <div className="ndr-status" role="status">Drawing diagram…</div>}
+      ? <div className="ndr-status" role="alert"><strong>无法绘制图表</strong><p>{error}</p></div>
+      : <div className="ndr-status" role="status">正在绘制图表…</div>}
   </section>;
 }
 
@@ -670,8 +670,8 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
       </button>)}
       {moreAbove && <div className="ndr-more" data-native-more="above" aria-hidden="true" />}
       {moreBelow && <div className="ndr-more" data-native-more="below" aria-hidden="true" />}
-      {onOpenLatest && <Button type="button" data-native-latest="" data-diagram-control="" className="absolute z-10 top-3 left-3 rounded-full" size="xs" variant="secondary" onClick={onOpenLatest}>Open latest</Button>}
-      {onAskAI && !asking && <Button data-native-ask="" className="ndr-ask-button" variant="outline" onClick={ask}><MessageCircleQuestion />Ask AI</Button>}
+      {onOpenLatest && <Button type="button" data-native-latest="" data-diagram-control="" className="absolute z-10 top-3 left-3 rounded-full" size="xs" variant="secondary" onClick={onOpenLatest}>打开最新版本</Button>}
+      {onAskAI && !asking && <Button data-native-ask="" className="ndr-ask-button" variant="outline" onClick={ask}><MessageCircleQuestion />询问 AI</Button>}
       {card && activePart && anchorRect && !asking && !(notes === 'host' && (card.commentId || card.mode === 'write')) && <FloatingCard key={partKey(activePart) + (card.commentId ?? '')}
         pinBounds={selectedPin ? pins.map(p => ({ left: p.x - 16, top: p.y - 16, width: 32, height: 32 })) : undefined}
         part={selectedPin ? partFace(activePart, viewport) : undefined} others={selectedPin ? othersWords(activePart, parts, viewport) : undefined}
@@ -692,7 +692,7 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
           // Opened straight from the part: its other actions stay one press away, as icons in the editor's row.
           lead={card.direct && !card.commentId ? <>
             {cardActions(activePart).map(action => <CardActionButton key={action.label} action={{ ...action, iconOnly: true }} />)}
-            {onAskAI && <CardActionButton action={{ label: 'Ask AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
+            {onAskAI && <CardActionButton action={{ label: '询问 AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
           </> : undefined}
           onChange={value => drafts.current.set(commentKey, value)}
           label={`Comment on ${activePart.title}`} original={selectedComment?.text}
@@ -716,8 +716,8 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
             <strong className="ndr-compact-title" title={activePart.title}>{activePart.title}</strong>
             {card.pinned && <div className="ndr-compact-actions">
               {cardActions(activePart).map(action => <CardActionButton key={action.label} action={{ ...action, iconOnly: true }} />)}
-              {writer && <CardActionButton action={{ label: 'Comment', icon: <MessageCircle />, iconOnly: true, run: startComment }} />}
-              {onAskAI && <CardActionButton action={{ label: 'Ask AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
+              {writer && <CardActionButton action={{ label: '评论', icon: <MessageCircle />, iconOnly: true, run: startComment }} />}
+              {onAskAI && <CardActionButton action={{ label: '询问 AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
             </div>}
           </div>
           {activePart.refs.length > 0 && <ul className="ndr-compact-refs" aria-label="References">{activePart.refs.map((ref, i) => <li key={i}>
@@ -814,7 +814,7 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
         canvas.current?.zoomToBox?.(part);
       }}
       stripEnd={onExpand && <Button type="button" variant="ghost" size="icon" className="size-7" data-diagram-expand=""
-        aria-label="Expand diagram" title="Expand diagram" onClick={onExpand}><Maximize aria-hidden="true" /></Button>}
+        aria-label="Expand diagram" title="展开图表" onClick={onExpand}><Maximize aria-hidden="true" /></Button>}
       ariaLabel={`Diagram canvas. Drag${inline ? '' : ', scroll'} or use arrow keys to pan. Pinch or use plus and minus to zoom. Press 0 to fit. Tab to a part to review it.`}
       onClickElement={(hit, _, point) => {
         heldBeforeClick.current = holdsWords() ? { card, asking, at: Date.now() } : null;
