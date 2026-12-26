@@ -36,13 +36,13 @@ interface RepoTreeViewProps extends FileRowState {
 }
 
 const ON_DISK_TITLES: Record<RepoOnDiskChange, string> = {
-  A: 'Added on disk since this diff was taken. Refresh the diff to review it.',
-  M: 'Changed on disk since this diff was taken. Refresh the diff to see it.',
-  D: 'Deleted on disk since this diff was taken. Refresh the diff to see it.',
+  A: '自生成此差异以来磁盘上新增。刷新差异以审阅。',
+  M: '自生成此差异以来磁盘上已更改。刷新差异以查看。',
+  D: '自生成此差异以来磁盘上已删除。刷新差异以查看。',
 };
 
 const dirPath = (dir: string) => `${dir.replace(/\/$/, '')}/`;
-const LOADING = 'Loading\u2026';
+const LOADING = '正在加载…';
 
 function listPaths(paths: ReadyRepoFiles['paths'], dirs: ReadyRepoFiles['dirs'], changed: readonly string[], loading: ReadonlySet<string>): string[] {
   const out = new Set<string>();

@@ -25,7 +25,7 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
       aria-label={active ? 'Filter files (active)' : 'Filter files'}
       aria-expanded={open}
       aria-controls={open ? id : undefined}
-      title={active && shown !== undefined && total !== undefined ? `Filter files: ${shown} of ${total} shown` : 'Filter files'}
+      title={active && shown !== undefined && total !== undefined ? `筛选文件：显示 ${shown}/${total}` : '筛选文件'}
       onClick={input.toggle}
       className={`relative col-start-2 row-start-1 grid size-7 shrink-0 place-items-center self-center rounded-md focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:size-11 ${
         open || active ? 'bg-primary/15 text-primary hover:bg-primary/20' : 'text-muted-foreground hover:bg-muted'
@@ -43,7 +43,7 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
         <div id={id} className={`col-span-full row-start-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 pe-1.5 text-xs text-muted-foreground ${open ? 'mt-2 mb-3' : 'mt-1.5 mb-1'}`}>
           {open && (['include', 'exclude'] as const).map((kind) => (
             <React.Fragment key={kind}>
-              <label htmlFor={`${id}-${kind}`} className="capitalize">{kind}</label>
+              <label htmlFor={`${id}-${kind}`} className="capitalize">{kind === 'include' ? '包含' : '排除'}</label>
               <input
                 id={`${id}-${kind}`}
                 name={kind}
@@ -60,8 +60,8 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
           ))}
           {showSummary && (
             <div className="col-span-full flex items-center gap-2" data-review-file-filter-summary="">
-              <span role="status" className="tabular-nums">{shown} of {total} files</span>
-              <button type="button" onClick={input.clear} className="text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary rounded-sm">Clear</button>
+              <span role="status" className="tabular-nums">显示 {shown} / {total} 个文件</span>
+              <button type="button" onClick={input.clear} className="text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary rounded-sm">清除</button>
             </div>
           )}
         </div>
@@ -73,8 +73,8 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
 export function NoMatchingReviewFiles({ onClear }: { onClear: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-1 px-2 py-6 text-center text-xs text-muted-foreground">
-      <div role="status">No files match</div>
-      <button type="button" onClick={onClear} className="text-primary underline underline-offset-2">Clear filter</button>
+      <div role="status">没有匹配的文件</div>
+      <button type="button" onClick={onClear} className="text-primary underline underline-offset-2">清除筛选</button>
     </div>
   );
 }

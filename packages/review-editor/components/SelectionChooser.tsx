@@ -103,11 +103,11 @@ export function SelectionChooser({
       style={{ position: 'fixed', ...placed, zIndex: 1000, ...(looked && !gone ? {} : { visibility: 'hidden' as const }) }}
     >
       <button type="button" className="review-selpop-btn" onClick={onComment} data-selection-action="comment">
-        Comment
+        评论
       </button>
       {actions.onAsk && (
         <button type="button" className="review-selpop-btn" onClick={onAsk} data-selection-action="ask">
-          Ask
+          询问
         </button>
       )}
     </div>

@@ -30,7 +30,7 @@ export const ReviewDockTabRenderer: React.FC<IDockviewPanelHeaderProps> = (props
   return (
     <div
       className="dv-review-tab"
-      title={preview ? `${title} (preview: double-click to keep it open)` : title}
+      title={preview ? `${title}（预览：双击以保持打开）` : title}
       data-preview-tab={preview || undefined}
       onDoubleClick={preview && state?.onKeepFileTab ? () => state.onKeepFileTab!(props.api.id) : undefined}
     >

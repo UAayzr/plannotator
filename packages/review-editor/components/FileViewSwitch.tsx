@@ -6,9 +6,9 @@ import { ChevronDown } from 'lucide-react';
 export type ChangedFileView = 'changes' | 'whole' | 'original';
 
 const LABELS: Record<ChangedFileView, { label: string; title: string }> = {
-  changes: { label: 'Diff', title: 'The diff' },
-  whole: { label: 'Current', title: "The whole file at the diff's new side, with change bars" },
-  original: { label: 'Original', title: "The whole file at the diff's old side, with the removed lines marked" },
+  changes: { label: '差异', title: '差异视图' },
+  whole: { label: '当前', title: '差异新侧的完整文件，带更改标记' },
+  original: { label: '原文', title: '差异旧侧的完整文件，标出被移除的行' },
 };
 
 export const FileViewSwitch: React.FC<{
