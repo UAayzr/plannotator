@@ -2090,7 +2090,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                       <div>
                         <div className="text-sm font-medium">Obsidian 集成</div>
                         <div className="text-xs text-muted-foreground">
-                          {mode === 'annotate' ? '从选项菜单将文档保存到你的仓库。开启后，计划审阅也会在此保存每个已批准的计划。' : '自动将已批准的计划保存到你的仓库'}
+                          {mode === 'annotate' ? '从选项菜单将文档保存到你的 Obsidian 库。开启后，计划审阅也会在此保存每个已批准的计划。' : '自动将已批准的计划保存到你的 Obsidian 库'}
                         </div>
                       </div>
                       <button
@@ -2116,7 +2116,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                         <div className="space-y-3">
                           <div className="flex gap-3">
                             <div className="flex-1 space-y-1.5">
-                              <label className="text-xs text-muted-foreground">仓库</label>
+                              <label className="text-xs text-muted-foreground">Obsidian 库</label>
                               {vaultsLoading ? (
                                 <div className="w-full px-3 py-2 bg-muted rounded-lg text-xs text-muted-foreground">
                                   检测中…
@@ -2214,7 +2214,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                               <option value="underscore">下划线（_）</option>
                             </select>
                             <div className="text-[10px] text-muted-foreground/70">
-                              替换生成的文件名中的空格。在仓库中使用 CLI 工具时很有用。
+                              替换生成的文件名中的空格。在 Obsidian 库中使用 CLI 工具时很有用。
                             </div>
                           </div>
 
@@ -2262,9 +2262,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
 
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="text-xs font-medium">仓库浏览器</div>
+                              <div className="text-xs font-medium">Obsidian 库浏览器</div>
                               <div className="text-[10px] text-muted-foreground">
-                                从侧边栏浏览并批注仓库文件
+                                从侧边栏浏览并批注 Obsidian 库中的文件
                               </div>
                             </div>
                             <button

@@ -1438,7 +1438,7 @@ const App: React.FC = () => {
     return {
       fetchVersion: async (version: number) => {
         const res = await fetch(`/api/plan/version?v=${version}&path=${encodeURIComponent(filepath)}`);
-        if (!res.ok) throw new Error(`加载版本 ${version} 失败。`);
+        if (!res.ok) throw new Error(`Failed to load version ${version}.`);
         return (await res.json()) as { plan: string; version: number };
       },
       fetchVersions: async () => {
@@ -7123,7 +7123,7 @@ const App: React.FC = () => {
     if (compactPendingFileRef.current === destination) {
       compactPendingFileRef.current = null;
       setCompactPendingFilePath(null);
-      toast('无法打开文件', { description: '文件导航器仍保持打开，你可以重试。' });
+      toast('无法打开文件', { description: '文件目录仍保持打开，你可以重试。' });
     }
   };
 
@@ -7753,7 +7753,7 @@ const App: React.FC = () => {
                                   {/* Invisible widest label reserves the width so Save/Saving/Saved
                                       swap without nudging neighbors (font-agnostic, no fixed px). */}
                                   <span className="grid justify-items-start">
-                                    <span aria-hidden className="invisible col-start-1 row-start-1">Saving</span>
+                                    <span aria-hidden className="invisible col-start-1 row-start-1">保存中</span>
                                     <span className="col-start-1 row-start-1">
                                       {activeSaveStatus === 'saving'
                                         ? '保存中'

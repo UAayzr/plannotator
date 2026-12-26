@@ -472,7 +472,7 @@ export const AnnotationPanel: React.FC<PanelProps> = ({
       )}
 
       {embedded && !scopeEnabled && otherFileAnnotations && otherFileAnnotations.count > 0 && (
-        <HostTitle title="在导航器中显示已批注的文件">
+        <HostTitle title="在导航中显示已批注的文件">
           <button
             type="button"
             data-pn-touch-target="true"
@@ -626,7 +626,7 @@ export const AnnotationPanel: React.FC<PanelProps> = ({
               </>
             )}
             {otherGroups.length > 0 && onOtherFileAnnotationsClick && (
-              <HostTitle title="在导航器中显示已批注的文件">
+              <HostTitle title="在导航中显示已批注的文件">
                 <button
                   type="button"
                   data-pn-touch-target="true"

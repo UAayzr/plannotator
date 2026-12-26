@@ -567,10 +567,10 @@ export const CompactPlanNavigatorTrigger = ({
         ? 'bg-primary/15 text-primary'
         : 'text-foreground hover:bg-muted'
     }`}
-    aria-label={open ? '关闭计划导航器' : '打开计划导航器'}
+    aria-label={open ? '关闭计划导航' : '打开计划导航'}
     aria-expanded={open}
     aria-controls="pn-compact-plan-navigator"
-    title={open ? '关闭导航器' : '浏览计划'}
+    title={open ? '关闭导航' : '浏览计划'}
   >
     <svg className="h-[18px] w-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 6h14M5 12h14M5 18h9" />
