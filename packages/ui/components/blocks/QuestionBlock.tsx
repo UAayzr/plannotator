@@ -516,7 +516,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
     const resolved = title === null || !resolveImage ? null : resolveImage(src);
     if (resolved?.kind === 'unavailable' && resolved.plain) return alt;
     return title === null ? null : (
-      <span className={UNAVAILABLE_IMAGE_CLASS} title={title} data-image-unavailable="">{alt || fallback || 'Image'}</span>
+      <span className={UNAVAILABLE_IMAGE_CLASS} title={title} data-image-unavailable="">{alt || fallback || '图片'}</span>
     );
   };
   // Pictures that failed to load (by the URL tried): a tile shows its alt
@@ -872,8 +872,8 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   };
 
   const eyebrow = number > 0
-    ? `Question ${number} of ${total}${question.kind === 'multi' ? ' · pick any' : ''}`
-    : `Question${question.kind === 'multi' ? ' · pick any' : ''}`;
+    ? `问题 ${number} / ${total}${question.kind === 'multi' ? ' · 可多选' : ''}`
+    : `问题${question.kind === 'multi' ? ' · 可多选' : ''}`;
   const groupName = `question-${uid}`;
   const inputType = question.kind === 'multi' ? 'checkbox' : 'radio';
   const storedOther = answer?.other ?? '';
@@ -980,7 +980,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   // The `Shows:` picture is the place: with a Where it opens from "See it" there (with its `Source:`), not from the chip.
   const firstWhere = change ? change.where ?? change.groups.find((g) => g.where !== undefined)?.where : undefined;
   const place = firstWhere !== undefined && showsPicture && showsSrc && onImageClick
-    ? { url: showsSrc, alt: [question.shows!.label || 'The place', change!.source].filter(Boolean).join(' · ') }
+    ? { url: showsSrc, alt: [question.shows!.label || '该位置', change!.source].filter(Boolean).join(' · ') }
     : null;
 
   // A `Source:` the parser took with the place picture, shown as written when that picture cannot open here.
@@ -1000,8 +1000,8 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   const ledger = layout === 'ledger';
   const grouped = ridesOn || !!basedOnLooks || heldChip || heldWhyOnly || !!question.details;
   const whyLabel = recommendedLabels.length > 0
-    ? <>Why {recommendedLabels.map((label, i) => <React.Fragment key={label}>{i > 0 ? ', ' : ''}{inline(label)}</React.Fragment>)}:</>
-    : 'Why:';
+    ? <>原因 {recommendedLabels.map((label, i) => <React.Fragment key={label}>{i > 0 ? ', ' : ''}{inline(label)}</React.Fragment>)}：</>
+    : '原因：';
   // Why and the assumptions hang under the one recommended row (a text row, not a picture tile); else where they were.
   const recommendedRows = question.choices.filter((c) => c.recommended);
   const reasoningUnder = question.kind === 'text' || showTiles ? null
@@ -1068,12 +1068,12 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   // links and text selection never pick the option. Without a reason the cue stays in the label.
   const ledgerRecommendation = ledger && reasoningUnder !== null && (
     <span className="annotation-exclude select-none text-[12px] font-semibold text-primary" data-pinpoint-ignore="" data-question-recommendation="">
-      Recommended
+      推荐
     </span>
   );
   const choiceTag = ended ? null : ledgerRecommendation
     ? !question.why && <span className="mt-0.5 block">{ledgerRecommendation}</span>
-    : <> <Tag tone="rec">Recommended</Tag></>;
+    : <> <Tag tone="rec">推荐</Tag></>;
   const reasoning = reasoningUnder !== null && (question.why || assumptions) && (
     <div className="grid gap-0.5 pb-1.5 pl-[34px] pr-[9px] [overflow-wrap:anywhere]" data-question-reasoning="">
       {question.why && (ledgerRecommendation ? (
@@ -1095,13 +1095,13 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   const choicesRole = inputType === 'radio' && !reasoning ? 'radiogroup' : 'group';
   const describedByWhy = (label: string) => (reasoning && question.why && label === reasoningUnder ? whyId : null);
   const irreversibleTag = question.reversible && (
-    <HostTitle title={question.reversible.why ? `Can't be undone: ${question.reversible.why}` : "Can't be undone"}>
+    <HostTitle title={question.reversible.why ? `不可撤销：${question.reversible.why}` : "不可撤销"}>
       <span className="inline-flex" data-question-irreversible="">
         {ledger && question.stakes
           ? <span className="annotation-exclude inline-flex select-none items-center gap-1 whitespace-nowrap text-[12px] font-medium" data-pinpoint-ignore="">
-              <PlanIcon name="lock" size={12} />Can&rsquo;t be undone
+              <PlanIcon name="lock" size={12} />不可撤销
             </span>
-          : <Tag tone="warn">Can&rsquo;t be undone</Tag>}
+          : <Tag tone="warn">不可撤销</Tag>}
         {question.reversible.why && <span className="sr-only">: {question.reversible.why}</span>}
       </span>
     </HostTitle>
@@ -1117,7 +1117,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
   // fills it in. (A pick question's is a row of its own, below.)
   const suggestedLine = question.kind === 'text' && question.suggestedText && !answered && (
     <div id={suggestId} className="mt-2 text-[12.5px] text-muted-foreground" data-question-suggested="">
-      <Tag tone="rec">Recommended</Tag> {inline(question.suggestedText)}
+      <Tag tone="rec">推荐</Tag> {inline(question.suggestedText)}
     </div>
   );
 
@@ -1148,7 +1148,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
             className={cx(FOOT_BUTTON, FOOT_FIT, 'rounded-md bg-primary px-2.5 py-[3px] text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary')}
             data-question-compact-accept=""
           >
-            {compact.accept ? compact.accept(inline(compactPick)) : 'Accept recommended'}
+            {compact.accept ? compact.accept(inline(compactPick)) : '接受推荐'}
           </button>
           <button
             type="button"
@@ -1170,10 +1170,10 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
     : hostStatus
     ? <Tag tone={hostStatus.tone ?? 'open'}>{hostStatus.label}</Tag>
     : <>
-        {status === 'answered' && <Tag tone="ok"><CheckGlyph />Answered</Tag>}
-        {status === 'settled' && <Tag tone="ok"><CheckGlyph />Settled</Tag>}
-        {status === 'skipped' && <Tag tone="skip">Skipped</Tag>}
-        {status === 'open' && <Tag tone="open">Open</Tag>}
+        {status === 'answered' && <Tag tone="ok"><CheckGlyph />已回答</Tag>}
+        {status === 'settled' && <Tag tone="ok"><CheckGlyph />已解决</Tag>}
+        {status === 'skipped' && <Tag tone="skip">已跳过</Tag>}
+        {status === 'open' && <Tag tone="open">待回答</Tag>}
       </>);
   // Each prompt keeps its own direction, independent of the card's frame.
   const promptNode = (
@@ -1223,7 +1223,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
           ? <span className={COMPACT_EYEBROW}>{hostEyebrow}</span>
           : <span className={EYEBROW}>{eyebrow}</span>}
         <span className="ml-auto inline-flex items-center gap-1">
-          {question.decision && <><Tag tone="rec"><DiamondGlyph />Decision</Tag>{' '}</>}
+          {question.decision && <><Tag tone="rec"><DiamondGlyph />决策</Tag>{' '}</>}
           {decisionCapable && (decisionOpenable ? (
             // Two targets in one tag: the diamond switches recording, the
             // words open the host's decision card. Siblings, never nested.
@@ -1240,7 +1240,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
               data-pinpoint-ignore=""
               data-question-decision-tag=""
             >{decisionToggleable ? (
-              <HostTitle title="Record as a decision"><button
+              <HostTitle title="记录为决策"><button
                 type="button"
                 aria-pressed={recordingOn}
                 aria-label="Record as a decision"
@@ -1256,7 +1256,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
               onClick={(event) => onOpenDecision!(question.key, event.currentTarget)}
               className="relative cursor-pointer rounded pl-0.5 pr-1.5 hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               data-question-decision-open=""
-            >Records a decision</button></span>{' '}</>
+            >记录为决策</button></span>{' '}</>
           ) : decisionToggleable ? (
             // Focus shows as a ring, not an outline: the dotted outline is
             // what draws the off state.
@@ -1268,11 +1268,11 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
               style={recordingOn ? undefined : DECISION_OFF_STYLE}
               data-pinpoint-ignore=""
               data-question-decision-toggle=""
-            ><DiamondGlyph />Records a decision</button>{' '}</>
+            ><DiamondGlyph />记录为决策</button>{' '}</>
           ) : recordingOn ? (
-            <><Tag tone="rec"><DiamondGlyph />Records a decision</Tag>{' '}</>
+            <><Tag tone="rec"><DiamondGlyph />记录为决策</Tag>{' '}</>
           ) : (
-            <><Tag tone="rec" style={DECISION_OFF_STYLE}><DiamondGlyph />Records a decision</Tag>{' '}</>
+            <><Tag tone="rec" style={DECISION_OFF_STYLE}><DiamondGlyph />记录为决策</Tag>{' '}</>
           ))}
           {irreversibleTag && !irreversibleInStakes && <>{irreversibleTag}{' '}</>}
           {!ledger && statusNode}
@@ -1305,7 +1305,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
           <DiamondGlyph />
           {question.decision ? (
             <span className="min-w-0">
-              <span className="select-none text-muted-foreground">Decision: </span>
+              <span className="select-none text-muted-foreground">决策：</span>
               <a
                 href={question.decision.url}
                 target="_blank"
@@ -1317,7 +1317,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
               </a>
             </span>
           ) : (
-            <span className="select-none">Answering this records a decision</span>
+            <span className="select-none">回答此问题将记录为决策</span>
           )}
         </div>
       )}
@@ -1343,7 +1343,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
             )}
             aria-labelledby={promptId}
             dir="auto"
-            placeholder={readOnly ? '' : 'Type your answer…'}
+            placeholder={readOnly ? '' : '输入你的答案…'}
             value={answer?.text ?? ''}
             onChange={(e) => setText(e.target.value)}
             disabled={readOnly}
@@ -1356,7 +1356,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
         <>
           {grouped && (ledger
             ? <div className={ridesOn && !showTiles ? 'mt-2.5' : 'mt-3.5 pb-1'} aria-hidden="true" data-question-divider={showTiles ? 'tiles' : ''} />
-            : <div className="mt-3.5"><QuestionGroupCaption part="options">Your options</QuestionGroupCaption></div>)}
+            : <div className="mt-3.5"><QuestionGroupCaption part="options">你的选项</QuestionGroupCaption></div>)}
           <TrayIf on={hasAfterChoices} after={afterChoices}>
           <div
             className={cx(hasAfterChoices ? 'grid gap-0.5' : grouped ? 'mt-1 grid gap-0.5' : 'mt-2.5 grid gap-0.5', skipped && 'opacity-55')}
@@ -1522,7 +1522,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                   onBlur={() => setOtherFocused(false)}
                   disabled={readOnly}
                   dir="auto"
-                  placeholder={readOnly ? '' : 'Other…'}
+                  placeholder={readOnly ? '' : '其他…'}
                   aria-label={number > 0 ? `Other answer to question ${number}` : 'Other answer'}
                   data-question-other=""
                   className={cx(
@@ -1571,7 +1571,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
             data-question-tradeoffs-toggle=""
             data-fold-row=""
           >
-            Trade-offs
+            取舍
             <FoldChev open={tradeoffsOpen} />
           </button>
           <div
@@ -1584,8 +1584,8 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
           >
             <div role="row" className="hidden text-[12px] font-semibold text-foreground/85 @min-[600px]/qcard:grid @min-[600px]/qcard:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] @min-[600px]/qcard:gap-x-[18px]">
               <span role="columnheader"><span className="sr-only">Option</span></span>
-              <span role="columnheader">Pros</span>
-              <span role="columnheader">Cons</span>
+              <span role="columnheader">优点</span>
+              <span role="columnheader">缺点</span>
             </div>
             {question.choices.map((c, i) => (
               <div
@@ -1601,7 +1601,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                     role="cell"
                     className="grid min-w-0 grid-cols-[38px_minmax(0,1fr)] gap-2 text-muted-foreground @min-[600px]/qcard:block"
                   >
-                    <b className="font-semibold text-foreground/85 @min-[600px]/qcard:sr-only">{side === 'pros' ? 'Pros' : 'Cons'}</b>
+                    <b className="font-semibold text-foreground/85 @min-[600px]/qcard:sr-only">{side === 'pros' ? '优点' : '缺点'}</b>
                     <span className="min-w-0 break-words">
                       {c[side]?.length ? inline(c[side]!.join('; ')) : <span aria-label="none">-</span>}
                     </span>
@@ -1622,7 +1622,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
           {heldChip && (
             // One held picture: the host's placeholder, as the Shows chip has always drawn it.
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px]" data-question-shows="">
-              <span className="annotation-exclude select-none text-muted-foreground" data-pinpoint-ignore="">Shows</span>
+              <span className="annotation-exclude select-none text-muted-foreground" data-pinpoint-ignore="">展示</span>
               {showsHeld}
               {question.shows?.why && <span className="min-w-0 text-muted-foreground" data-question-shows-why="">{inline(question.shows.why)}</span>}
             </div>
@@ -1637,7 +1637,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
       {noteOpen && (!readOnly || !!answer?.note?.trim()) && (
         <div className="mt-2">
           <p id={noteLabelId} data-question-note-label="" className="annotation-exclude select-none mb-1 ml-0.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-muted-foreground">
-            Note
+            备注
           </p>
           <div className="relative">
           <textarea
@@ -1645,7 +1645,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
             className={cx(QUESTION_FIELD, 'annotation-exclude min-h-[54px] resize-y')}
             aria-labelledby={noteLabelId}
             dir="auto"
-            placeholder="Context for the agent…"
+            placeholder="给 Agent 的上下文…"
             value={answer?.note ?? ''}
             onChange={(e) => setNote(e.target.value)}
             disabled={readOnly}
@@ -1672,7 +1672,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                 noteOpen ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
-              {noteOpen ? 'Hide note' : 'Add note'}
+              {noteOpen ? '隐藏备注' : '添加备注'}
             </button>
           )}
           {/* Skip is a live-mode draft state; an explicit save never writes it. */}
@@ -1687,7 +1687,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                 skipped ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
-              {skipped ? 'Unskip' : 'Skip'}
+              {skipped ? '取消跳过' : '跳过'}
             </button>
           )}
           {footStart}
@@ -1700,7 +1700,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                 onClick={acceptRecommended}
                 className={cx(FOOT_BUTTON, FOOT_FIT, FOOT_OWN_ROW, 'ml-auto rtl:ml-0 rtl:mr-auto rounded-md border border-primary/45 bg-primary/10 px-2.5 py-[3px] text-[12.5px] font-medium text-primary hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary')}
               >
-                Accept recommended
+                接受推荐
               </button>
             )
           ) : (
@@ -1711,7 +1711,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                   onClick={acceptRecommended}
                   className={cx(FOOT_BUTTON, FOOT_FIT, 'rounded-md border border-primary/45 bg-primary/10 px-2.5 py-[3px] text-[12.5px] font-medium text-primary hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary')}
                 >
-                  Accept recommended
+                  接受推荐
                 </button>
               )}
               {hasHostFooter && <span className="inline-flex items-center gap-1" data-question-host-footer="">{hostFooter}</span>}
@@ -1723,7 +1723,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                     disabled={saving}
                     className={cx(FOOT_BUTTON, FOOT_FIT, 'rounded-[5px] px-[7px] py-[3px] text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60')}
                   >
-                    Cancel
+                    取消
                   </button>
                   <button
                     type="button"
@@ -1732,7 +1732,7 @@ export const QuestionBlock: React.FC<QuestionBlockProps> = ({
                     aria-busy={saving || undefined}
                     className={cx(FOOT_BUTTON, FOOT_FIT, 'rounded-md bg-primary px-2.5 py-[3px] text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60')}
                   >
-                    {(typeof saveLabel === 'function' ? saveLabel(question) : saveLabel) || 'Save answer'}
+                    {(typeof saveLabel === 'function' ? saveLabel(question) : saveLabel) || '保存答案'}
                   </button>
                 </>
               )}
@@ -1935,7 +1935,7 @@ export const QuestionPictureTiles: React.FC<QuestionPictureTilesProps> = ({
                   )}
                   {renderBadges
                     ? renderBadges(choice, index)
-                    : choice.recommended && <span className="mt-1 block"><Tag tone="rec">Recommended</Tag></span>}
+                    : choice.recommended && <span className="mt-1 block"><Tag tone="rec">推荐</Tag></span>}
                 </span>
               </span>
             </label>
@@ -1956,7 +1956,7 @@ export const QuestionPictureTiles: React.FC<QuestionPictureTilesProps> = ({
                 <ZoomGlyph />
               </button>
             )}
-            {shown && onView && (<HostTitle title="Open in viewer">
+            {shown && onView && (<HostTitle title="在查看器中打开">
               <button
                 type="button"
                 onClick={(event) => {

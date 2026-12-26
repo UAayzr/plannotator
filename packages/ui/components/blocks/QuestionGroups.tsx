@@ -122,17 +122,17 @@ export function QuestionRidesOn({
         : 'grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 @max-[30rem]/qcard:grid-cols-[minmax(0,1fr)] @max-[30rem]/qcard:gap-y-2.5'}`}
       data-question-group="rides-on"
     >
-      {question.goal && <Row flat={flat} part="goal" icon={QUESTION_BADGE_ICONS.goal} tone="primary" word="Goal">{inline(question.goal)}</Row>}
+      {question.goal && <Row flat={flat} part="goal" icon={QUESTION_BADGE_ICONS.goal} tone="primary" word="目标">{inline(question.goal)}</Row>}
       {question.stakes && (
-        <Row flat={flat} part="stakes" icon={QUESTION_BADGE_ICONS.stakes} word="Stakes" id={stakesId} after={irreversible}>
+        <Row flat={flat} part="stakes" icon={QUESTION_BADGE_ICONS.stakes} word="代价" id={stakesId} after={irreversible}>
           {inline(question.stakes)}
         </Row>
       )}
       {question.waits?.stopped && (
-        <Row flat={flat} part="stopped" icon={QUESTION_BADGE_ICONS.stopped} tone="warning" word="Stopped">{inline(question.waits.stopped)}</Row>
+        <Row flat={flat} part="stopped" icon={QUESTION_BADGE_ICONS.stopped} tone="warning" word="受阻">{inline(question.waits.stopped)}</Row>
       )}
       {question.waits?.holdsUp && (
-        <Row flat={flat} part="holds-up" icon={QUESTION_BADGE_ICONS.holdsUp} tone="warning" word="Holds up">{inline(question.waits.holdsUp.join('; '))}</Row>
+        <Row flat={flat} part="holds-up" icon={QUESTION_BADGE_ICONS.holdsUp} tone="warning" word="仍成立">{inline(question.waits.holdsUp.join('; '))}</Row>
       )}
     </div>
   );
@@ -167,7 +167,7 @@ export function QuestionWhyLine({ why, inline, id, label }: { why: string; inlin
 /** Group 3: "Based on", then what the card rests on (the previews, the Details fold); never the context. */
 export const QuestionBasedOn = ({ children, caption = true }: { children: React.ReactNode; caption?: boolean }) => (
   <div className="mt-3" data-question-group="based-on">
-    {caption && <QuestionGroupCaption part="based-on">Based on</QuestionGroupCaption>}
+    {caption && <QuestionGroupCaption part="based-on">基于</QuestionGroupCaption>}
     {children}
   </div>
 );

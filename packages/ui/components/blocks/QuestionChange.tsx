@@ -378,7 +378,7 @@ function useLineCap(counts: readonly number[]): { limit: number | undefined; tog
           setOpen(!open);
         }}
       >
-        {open ? 'Show less' : 'Show more'}
+        {open ? '收起' : '显示更多'}
       </button>
     ),
   };
@@ -401,7 +401,7 @@ function spoken(parts: { where?: string; now?: QuestionChangeValue; after?: Ques
 }
 
 /** The words an alt may start with that name the side it is on: its label, or the line it was written on. */
-const SIDE_WORDS: Record<string, string> = { Now: 'now|before', After: 'after', New: 'new|after' };
+const SIDE_WORDS: Record<string, string> = { Now: 'now|before', After: 'after', New: 'new|after', 当前: 'now|before', 之后: 'after', 新增: 'new|after' };
 
 /** A picture's alt without the side's own name written at its start ("Now: the row…", "Before, the row…" → "the row…"). */
 const altWithout = (label: string, alt: string | undefined): string =>
@@ -438,7 +438,7 @@ function Picture({ value, label, name, caption, host, onOpen }: {
           <img src={url} alt="" draggable={false} data-question-picture="" data-zoomable="" data-image-src={value.src} onError={() => host.onPictureError?.(url)} />
         </button>
       ) : (
-        <div className="qc-pic qc-pic-missing">{held || (failed ? 'Picture didn’t load' : value.alt || 'Picture')}</div>
+        <div className="qc-pic qc-pic-missing">{held || (failed ? '图片加载失败' : value.alt || '图片')}</div>
       )}
       <figcaption className="qc-cap">{caption}{value.caption ? <span className="qc-cap-words" dir="auto">{value.caption}</span> : null}</figcaption>
     </figure>
@@ -471,9 +471,9 @@ function PicturePair({ before, after, host, small, choiceLabel, at }: { at: { ch
       );
     }
   };
-  if (before && before.kind !== 'none') side(before, 'Now', 'b');
-  if (after && after.kind !== 'none') side(after, before?.kind === 'none' ? 'New' : 'After', 'a');
-  if (after?.kind === 'none') figures.push(<figure key="gone" className="qc-fig"><div className="qc-pic qc-pic-missing">Removed</div><figcaption className="qc-cap"><b>After</b></figcaption></figure>);
+  if (before && before.kind !== 'none') side(before, '当前', 'b');
+  if (after && after.kind !== 'none') side(after, before?.kind === 'none' ? '新增' : '之后', 'a');
+  if (after?.kind === 'none') figures.push(<figure key="gone" className="qc-fig"><div className="qc-pic qc-pic-missing">已移除</div><figcaption className="qc-cap"><b>之后</b></figcaption></figure>);
   return <div className={['qc-pair', small ? 'qc-pair-sm' : '', figures.length === 1 && !small ? 'qc-one' : ''].filter(Boolean).join(' ')}>{figures}</div>;
 }
 
@@ -497,11 +497,11 @@ export function QuestionWhere({ id, where, host, place, source }: {
         {place && host.onOpenPicture && (
           <button type="button" className="qc-see annotation-exclude" data-question-see-it="" onClick={() => host.onOpenPicture!(place.url, place.alt)}>
             <PictureGlyph />
-            See it
+            查看
             <span className="qc-sr">: {place.alt}</span>
           </button>
         )}
-        {source && !(place && host.onOpenPicture) ? <span className="qc-src" data-question-change-source="">Source: {source}</span> : null}
+        {source && !(place && host.onOpenPicture) ? <span className="qc-src" data-question-change-source="">来源：{source}</span> : null}
       </span>
     </div>
   );
@@ -545,7 +545,7 @@ function GroupView({ question, index, group, heading, ownWhere, keep, host, plac
       </div>
     );
   }
-  const afterLabel = isNew ? 'New' : 'After';
+  const afterLabel = isNew ? '新增' : '之后';
   if (!showNow && !group.after) return head ? <div className="qc-cmp" data-question-change-group="">{head}</div> : null;
   return (
     <div className="qc-cmp" data-question-change-group="">
@@ -553,7 +553,7 @@ function GroupView({ question, index, group, heading, ownWhere, keep, host, plac
       <div className="qc-grid" aria-hidden="true">
         {showNow && (
           <>
-            <span className="qc-k">Now</span>
+            <span className="qc-k">当前</span>
             <div className="qc-v qc-now" data-question-change-now="">
               <SideView rows={rows} side="before" mode="near" marks={refText !== null} limit={cap.limit} />
             </div>
@@ -564,7 +564,7 @@ function GroupView({ question, index, group, heading, ownWhere, keep, host, plac
             <span className="qc-k">{afterLabel}</span>
             <div className={group.after.kind === 'none' ? 'qc-v qc-quiet' : 'qc-v'} data-question-change-after="">
               {group.after.kind === 'none'
-                ? 'Removed'
+                ? '已移除'
                 : <SideView rows={afterRows!} side="after" mode={afterMode} marks={!isNew && before !== null} limit={cap.limit} />}
             </div>
           </>
@@ -637,7 +637,7 @@ function ChoicePlace({ where, place, groupBefore }: { where?: string; place: Que
   const head = where ? <span className="qc-cw" dir="auto">{where}</span> : null;
   // The words are hidden from the screen reader (they reach it as the input's description); "Show more" is not.
   if (after.kind === 'none') {
-    return <span className="qc-place"><span aria-hidden="true">{head}<span className="qc-quiet">Removed</span></span></span>;
+    return <span className="qc-place"><span aria-hidden="true">{head}<span className="qc-quiet">已移除</span></span></span>;
   }
   if (own !== null) {
     return (
@@ -645,9 +645,9 @@ function ChoicePlace({ where, place, groupBefore }: { where?: string; place: Que
         <span aria-hidden="true" style={{ display: 'block' }}>
           {head}
           <span className="qc-grid">
-            <span className="qc-k">Now</span>
+            <span className="qc-k">当前</span>
             <span className="qc-v qc-now"><SideView rows={rows!} side="before" mode="near" marks limit={cap.limit} /></span>
-            <span className="qc-k">After</span>
+            <span className="qc-k">之后</span>
             <span className="qc-v"><SideView rows={rows!} side="after" mode="near" marks limit={cap.limit} /></span>
           </span>
         </span>
