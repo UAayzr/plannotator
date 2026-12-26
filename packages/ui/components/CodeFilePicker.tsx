@@ -41,7 +41,7 @@ export const CodeFilePicker: React.FC<{
 			style={{ top: pos.top, left: pos.left }}
 		>
 			<div className="px-3 py-1.5 text-xs uppercase tracking-wide opacity-60 border-b border-border/40">
-				{matches.length} matches
+				{matches.length} 个匹配项
 			</div>
 			<ul className="max-h-72 overflow-y-auto">
 				{matches.map((m) => (

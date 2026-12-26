@@ -33,7 +33,7 @@ export const AIProviderBar: React.FC<AIProviderBarProps> = ({
     return (
       <>
       <div className="border-t border-border/50 px-2 py-1.5 text-[11px] text-muted-foreground/50">
-        No AI providers available
+        没有可用的 AI 提供商
       </div>
       <AskSessionSetupHint text={setupHint} />
       </>
@@ -111,7 +111,7 @@ export const AIProviderBar: React.FC<AIProviderBarProps> = ({
           className="w-16 bg-transparent text-[11px] text-foreground focus:outline-none [&>option]:bg-card [&>option]:text-foreground"
           aria-label="Reasoning effort"
         >
-          <option value="">Auto</option>
+          <option value="">自动</option>
           {reasoningEfforts.map(effort => (
             <option key={effort.id} value={effort.id}>
               {effort.label}

@@ -93,7 +93,7 @@ export function hasPendingBusyChoice(messages: AIChatEntry[]): boolean {
 }
 
 /** What a busy "Ask this session" answer says once another provider is picked. */
-export const NOT_SENT_TO_SESSION = 'Not sent to the session';
+export const NOT_SENT_TO_SESSION = '未发送到会话';
 
 /**
  * A provider or model switch settles every busy "Ask this session" answer
@@ -336,7 +336,7 @@ export function useAIChat({
 
   const createSession = useCallback(async (signal: AbortSignal, epoch: number, providerOverride?: string): Promise<string> => {
     if (!context) {
-      throw new Error('AI context is unavailable');
+      throw new Error('AI 上下文不可用');
     }
 
     const requestId = ++createRequestRef.current;
@@ -353,7 +353,7 @@ export function useAIChat({
       }, signal);
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Failed to create AI session' }));
+        const data = await res.json().catch(() => ({ error: '创建 AI 会话失败' }));
         throw new Error(data.error || `HTTP ${res.status}`);
       }
 
@@ -510,7 +510,7 @@ export function useAIChat({
       }
 
       if (!res.ok || !res.body) {
-        const data = await res.json().catch(() => ({ error: 'Query failed' }));
+        const data = await res.json().catch(() => ({ error: '查询失败' }));
         throw new Error(data.error || `HTTP ${res.status}`);
       }
 

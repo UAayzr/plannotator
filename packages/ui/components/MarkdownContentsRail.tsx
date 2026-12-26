@@ -308,7 +308,7 @@ function buildContentsItems(blocks: readonly Block[]): readonly MarkdownContents
     const block = blocks[index];
     if (block.type !== 'heading' || !listed.has(block)) continue;
     const level = Math.min(6, Math.max(1, block.level ?? 1));
-    const label = plainText(withoutFootnoteRefs(block.content, notes)) || 'Untitled section';
+    const label = plainText(withoutFootnoteRefs(block.content, notes)) || '未命名章节';
     while (parents.length > 0 && parents.at(-1)!.level >= level) parents.pop();
     const breadcrumb = [...parents.map((entry) => entry.label), label].join(' / ');
     items.push({
@@ -1363,7 +1363,7 @@ export function MarkdownContentsRail({
       <div className="pn-contents-rail-dock" aria-hidden="true" />
       <div className="pn-contents-rail-surface" aria-hidden="true" />
       <div className="pn-contents-rail-title" aria-hidden="true">
-        Contents
+        目录
       </div>
       <div ref={listRef} className="pn-contents-rail-list" role="list">
         {renderedItemIndexes.map((index, markerPosition) => {
@@ -1434,7 +1434,7 @@ export function MarkdownContentsRail({
         <div ref={cardRef} className="pn-contents-rail-card" role="tooltip">
           <div className="mb-1.5 flex items-center gap-1.5">
             <span className={`text-[11px] font-medium ${ANNOTATION_TYPE_COLOR[cardAnnotation.type] ?? ''}`}>
-              {annotationTypeLabel(cardAnnotation.type) ?? 'Comment'}
+              {annotationTypeLabel(cardAnnotation.type) ?? '评论'}
             </span>
             <AnnotationCardByline
               author={cardAnnotation.author}
