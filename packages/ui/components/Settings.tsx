@@ -369,9 +369,9 @@ function VimSettingsTab({
   return (
     <div className="space-y-5">
       <div>
-        <div className="text-sm font-semibold">Vim mode</div>
+        <div className="text-sm font-semibold">Vim 模式</div>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Navigate, select, and annotate the rendered document without reaching for the mouse.
+          无需使用鼠标即可导航、选择并批注渲染后的文档。
         </p>
       </div>
 
@@ -379,8 +379,8 @@ function VimSettingsTab({
         <ToggleSwitch
           checked={vimModeEnabled}
           onChange={onVimModeChange}
-          label="Vim controls"
-          description="Use Vim-style keys for document navigation and annotation. Off by default."
+          label="Vim 控制"
+          description="使用 Vim 风格按键进行文档导航和批注。默认关闭。"
         />
         <div className="border-t border-border" />
         <ToggleSwitch
@@ -389,8 +389,8 @@ function VimSettingsTab({
           label="Vim HUD"
           description={
             vimModeEnabled
-              ? 'Show the four-corner target reticle and navigation context.'
-              : 'Enable Vim controls first to use the target reticle.'
+              ? '显示四角目标准星和导航上下文。'
+              : '请先启用 Vim 控制以使用目标准星。'
           }
           disabled={!vimModeEnabled}
         />
@@ -398,11 +398,11 @@ function VimSettingsTab({
         <ToggleSwitch
           checked={vimModeEnabled && vimHudEnabled && vimHudKeyPanelEnabled}
           onChange={onVimHudKeyPanelChange}
-          label="Key panel"
+          label="按键面板"
           description={
             vimModeEnabled && vimHudEnabled
-              ? 'Show the bottom-right live keypress legend and command panel.'
-              : 'Enable the Vim HUD first to use the live keypress legend.'
+              ? '显示右下角的实时按键图例和命令面板。'
+              : '请先启用 Vim HUD 以使用实时按键图例。'
           }
           disabled={!vimModeEnabled || !vimHudEnabled}
         />
@@ -414,14 +414,13 @@ function VimSettingsTab({
             ?
           </span>
           <div>
-            <div className="text-xs font-semibold">Learn while you navigate</div>
+            <div className="text-xs font-semibold">边导航边学习</div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Vim takes focus automatically when the page is ready. From other app controls, press{' '}
-              <span className="font-mono text-foreground">Esc</span> to return to the document, then
-              use <span className="font-mono text-foreground">j</span> and{' '}
-              <span className="font-mono text-foreground">k</span> to move by block. Press{' '}
-              <span className="font-mono text-foreground">?</span> for the complete key map,
-              even when the Key panel is hidden.
+              页面就绪后，Vim 会自动获得焦点。若焦点在其他应用控件上，按{' '}
+              <span className="font-mono text-foreground">Esc</span> 返回文档，然后使用{' '}
+              <span className="font-mono text-foreground">j</span> 和{' '}
+              <span className="font-mono text-foreground">k</span> 按块移动。按{' '}
+              <span className="font-mono text-foreground">?</span> 查看完整按键映射，即使按键面板已隐藏。
             </p>
           </div>
         </div>
@@ -441,13 +440,13 @@ const ExperimentalTab: React.FC = () => {
   return (
     <div className="space-y-3" data-settings-experimental="">
       <div className="text-xs text-muted-foreground">
-        Features still being tried. Each stays off until you turn it on.
+        仍在试验中的功能。每项功能在你开启前都保持关闭。
       </div>
       <ToggleSwitch
         checked={editSuggestions}
         onChange={(v) => configStore.set('editSuggestions', v)}
-        label="Edit Code to Suggest"
-        description="Edit a file in place in the all-files view; your net change becomes a suggestion comment. Files are never written from the browser. Uses an experimental upstream editor."
+        label="编辑代码以提出建议"
+        description="在全文件视图中就地编辑文件；你的净变更会成为建议评论。浏览器绝不会写入文件。使用实验性的上游编辑器。"
       />
     </div>
   );
@@ -532,7 +531,7 @@ const CommentsTab: React.FC = () => {
         checked={conventionalComments}
         onChange={(v) => configStore.set('conventionalComments', v)}
         label="Conventional Comments"
-        description="Add structured labels to review comments"
+        description="为审阅评论添加结构化标签"
       />
 
       <div className={`space-y-4 transition-opacity ${conventionalComments ? '' : 'opacity-40 pointer-events-none'}`}>
@@ -542,16 +541,14 @@ const CommentsTab: React.FC = () => {
       {/* How it works */}
       <div className="space-y-3">
         <div>
-          <div className="text-sm font-medium">How it works</div>
+          <div className="text-sm font-medium">工作原理</div>
           <div className="text-xs text-muted-foreground leading-relaxed mt-1">
-            When enabled, a label picker appears above the comment input when annotating code.
-            Labels classify your feedback intent, making it clear whether a comment is a blocking issue,
-            a trivial nitpick, or praise.
+            启用后，批注代码时评论输入框上方会出现标签选择器。标签可对反馈意图进行分类，清楚表明一条评论是阻塞性问题、细微的挑剔还是赞扬。
           </div>
         </div>
 
         <div className="text-xs text-muted-foreground leading-relaxed">
-          Based on the{' '}
+          基于{' '}
           <a
             href="https://conventionalcomments.org"
             target="_blank"
@@ -560,14 +557,14 @@ const CommentsTab: React.FC = () => {
           >
             Conventional Comments
           </a>
-          {' '}spec. Comments are exported as plain text, readable on GitHub, and parseable by tooling.
+          {' '}规范。评论会导出为纯文本，可在 GitHub 上阅读，也可供工具解析。
         </div>
 
         {/* Example output */}
         <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1.5">
-          <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Example output</div>
+          <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">示例输出</div>
           <div className="font-mono text-[11px] text-foreground/80 leading-relaxed">
-            <span className="font-bold">issue</span> <span className="text-muted-foreground">(blocking)</span>: This will throw if user is null — the guard was removed in the refactor.
+            <span className="font-bold">issue</span> <span className="text-muted-foreground">(blocking)</span>: 如果 user 为 null，这里会抛出错误——重构时移除了保护检查。
           </div>
         </div>
       </div>
@@ -577,9 +574,9 @@ const CommentsTab: React.FC = () => {
       {/* Label editor */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-sm font-medium">Labels</div>
+          <div className="text-sm font-medium">标签</div>
           <div className="text-xs text-muted-foreground">
-            Customize labels and their default severity
+            自定义标签及其默认严重程度
           </div>
         </div>
         {!isDefault && (
@@ -587,15 +584,15 @@ const CommentsTab: React.FC = () => {
             onClick={resetToDefaults}
             className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
           >
-            Reset to defaults
+            恢复默认
           </button>
         )}
       </div>
 
       {/* Column headers */}
       <div className="flex items-end gap-2 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60">
-        <span className="flex-1">Label</span>
-        <span className="w-20 text-center">Blocking decorator</span>
+        <span className="flex-1">标签</span>
+        <span className="w-20 text-center">阻塞修饰符</span>
         <span className="w-6" />
       </div>
 
@@ -633,7 +630,7 @@ const CommentsTab: React.FC = () => {
             <button
               onClick={() => removeLabel(index)}
               className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
-              title="Remove label"
+              title="移除标签"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -648,7 +645,7 @@ const CommentsTab: React.FC = () => {
           onClick={addLabel}
           className="w-full py-1.5 text-xs text-muted-foreground hover:text-foreground border border-dashed border-border rounded-lg hover:border-foreground/30 transition-colors"
         >
-          + Add label
+          + 添加标签
         </button>
       )}
 
@@ -2091,9 +2088,9 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                   <>
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-sm font-medium">Obsidian Integration</div>
+                        <div className="text-sm font-medium">Obsidian 集成</div>
                         <div className="text-xs text-muted-foreground">
-                          {mode === 'annotate' ? 'Save documents to your vault from the Options menu. When on, plan review also saves each approved plan here.' : 'Auto-save approved plans to your vault'}
+                          {mode === 'annotate' ? '从选项菜单将文档保存到你的仓库。开启后，计划审阅也会在此保存每个已批准的计划。' : '自动将已批准的计划保存到你的仓库'}
                         </div>
                       </div>
                       <button
@@ -2119,10 +2116,10 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                         <div className="space-y-3">
                           <div className="flex gap-3">
                             <div className="flex-1 space-y-1.5">
-                              <label className="text-xs text-muted-foreground">Vault</label>
+                              <label className="text-xs text-muted-foreground">仓库</label>
                               {vaultsLoading ? (
                                 <div className="w-full px-3 py-2 bg-muted rounded-lg text-xs text-muted-foreground">
-                                  Detecting...
+                                  检测中…
                                 </div>
                               ) : detectedVaults.length > 0 ? (
                                 <>
@@ -2136,7 +2133,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                                         {basenameFromPath(vault)}
                                       </option>
                                     ))}
-                                    <option value={CUSTOM_PATH_SENTINEL}>Custom path...</option>
+                                    <option value={CUSTOM_PATH_SENTINEL}>自定义路径…</option>
                                   </select>
                                   {obsidian.vaultPath === CUSTOM_PATH_SENTINEL && (
                                     <input
@@ -2160,7 +2157,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                             </div>
 
                             <div className="w-44 space-y-1.5">
-                              <label className="text-xs text-muted-foreground">Folder</label>
+                              <label className="text-xs text-muted-foreground">文件夹</label>
                               <input
                                 type="text"
                                 value={obsidian.folder}
@@ -2172,7 +2169,7 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-xs text-muted-foreground">Filename Format</label>
+                            <label className="text-xs text-muted-foreground">文件名格式</label>
                             <input
                               type="text"
                               value={obsidian.filenameFormat || ''}
@@ -2181,16 +2178,16 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                               className="w-full px-3 py-2 bg-muted rounded-lg text-xs font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
                             />
                             <div className="text-[10px] text-muted-foreground/70">
-                              Variables: <code className="text-[10px]">{'{title}'}</code> <code className="text-[10px]">{'{YYYY}'}</code> <code className="text-[10px]">{'{MM}'}</code> <code className="text-[10px]">{'{DD}'}</code> <code className="text-[10px]">{'{Mon}'}</code> <code className="text-[10px]">{'{D}'}</code> <code className="text-[10px]">{'{HH}'}</code> <code className="text-[10px]">{'{h}'}</code> <code className="text-[10px]">{'{hh}'}</code> <code className="text-[10px]">{'{mm}'}</code> <code className="text-[10px]">{'{ss}'}</code> <code className="text-[10px]">{'{ampm}'}</code>
+                              变量：<code className="text-[10px]">{'{title}'}</code> <code className="text-[10px]">{'{YYYY}'}</code> <code className="text-[10px]">{'{MM}'}</code> <code className="text-[10px]">{'{DD}'}</code> <code className="text-[10px]">{'{Mon}'}</code> <code className="text-[10px]">{'{D}'}</code> <code className="text-[10px]">{'{HH}'}</code> <code className="text-[10px]">{'{h}'}</code> <code className="text-[10px]">{'{hh}'}</code> <code className="text-[10px]">{'{mm}'}</code> <code className="text-[10px]">{'{ss}'}</code> <code className="text-[10px]">{'{ampm}'}</code>
                             </div>
                             <div className="text-[10px] text-muted-foreground/70">
-                              Preview: {(() => {
+                              预览：{(() => {
                                 const fmt = obsidian.filenameFormat?.trim() || DEFAULT_FILENAME_FORMAT;
                                 const now = new Date();
                                 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
                                 const h24 = now.getHours(); const h12 = h24 % 12 || 12;
                                 const vars: Record<string, string> = {
-                                  title: 'My Plan Title', YYYY: String(now.getFullYear()),
+                                  title: '我的计划标题', YYYY: String(now.getFullYear()),
                                   MM: String(now.getMonth()+1).padStart(2,'0'), DD: String(now.getDate()).padStart(2,'0'),
                                   Mon: months[now.getMonth()], D: String(now.getDate()),
                                   HH: String(h24).padStart(2,'0'), h: String(h12), hh: String(h12).padStart(2,'0'),
@@ -2206,29 +2203,29 @@ export const Settings: React.FC<SettingsProps> = ({ taterMode, onTaterModeChange
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-xs text-muted-foreground">Filename Separator</label>
+                            <label className="text-xs text-muted-foreground">文件名分隔符</label>
                             <select
                               value={obsidian.filenameSeparator || 'space'}
                               onChange={(e) => handleObsidianChange({ filenameSeparator: e.target.value as 'space' | 'dash' | 'underscore' })}
                               className="w-full px-3 py-2 bg-muted rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/50"
                             >
-                              <option value="space">Spaces (default)</option>
-                              <option value="dash">Dashes (-)</option>
-                              <option value="underscore">Underscores (_)</option>
+                              <option value="space">空格（默认）</option>
+                              <option value="dash">短横线（-）</option>
+                              <option value="underscore">下划线（_）</option>
                             </select>
                             <div className="text-[10px] text-muted-foreground/70">
-                              Replaces spaces in the generated filename. Useful when working with CLI tools in your vault.
+                              替换生成的文件名中的空格。在仓库中使用 CLI 工具时很有用。
                             </div>
                           </div>
 
                           <div className="text-[10px] text-muted-foreground/70">
-                            {mode === 'annotate' ? 'Saved to' : 'Plans saved to'}: {obsidian.vaultPath === CUSTOM_PATH_SENTINEL
+                            {mode === 'annotate' ? '保存到' : '计划保存到'}：{obsidian.vaultPath === CUSTOM_PATH_SENTINEL
                               ? (obsidian.customPath || '...')
                               : (obsidian.vaultPath || '...')}/{obsidian.folder || 'plannotator'}/
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-xs text-muted-foreground">Frontmatter (auto-generated)</label>
+                            <label className="text-xs text-muted-foreground">Frontmatter（自动生成）</label>
                             <pre className="px-3 py-2 bg-muted/50 rounded-lg text-[10px] font-mono text-muted-foreground overflow-x-auto">
 {`---
 created: ${new Date().toISOString().slice(0, 19)}Z
@@ -2243,9 +2240,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                           {mode === 'plan' && (<>
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="text-xs font-medium">Auto-save on Plan Arrival</div>
+                              <div className="text-xs font-medium">计划到达时自动保存</div>
                               <div className="text-[10px] text-muted-foreground">
-                                Automatically save to Obsidian when a plan loads, before you approve or deny
+                                计划加载时，在你批准或拒绝之前自动保存到 Obsidian
                               </div>
                             </div>
                             <button
@@ -2265,9 +2262,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
 
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="text-xs font-medium">Vault Browser</div>
+                              <div className="text-xs font-medium">仓库浏览器</div>
                               <div className="text-[10px] text-muted-foreground">
-                                Browse and annotate vault files from the sidebar
+                                从侧边栏浏览并批注仓库文件
                               </div>
                             </div>
                             <button
@@ -2296,7 +2293,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                       <div>
                         <div className="text-sm font-medium">Bear Notes</div>
                         <div className="text-xs text-muted-foreground">
-                          {mode === 'annotate' ? 'Save documents to Bear from the Options menu. When on, plan review also saves each approved plan here.' : 'Auto-save approved plans to Bear'}
+                          {mode === 'annotate' ? '从选项菜单将文档保存到 Bear。开启后，计划审阅也会在此保存每个已批准的计划。' : '自动将已批准的计划保存到 Bear'}
                         </div>
                       </div>
                       <button
@@ -2317,7 +2314,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                     {bear.enabled && (
                       <div className="mt-3 space-y-3">
                         <div className="space-y-1.5 pl-0.5">
-                          <label className="text-xs text-muted-foreground">Custom Tags</label>
+                          <label className="text-xs text-muted-foreground">自定义标签</label>
                           <input
                             type="text"
                             value={bear.customTags}
@@ -2327,18 +2324,18 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                             className="w-full px-3 py-2 bg-muted rounded-lg text-xs font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
                           />
                           <div className="text-[10px] text-muted-foreground">
-                            Comma-separated, kebab-case. Leave empty for auto-generated tags.
+                            以逗号分隔，使用 kebab-case。留空则自动生成标签。
                           </div>
                         </div>
                         <div className="space-y-1.5 pl-0.5">
-                          <label className="text-xs text-muted-foreground">Tag Position</label>
+                          <label className="text-xs text-muted-foreground">标签位置</label>
                           <select
                             value={bear.tagPosition}
                             onChange={(e) => handleBearChange({ tagPosition: e.target.value as 'prepend' | 'append' })}
                             className="w-full px-3 py-2 bg-muted rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/50"
                           >
-                            <option value="append">Append (end of note)</option>
-                            <option value="prepend">Prepend (after title)</option>
+                            <option value="append">追加（笔记末尾）</option>
+                            <option value="prepend">前置（标题之后）</option>
                           </select>
                         </div>
 
@@ -2347,9 +2344,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
 
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-xs font-medium">Auto-save on Plan Arrival</div>
+                            <div className="text-xs font-medium">计划到达时自动保存</div>
                             <div className="text-[10px] text-muted-foreground">
-                              Automatically save to Bear when a plan loads, before you approve or deny
+                              计划加载时，在你批准或拒绝之前自动保存到 Bear
                             </div>
                           </div>
                           <button
@@ -2378,7 +2375,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                       <div>
                         <div className="text-sm font-medium">Octarine</div>
                         <div className="text-xs text-muted-foreground">
-                          {mode === 'annotate' ? 'Save documents to Octarine from the Options menu. When on, plan review also saves each approved plan here.' : 'Auto-save approved plans to Octarine'}
+                          {mode === 'annotate' ? '从选项菜单将文档保存到 Octarine。开启后，计划审阅也会在此保存每个已批准的计划。' : '自动将已批准的计划保存到 Octarine'}
                         </div>
                       </div>
                       <button
@@ -2399,20 +2396,20 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                     {octarine.enabled && (
                       <div className="mt-3 space-y-3">
                         <div className="space-y-1.5 pl-0.5">
-                          <label className="text-xs text-muted-foreground">Workspace Name</label>
+                          <label className="text-xs text-muted-foreground">工作区名称</label>
                           <input
                             type="text"
                             value={octarine.workspace}
                             onChange={(e) => handleOctarineChange({ workspace: e.target.value })}
-                            placeholder="My Workspace"
+                            placeholder="我的工作区"
                             className="w-full px-3 py-2 bg-muted rounded-lg text-xs font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
                           />
                           <div className="text-[10px] text-muted-foreground">
-                            The Octarine workspace name to save plans into.
+                            要保存计划的 Octarine 工作区名称。
                           </div>
                         </div>
                         <div className="space-y-1.5 pl-0.5">
-                          <label className="text-xs text-muted-foreground">Folder</label>
+                          <label className="text-xs text-muted-foreground">文件夹</label>
                           <input
                             type="text"
                             value={octarine.folder}
@@ -2421,12 +2418,12 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                             className="w-full px-3 py-2 bg-muted rounded-lg text-xs font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
                           />
                           <div className="text-[10px] text-muted-foreground">
-                            Subfolder within the workspace for saved plans.
+                            工作区内用于保存计划的子文件夹。
                           </div>
                         </div>
 
                         <div className="text-[10px] text-muted-foreground/70">
-                          {mode === 'annotate' ? 'Saved to' : 'Plans saved to'}: {octarine.workspace || '...'} / {octarine.folder || 'plannotator'}/
+                          {mode === 'annotate' ? '保存到' : '计划保存到'}：{octarine.workspace || '...'} / {octarine.folder || 'plannotator'}/
                         </div>
 
                         {mode === 'plan' && (<>
@@ -2434,9 +2431,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
 
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-xs font-medium">Auto-save on Plan Arrival</div>
+                            <div className="text-xs font-medium">计划到达时自动保存</div>
                             <div className="text-[10px] text-muted-foreground">
-                              Automatically save to Octarine when a plan loads, before you approve or deny
+                              计划加载时，在你批准或拒绝之前自动保存到 Octarine
                             </div>
                           </div>
                           <button
@@ -2465,7 +2462,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                       <div>
                         <div className="text-sm font-medium">Notion</div>
                         <div className="text-xs text-muted-foreground">
-                          {mode === 'annotate' ? 'Save documents to Notion from the Options menu. When on, plan review also saves each approved plan here.' : 'Save approved plans as Notion pages'}
+                          {mode === 'annotate' ? '从选项菜单将文档保存到 Notion。开启后，计划审阅也会在此保存每个已批准的计划。' : '将已批准的计划保存为 Notion 页面'}
                         </div>
                       </div>
                       <button
@@ -2486,7 +2483,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                     {notion.enabled && (
                       <div className="mt-3 space-y-3">
                         <div className="space-y-1.5 pl-0.5">
-                          <label className="text-xs text-muted-foreground">Parent Page</label>
+                          <label className="text-xs text-muted-foreground">父页面</label>
                           <input
                             type="text"
                             value={notion.parentPageId}
@@ -2495,7 +2492,7 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
                             className="w-full px-3 py-2 bg-muted rounded-lg text-xs font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
                           />
                           <div className="text-[10px] text-muted-foreground">
-                            A page link or ID. Each save adds a page under it. Share it with your Notion integration first.
+                            页面链接或 ID。每次保存都会在其下添加一个页面。请先将其共享给你的 Notion 集成。
                           </div>
                         </div>
 
@@ -2504,9 +2501,9 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
 
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-xs font-medium">Auto-save on Plan Arrival</div>
+                            <div className="text-xs font-medium">计划到达时自动保存</div>
                             <div className="text-[10px] text-muted-foreground">
-                              Automatically save to Notion when a plan loads, before you approve or deny
+                              计划加载时，在你批准或拒绝之前自动保存到 Notion
                             </div>
                           </div>
                           <button
@@ -2544,12 +2541,12 @@ tags: [${mode === 'annotate' ? 'plannotator' : 'plan'}, ...]
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-border flex-shrink-0">
-              <span className="text-xs font-medium text-muted-foreground">Theme Preview</span>
+              <span className="text-xs font-medium text-muted-foreground">主题预览</span>
               <button
                 onClick={() => { setThemePreview(false); setShowDialog(true); }}
                 className="px-2.5 py-1 rounded-md text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
-                Done
+                完成
               </button>
             </div>
             <div className="p-3 overflow-y-auto flex-1 min-h-0">
