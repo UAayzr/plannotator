@@ -163,7 +163,7 @@ export function lightboxImageName(image: Pick<LightboxImage, 'src' | 'alt' | 'na
   } catch {
     // Not a URL: fall back to the alt text.
   }
-  return image.alt || 'Image';
+  return image.alt || '图片';
 }
 
 const NO_ANNOTATIONS: readonly Annotation[] = [];
@@ -604,14 +604,14 @@ export const ImageLightbox: React.FC<{
   /** A box waiting for its comment keeps the viewer on it: stepping away would throw the words away. */
   const waitingComment = () => {
     if (!hasPending) return false;
-    showNote('Save or close the comment first');
+    showNote('请先保存或关闭评论');
     return true;
   };
   const step = (dir: 1 | -1) => {
     if (!stepping) return;
     const next = dir > 0 ? following : index - 1;
     if (next < 0 || next >= list!.length) {
-      showNote(dir > 0 ? 'This is the last one' : 'This is the first one');
+      showNote(dir > 0 ? '这是最后一张' : '这是第一张');
       return;
     }
     go(next);
@@ -835,7 +835,7 @@ export const ImageLightbox: React.FC<{
     if (!stepping || !peekOpen) return [];
     const out: ImagePeekRow[] = [];
     list!.forEach((image, i) => {
-      const label = image.section ?? 'Document';
+      const label = image.section ?? '文档';
       let row = out.at(-1);
       if (!row || row.label !== label) {
         row = { key: `row-${i}`, label, items: [] };
@@ -882,7 +882,7 @@ export const ImageLightbox: React.FC<{
   const total = list?.length ?? 1;
   const first = index === 0;
   const last = following >= total;
-  const place = gone ? null : `${index + 1} of ${total}`;
+  const place = gone ? null : `${index + 1} / ${total}`;
   const drawing = canDraw && commenting;
   const pendingNumber = here.length + 1;
   /** A phone's comment box docks at the foot, over the keyboard: the image has the room above it. */
@@ -921,7 +921,7 @@ export const ImageLightbox: React.FC<{
     >
       {phone && <div className="mx-auto mb-0.5 mt-2 h-[5px] w-9 flex-none rounded-full bg-border" aria-hidden="true" />}
       <div className="flex h-11 flex-none items-center gap-2 border-b border-border/50 px-3">
-        <h2 className="text-[13px] font-medium">Comments</h2>
+        <h2 className="text-[13px] font-medium">评论</h2>
         {(drawerAnnotations.length > 0 || sentListed.length === 0) && (
         <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary/10 px-1 font-mono text-[10px] font-medium tabular-nums text-primary">
           {drawerAnnotations.length}
@@ -938,7 +938,7 @@ export const ImageLightbox: React.FC<{
                 onClick={() => setScope(value)}
                 className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${scope === value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
-                {value === 'image' ? 'This one' : 'All'}
+                {value === 'image' ? '当前' : '全部'}
               </button>
             ))}
           </div>
@@ -978,7 +978,7 @@ export const ImageLightbox: React.FC<{
           mentionSource={regions!.mentionSource}
           hideEmptyMessage={sentListed.length > 0}
           timelineFooter={sentListed.length > 0 ? <SentComments comments={sentListed} selectedId={selectedId} onPick={pickComment} thumbSrc={(id) => thumbFor(placed.find((r) => r.ann.id === id)?.region.src ?? '')} /> : undefined}
-          emptyHint={canDraw ? 'Choose Comment, then click a spot or drag over an area' : 'No comments yet'}
+          emptyHint={canDraw ? '选择“评论”，然后点击某处或拖拽框选区域' : '暂无评论'}
         />
       </div>
     </aside>
@@ -1022,7 +1022,7 @@ export const ImageLightbox: React.FC<{
     <MoreMenu trigger={{ className: round(), icon: <FilmIcon name="more" /> }} actions={current.actions}>
       {(close) => (
         <MenuRow attributes={{ 'data-lightbox-fit': '' }} onSelect={() => { close(); if (zoomMode === 'fit') setZoomMode('actual'); else fitWhole(); }}>
-          {zoomMode === 'fit' ? 'Actual size' : 'Fit'}
+          {zoomMode === 'fit' ? '实际大小' : '适应窗口'}
         </MenuRow>
       )}
     </MoreMenu>
@@ -1230,7 +1230,7 @@ export const ImageLightbox: React.FC<{
           key="moment"
           anchorEl={pendingEl}
           contextText={name}
-          headerText={`Comment ${filmed.comments.length + 1} at ${filmed.clock(moment.time)}${moment.end === null ? '' : ` to ${filmed.clock(moment.end)}`}`}
+          headerText={`评论 ${filmed.comments.length + 1} · ${filmed.clock(moment.time)}${moment.end === null ? '' : ` 至 ${filmed.clock(moment.end)}`}`}
           isGlobal={false}
           placement="side"
           zIndex={210}

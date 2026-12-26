@@ -33,7 +33,7 @@ export function DiffLayoutIcon({ layout, size = 15 }: { layout: DiffLayout; size
 
 /** The words a tooltip shows for the button: the layout on screen, then what a click does. */
 export function diffLayoutToggleTip(layout: DiffLayout): string {
-  return layout === 'split' ? 'Split view. Click for Unified' : 'Unified view. Click for Split';
+  return layout === 'split' ? '并排视图。点击切换为统一视图' : '统一视图。点击切换为并排视图';
 }
 
 export interface DiffLayoutToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange'> {
@@ -44,7 +44,7 @@ export interface DiffLayoutToggleProps extends Omit<React.ButtonHTMLAttributes<H
   splitTooNarrow?: boolean;
 }
 
-const SPLIT_TOO_NARROW_TIP = 'Split needs a wider pane. Showing Unified.';
+const SPLIT_TOO_NARROW_TIP = '并排视图需要更宽的面板。当前显示统一视图。';
 
 /** Other button props (a tooltip trigger's handlers) and the ref reach the button. */
 export const DiffLayoutToggle = React.forwardRef<HTMLButtonElement, DiffLayoutToggleProps>(function DiffLayoutToggle(

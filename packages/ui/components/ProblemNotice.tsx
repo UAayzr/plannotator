@@ -86,7 +86,7 @@ export function ProblemNotice({ problem, onRetry, retrying = false, touch = fals
               aria-label={`Copy ${action.value}`}
               data-problem-copy=""
             >
-              {copied === 'yes' ? 'Copied' : copied === 'no' ? "Couldn't copy" : 'Copy'}
+              {copied === 'yes' ? '已复制' : copied === 'no' ? '复制失败' : '复制'}
             </button>
           </div>
         )}
@@ -106,7 +106,7 @@ export function ProblemNotice({ problem, onRetry, retrying = false, touch = fals
                 aria-busy={retrying || undefined}
                 data-problem-retry=""
               >
-                {retrying ? 'Trying again…' : 'Try again'}
+                {retrying ? '正在重试…' : '重试'}
               </button>
             )}
           </div>

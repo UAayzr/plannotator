@@ -128,21 +128,21 @@ export function describeSendFailure(failure: SendFailure): string {
   switch (failure.kind) {
     case 'unreachable':
       if (failure.timedOut) {
-        return "Plannotator didn't answer in 30 seconds. If this review is open in another tab, close that tab and try again.";
+        return 'Plannotator 在 30 秒内没有响应。如果此审阅在另一个标签页中打开，请关闭该标签页后重试。';
       }
-      return "Plannotator isn't running or can't be reached.";
+      return 'Plannotator 未运行或无法连接。';
     case 'rejected':
-      return `Plannotator answered with an error (${failure.status}).`;
+      return `Plannotator 返回了错误（${failure.status}）。`;
     case 'decided':
-      return 'This review was already decided, in another window or because its session ended.';
+      return '此审阅已作出决定，可能是在另一个窗口中，或因为其会话已结束。';
     // The code review page passes its own reason for these
     // (`showSendFailureToast({ reason })`); anywhere else, the plain refusal.
     case 'agent-gone':
     case 'no-session':
-      return 'Plannotator answered with an error (410).';
+      return 'Plannotator 返回了错误（410）。';
     case 'agent-away':
-      return 'Plannotator answered with an error (409).';
+      return 'Plannotator 返回了错误（409）。';
     default:
-      return 'Something went wrong before it was sent.';
+      return '发送前发生了某些错误。';
   }
 }

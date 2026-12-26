@@ -52,7 +52,7 @@ export const WHEEL_HINT_FADE_MS = 300;
 
 /** What the hint says, on screen and to a screen reader. */
 export const wheelHintText = {
-  visible: { before: 'Use', key: modKey, after: '+ scroll to zoom' },
+  visible: { before: '使用', key: modKey, after: '+ 滚轮缩放' },
   spoken: `Scrolling moves the image. To zoom, hold ${modKeySpoken} and scroll.`,
 };
 
@@ -995,7 +995,7 @@ export const ImageZoomStage = forwardRef<ImageZoomStageHandle, {
       )}
       {failed && !onImageError && (
         <div className="absolute inset-0 flex items-center justify-center text-sm opacity-70" data-lightbox-failed="">
-          This image could not be loaded.
+          无法加载此图片。
         </div>
       )}
     </div>

@@ -80,9 +80,9 @@ const CheckIcon = () => (
 );
 
 const TOOLS: { id: Tool; icon: React.FC; label: string }[] = [
-  { id: 'pen', icon: PenIcon, label: 'Pen (1)' },
-  { id: 'arrow', icon: ArrowIcon, label: 'Arrow (2)' },
-  { id: 'circle', icon: CircleIcon, label: 'Circle (3)' },
+  { id: 'pen', icon: PenIcon, label: '画笔 (1)' },
+  { id: 'arrow', icon: ArrowIcon, label: '箭头 (2)' },
+  { id: 'circle', icon: CircleIcon, label: '圆形 (3)' },
 ];
 
 const STROKE_SIZES = [3, 6, 10, 16, 24];
@@ -154,7 +154,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           onClick={() => canDecrease && onStrokeSizeChange(STROKE_SIZES[currentSizeIndex - 1])}
           disabled={!canDecrease}
-          title="Smaller stroke"
+          title="更细的线条"
           aria-label="Smaller stroke"
           className={`p-1 rounded transition-colors ${
             canDecrease
@@ -166,7 +166,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </button>
         <div
           className="w-5 h-5 flex items-center justify-center"
-          title={`Stroke size: ${strokeSize}`}
+          title={`线条粗细：${strokeSize}`}
           role="img"
           aria-label={`Stroke size: ${strokeSize}`}
         >
@@ -183,7 +183,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           onClick={() => canIncrease && onStrokeSizeChange(STROKE_SIZES[currentSizeIndex + 1])}
           disabled={!canIncrease}
-          title="Larger stroke"
+          title="更粗的线条"
           aria-label="Larger stroke"
           className={`p-1 rounded transition-colors ${
             canIncrease
@@ -221,7 +221,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         type="button"
         onClick={onUndo}
         disabled={!canUndo}
-        title="Undo (Cmd+Z)"
+        title="撤销 (Cmd+Z)"
         aria-label="Undo"
         className={`p-1.5 rounded transition-colors ${
           canUndo
@@ -237,7 +237,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           onClick={onRedo}
           disabled={!canRedo}
-          title="Redo (Cmd+Shift+Z)"
+          title="重做 (Cmd+Shift+Z)"
           aria-label="Redo"
           className={`p-1.5 rounded transition-colors ${
             canRedo
@@ -253,7 +253,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <button
         type="button"
         onClick={onClear}
-        title="Clear all"
+        title="清除全部"
         aria-label="Clear all"
         className="p-1.5 rounded transition-colors hover:bg-muted text-muted-foreground hover:text-destructive"
       >
@@ -268,7 +268,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <button
         type="button"
         onClick={onSave}
-        title={saveKey === 'Enter' ? 'Save (Enter)' : 'Save (Esc)'}
+        title={saveKey === 'Enter' ? '保存 (Enter)' : '保存 (Esc)'}
         aria-label="Save"
         className="shrink-0 p-1.5 rounded transition-colors bg-success text-success-foreground hover:opacity-90"
       >
