@@ -66,7 +66,7 @@ describe("FileTree search placement", () => {
       controls = host.querySelector("[data-review-sticky-tools]");
       search = host.querySelector("[data-panel-search-field]");
       expect(controls?.nextElementSibling).toBe(search);
-      expect(host.textContent).toContain("No matches found");
+      expect(host.textContent).toContain("未找到匹配项");
     },
   );
 });

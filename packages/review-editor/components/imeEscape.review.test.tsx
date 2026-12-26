@@ -45,7 +45,7 @@ interface Box {
 const BOXES: Array<[string, () => Promise<Box>]> = [
   ['a file comment being edited', async () => {
     await render(<FileCommentCard comment={FILE_COMMENT} isSelected={false} onSelect={() => {}} onEdit={() => {}} onDelete={() => {}} />);
-    await act(async () => must<HTMLButtonElement>('[data-annotation-id="f1"] button[title="Edit"]').click());
+    await act(async () => must<HTMLButtonElement>('[data-annotation-id="f1"] button[title="编辑"]').click());
     await typeInto(must('[data-annotation-id="f1"] textarea'), 'old file remark 日本');
     return { field: () => document.querySelector('[data-annotation-id="f1"] textarea'), escaped: () => !document.querySelector('[data-annotation-id="f1"] textarea') };
   }],
@@ -65,7 +65,7 @@ const BOXES: Array<[string, () => Promise<Box>]> = [
       />,
     );
     const card = [...document.querySelectorAll<HTMLElement>('div.group')].find((d) => d.textContent?.includes('stale remark'));
-    await act(async () => card!.querySelector<HTMLButtonElement>('button[title="Edit"]')!.click());
+    await act(async () => card!.querySelector<HTMLButtonElement>('button[title="编辑"]')!.click());
     const field = 'textarea[aria-label="Edit comment"]';
     await typeInto(must(field), 'stale remark 日本');
     return { field: () => document.querySelector(field), escaped: () => !document.querySelector(field) };

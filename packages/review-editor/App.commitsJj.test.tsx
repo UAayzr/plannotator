@@ -196,7 +196,7 @@ async function mount(initialDiffType = "jj-current", gitContext: object = JJ_CON
   await act(async () => {
     root?.render(<App />);
   });
-  await waitFor(() => !!panelSegment("Tree"), "the panel view toggle");
+  await waitFor(() => !!panelSegment("树"), "the panel view toggle");
 }
 
 afterEach(async () => {
@@ -220,7 +220,7 @@ describe.if(hasDom)("Commits view in a jj session", () => {
     await mount();
     // jj has no git status sections; the Commits segment is the new one.
     expect(panelSegment("Git status")).toBeUndefined();
-    const commits = panelSegment("Commits");
+    const commits = panelSegment("提交记录");
     expect(commits).toBeDefined();
 
     await act(async () => commits!.click());
@@ -232,7 +232,7 @@ describe.if(hasDom)("Commits view in a jj session", () => {
     expect(badges).toContain("@");
     expect(badges).not.toContain("HEAD");
 
-    await act(async () => panelSegment("Tree")!.click());
+    await act(async () => panelSegment("树")!.click());
     await waitFor(() => switchRequests.length > 1, "the restore switch");
     expect(switchRequests[1].diffType).toBe("jj-current");
   });

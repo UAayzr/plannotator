@@ -72,9 +72,9 @@ describe.if(hasDom)('AnnotationToolbar commentOnly seam', () => {
 
   test('commentOnly without a label handler hides Delete and every label affordance', async () => {
     const titles = await mount({ commentOnly: true });
-    expect(titles).toContain('Comment');
-    expect(titles).not.toContain('Delete');
-    expect(titles).not.toContain('Quick label');
+    expect(titles).toContain('评论');
+    expect(titles).not.toContain('删除');
+    expect(titles).not.toContain('快捷标签');
     expect(titles).not.toContain('Looks good');
   });
 
@@ -83,17 +83,17 @@ describe.if(hasDom)('AnnotationToolbar commentOnly seam', () => {
     // affordance back. A regression that also renders the Zap picker (or
     // Delete) re-opens the comment-only ruling this seam enforces.
     const titles = await mount({ commentOnly: true, withQuickLabels: true });
-    expect(titles).toContain('Comment');
+    expect(titles).toContain('评论');
     expect(titles).toContain('Looks good');
-    expect(titles).not.toContain('Delete');
-    expect(titles).not.toContain('Quick label');
+    expect(titles).not.toContain('删除');
+    expect(titles).not.toContain('快捷标签');
   });
 
   test('the default (markdown surface) toolbar keeps Delete and quick labels', async () => {
     const titles = await mount({ withQuickLabels: true });
-    expect(titles).toContain('Delete');
-    expect(titles).toContain('Comment');
-    expect(titles).toContain('Quick label');
+    expect(titles).toContain('删除');
+    expect(titles).toContain('评论');
+    expect(titles).toContain('快捷标签');
     expect(titles).toContain('Looks good');
   });
 });

@@ -32,7 +32,7 @@ async function mount(mode: 'plan' | 'annotate', show = true) {
   root = createRoot(host);
   await act(async () => root?.render(<AppHarness mode={mode} show={show} />));
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('nav.hidden button'))
-    .find((b) => b.textContent?.trim() === 'Display');
+    .find((b) => b.textContent?.trim() === '显示');
   if (!tab) throw new Error('Display tab did not render');
   await act(async () => tab.click());
 }
@@ -62,7 +62,7 @@ describe.if(hasDom)('Settings → Display → Source line numbers', () => {
     configStore.set('documentSourceLineNumbers', false);
     await mount('plan');
     expect(toggle().getAttribute('aria-checked')).toBe('false');
-    expect(row()?.textContent).toContain('plan');
+    expect(row()?.textContent).toContain('计划');
 
     await act(async () => toggle().click());
     expect(configStore.get('documentSourceLineNumbers')).toBe(true);
@@ -72,7 +72,7 @@ describe.if(hasDom)('Settings → Display → Source line numbers', () => {
   test('annotate offers the row too; a host that does not opt in shows none', async () => {
     await mount('annotate');
     expect(row()).not.toBeNull();
-    expect(row()?.textContent).toContain('document');
+    expect(row()?.textContent).toContain('文档');
     const mounted = root;
     await act(async () => mounted?.unmount());
     root = null;

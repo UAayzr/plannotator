@@ -100,7 +100,7 @@ describe.skipIf(!hasDom)('TokenHoverCard', () => {
     expect(text).toContain('export function charge(amount, key) {');
     // The approximate cue is what stops an eyeballed line reading as a parsed
     // signature.
-    expect(text).toContain('// matched line');
+    expect(text).toContain('// 匹配行');
     expect(text).toContain('Charges the card.');
     expect(text).toContain('src/pay.js:4');
   });
@@ -129,7 +129,7 @@ describe.skipIf(!hasDom)('TokenHoverCard', () => {
     );
 
     const text = card.textContent ?? '';
-    expect(text).not.toContain('// matched line');
+    expect(text).not.toContain('// 匹配行');
     expect(text).not.toContain('function');
     expect(text).toContain('src/pay.js:4');
   });
@@ -147,7 +147,7 @@ describe.skipIf(!hasDom)('TokenHoverCard', () => {
     );
 
     const text = card.textContent ?? '';
-    expect(text).toContain('or possibly');
+    expect(text).toContain('或可能位于');
     expect(text).toContain('src/legacy/retry.js:31');
   });
 
@@ -168,8 +168,8 @@ describe.skipIf(!hasDom)('TokenHoverCard', () => {
     );
 
     const text = card.textContent ?? '';
-    expect(text).toContain('9 references');
-    expect(text).toContain('… 4 more in the References panel');
+    expect(text).toContain('9 个引用');
+    expect(text).toContain('… 在引用面板中还有 4 个');
     expect(card.querySelectorAll('button').length).toBe(6); // definition + 5 refs
   });
 
@@ -197,8 +197,8 @@ describe.skipIf(!hasDom)('TokenHoverCard', () => {
 
     const text = card.textContent ?? '';
     // Every optional row really is on screen for this sweep.
-    expect(text).toContain('or possibly');
-    expect(text).toContain('more in the References panel');
+    expect(text).toContain('或可能位于');
+    expect(text).toContain('在引用面板中还有');
     for (const banned of ['ranked', 'likely', 'candidate', 'confidence', '38ms', 'rg ·']) {
       expect(text.toLowerCase()).not.toContain(banned.toLowerCase());
     }

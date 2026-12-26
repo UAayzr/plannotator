@@ -218,7 +218,7 @@ const liveToasts = () =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-sonner-toast]"))
     .filter((el) => el.getAttribute("data-removed") !== "true");
 const goneNotice = () => liveToasts().find((el) => el.querySelector("[data-title]")?.textContent === AGENT_GONE_REASON);
-const failureToast = () => liveToasts().find((el) => el.querySelector("[data-title]")?.textContent?.endsWith(" not sent"));
+const failureToast = () => liveToasts().find((el) => el.querySelector("[data-title]")?.textContent?.endsWith("未发送"));
 const primaryButton = () => document.querySelector<HTMLButtonElement>("[data-decision-primary]");
 
 async function addGeneralComment(text: string): Promise<void> {
@@ -268,7 +268,7 @@ describe.if(hasDom)("a code review whose agent is gone", () => {
     expect(closes).toBe(0);
     // The comment is still on the page and still the reviewer's to send.
     expect(document.body.textContent).toContain("Split this into two PRs.");
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
     // The draft keeps saving it, so a reload brings it back.
     await waitFor(() => draftPosts.some((body) => body.includes("Split this into two PRs.")));
     expect(draftPosts.some((body) => body.includes("Split this into two PRs."))).toBe(true);
@@ -361,7 +361,7 @@ describe.if(hasDom)("a code review whose agent is gone", () => {
 describe.if(hasDom)("Send to an agent that is gone", () => {
   async function addGeneralCommentAndSend(text: string): Promise<void> {
     await addGeneralComment(text);
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
     await act(async () => primaryButton()!.click());
     for (let attempt = 0; attempt < 10; attempt += 1) await settle();
   }
@@ -376,13 +376,13 @@ describe.if(hasDom)("Send to an agent that is gone", () => {
     expect(feedbackPosts).toHaveLength(1);
     expect(feedbackPosts[0]!.annotations?.some((a) => a.scope === "general" && a.text === "Split this into two PRs.")).toBe(true);
     expect(document.querySelector("[data-completion-state]")).toBeNull();
-    expect(failureToast()!.textContent).toContain("Feedback not sent");
+    expect(failureToast()!.textContent).toContain("反馈未发送");
     expect(failureToast()!.textContent).toContain(AGENT_GONE_REASON);
     // Retry cannot reach a gone agent: not offered.
-    expect(Array.from(failureToast()!.querySelectorAll("button")).some((b) => b.textContent === "Retry")).toBe(false);
+    expect(Array.from(failureToast()!.querySelectorAll("button")).some((b) => b.textContent === "重试")).toBe(false);
     // The comment is still the reviewer's: still on the page, still sendable.
     expect(document.body.textContent).toContain("Split this into two PRs.");
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
     // And still in the draft, so a reload brings it back.
     await waitFor(() => draftPosts.some((body) => body.includes("Split this into two PRs.")));
     expect(draftPosts.some((body) => body.includes("Split this into two PRs."))).toBe(true);

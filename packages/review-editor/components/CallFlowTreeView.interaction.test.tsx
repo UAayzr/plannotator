@@ -137,7 +137,7 @@ describe('CallFlowTreeView annotation interaction', () => {
     const search = host.querySelector<HTMLButtonElement>('[aria-label="Search call paths"]');
     expect(search).not.toBeNull();
     await act(async () => search?.click());
-    const input = host.querySelector<HTMLInputElement>('input[placeholder="Find calls or files"]');
+    const input = host.querySelector<HTMLInputElement>('input[placeholder="查找调用或文件"]');
     expect(input).not.toBeNull();
 
     await act(async () => {
@@ -155,7 +155,7 @@ describe('CallFlowTreeView annotation interaction', () => {
     await act(async () => {
       input?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
     });
-    expect(host.querySelector('input[placeholder="Find calls or files"]')).toBeNull();
+    expect(host.querySelector('input[placeholder="查找调用或文件"]')).toBeNull();
     expect(host.textContent).not.toContain('unchangedContext()');
   });
 
@@ -178,12 +178,12 @@ describe('CallFlowTreeView annotation interaction', () => {
     expect(host.textContent).toContain('changedCall()');
     expect(host.textContent).not.toContain('unchangedContext()');
     const toggle = [...host.querySelectorAll('button')]
-      .find((button) => button.textContent === 'Show all context');
+      .find((button) => button.textContent === '显示全部上下文');
     expect(toggle).toBeDefined();
 
     await act(async () => toggle?.click());
     expect(host.textContent).toContain('unchangedContext()');
-    expect(host.textContent).toContain('Show changed paths');
+    expect(host.textContent).toContain('显示已更改路径');
 
     const unchanged = [...host.querySelectorAll<HTMLButtonElement>('.call-flow-node-target')]
       .find((button) => button.textContent?.includes('unchangedContext()'));
@@ -379,7 +379,7 @@ describe('CallFlowTreeView cards', () => {
   test.skipIf(!hasDom)('search marks a match that spans the receiver and the called name', async () => {
     const container = await renderCards();
     await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Search call paths"]')?.click());
-    const input = container.querySelector<HTMLInputElement>('input[placeholder="Find calls or files"]');
+    const input = container.querySelector<HTMLInputElement>('input[placeholder="查找调用或文件"]');
     await act(async () => {
       if (!input) return;
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')?.set;

@@ -144,7 +144,7 @@ describe.if(hasDom)("terminal tools announcement in the plan editor", () => {
     expect(memory.has(ANNOUNCEMENT_KEY)).toBe(false);
 
     const gotIt = Array.from(document.querySelectorAll<HTMLButtonElement>(`${DIALOG} button`))
-      .find((button) => button.textContent?.trim() === "Got it");
+      .find((button) => button.textContent?.trim() === "知道了");
     if (!gotIt) throw new Error("Dismiss action did not render");
     await act(async () => gotIt.click());
 

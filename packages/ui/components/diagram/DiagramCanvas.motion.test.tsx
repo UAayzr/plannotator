@@ -793,7 +793,7 @@ describe.if(hasDom)('diagram canvas motion', () => {
     await render(<NativeDiagramReview source={source} comments={[saved]} onCreateComment={() => {}} onEditComment={() => {}} />);
     const fit = view();
     await act(async () => { host.querySelector<HTMLButtonElement>('[data-native-comment="c1"]')!.click(); });
-    const edit = [...host.querySelectorAll<HTMLButtonElement>('.ndr-card button')].find(b => b.textContent === 'Edit')!;
+    const edit = [...host.querySelectorAll<HTMLButtonElement>('.ndr-card button')].find(b => b.textContent === '编辑')!;
     await act(async () => { edit.click(); });
     await type(editor()!, 'Check the retry budget');
     await wait(400);
@@ -852,7 +852,7 @@ describe.if(hasDom)('diagram canvas motion', () => {
     const index = host.querySelector('[data-native-focus][aria-label*="reference"]')!.getAttribute('data-native-focus')!;
     const server = () => host.querySelector(`[data-native-hit="${index}"] rect`)!;
     await click(server(), 300, 200);
-    const comment = [...host.querySelectorAll<HTMLButtonElement>('.ndr-card button')].find(b => b.textContent?.trim() === 'Comment' || b.getAttribute('aria-label') === 'Comment')!;
+    const comment = [...host.querySelectorAll<HTMLButtonElement>('.ndr-card button')].find(b => b.textContent?.trim() === '评论' || b.getAttribute('aria-label') === '评论')!;
     await act(async () => { comment.click(); });
     expect(drafts).toHaveLength(1);
     expect(host.querySelector('.ndr-card')).toBeNull();

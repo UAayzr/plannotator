@@ -126,6 +126,6 @@ describe('document-read closure of the Viewer entry', () => {
     // fence under "Rendering diagram…" paints with the document and waiting
     // for the diagram chunk is not a blank gap or a second layout.
     expect(entryClosure).toContain('data-mermaid-pending');
-    expect(entryClosure).toContain('Rendering diagram');
+    expect(entryClosure).toContain('正在渲染图表');
   });
 });

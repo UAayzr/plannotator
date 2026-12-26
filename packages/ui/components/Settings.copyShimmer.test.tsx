@@ -62,7 +62,7 @@ describe.if(hasDom)('Settings → Copy shimmer', () => {
     configStore.set('copyShimmer', true);
     setCopyShimmer(true);
     stops.push(followCopyShimmerSetting());
-    await mount('plan', 'Display');
+    await mount('plan', '显示');
     expect(toggle()?.getAttribute('aria-checked')).toBe('true');
 
     await act(async () => toggle()!.click());
@@ -78,26 +78,26 @@ describe.if(hasDom)('Settings → Copy shimmer', () => {
 
   test('annotate has it in Display; plan review has it only there, not in General', async () => {
     setCopyShimmer(true);
-    await mount('annotate', 'Display');
+    await mount('annotate', '显示');
     expect(toggle()).not.toBeNull();
     await unmount();
-    await mount('plan', 'General');
+    await mount('plan', '通用');
     expect(toggle()).toBeNull();
   });
 
   test('code review: in General, writing the same setting', async () => {
     setCopyShimmer(true);
-    await mount('review', 'General');
+    await mount('review', '通用');
     expect(toggle()?.getAttribute('aria-checked')).toBe('true');
     await act(async () => toggle()!.click());
     expect(configStore.get('copyShimmer')).toBe(false);
   });
 
   test('a host without the shimmer (the share portal) shows no switch that would do nothing', async () => {
-    await mount('plan', 'Display');
+    await mount('plan', '显示');
     expect(toggle()).toBeNull();
     await unmount();
-    await mount('review', 'General');
+    await mount('review', '通用');
     expect(toggle()).toBeNull();
   });
 });

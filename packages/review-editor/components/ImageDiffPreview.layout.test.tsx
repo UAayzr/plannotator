@@ -117,7 +117,7 @@ describe.if(hasDom)('a picture card takes its final room from the first frame (D
     const chart = { bytes: 5000, width: 640, height: 300 };
     const el = await render({ old: chart, new: { ...chart, same: true } }, 'all-files', 'renamed');
     expect([...el.querySelectorAll('[data-image-side]')].map((figure) => figure.getAttribute('data-image-side'))).toEqual(['new']);
-    expect(el.querySelector('[data-image-unchanged]')?.textContent).toContain('contents unchanged');
+    expect(el.querySelector('[data-image-unchanged]')?.textContent).toContain('内容未变');
   });
 
   test('outside All files the Swipe info row wraps, is never clipped and reserves nothing; the caption is never cut', async () => {

@@ -104,7 +104,7 @@ describe.skipIf(!hasDom)('the selection chooser', () => {
   test('Ask hands the host the lines, and closes the chooser', () => {
     const asked: DiffSelection[] = [];
     const ref = mount({ onAsk: (s) => asked.push(s) });
-    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Comment', 'Ask']);
+    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['评论', '询问']);
     expect(commentBox()).toBeNull();
     act(() => document.querySelector<HTMLButtonElement>('[data-selection-action="ask"]')!.click());
     expect(asked).toEqual([{ filePath: 'src/retry-worker.ts', lineStart: 16, lineEnd: 18, side: 'new' }]);
@@ -119,9 +119,9 @@ describe.skipIf(!hasDom)('the selection chooser', () => {
   test('deleted (old-side) lines offer Comment and Ask too', () => {
     const ref = mount({ onAsk: () => {} });
     act(() => ref.current!.handleLineSelectionEnd({ start: 14, end: 14, side: 'deletions' }));
-    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Comment', 'Ask']);
+    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['评论', '询问']);
     act(() => ref.current!.handleLineSelectionEnd({ start: 16, end: 14, side: 'additions', endSide: 'deletions' }));
-    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Comment', 'Ask']);
+    expect([...chooser()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['评论', '询问']);
   });
 
   test('Comment opens the comment box for the same lines', () => {

@@ -104,7 +104,7 @@ const titles = () => Array.from(
 
 async function press() {
   const button = Array.from(document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button'))
-    .find((b) => b.title === 'Copy');
+    .find((b) => b.title === '复制');
   if (!button) throw new Error('Copy missing');
   await act(async () => { button.click(); });
 }
@@ -122,7 +122,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
     const clipboard = fakeClipboard();
     const { fromBridge, requests } = await mount();
     await fromBridge(selection);
-    expect(titles().filter((t) => t === 'Copy')).toHaveLength(1);
+    expect(titles().filter((t) => t === '复制')).toHaveLength(1);
     await press();
     await settle();
     expect(requests()).toEqual([]);
@@ -131,7 +131,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
 
     policy!.setRichCopyEnabled(true);
     await fromBridge({ ...selection, text: 'Pinpoint target again' });
-    expect(titles().filter((t) => t === 'Copy')).toHaveLength(1);
+    expect(titles().filter((t) => t === '复制')).toHaveLength(1);
     expect(requests()).toEqual([]);
   });
 
@@ -158,7 +158,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
       'text/plain': 'Pinpoint target, whole',
     }]);
     expect(clipboard.writeText).not.toHaveBeenCalled();
-    expect(titles()).toContain('Copied!');
+    expect(titles()).toContain('已复制！');
   });
 
   test('no answer within 1.5 s: the quote is written once, as plain text, and a late answer changes nothing', async () => {
@@ -176,7 +176,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
       'text/html': '<pre>Cut &lt;quote&gt;</pre>',
       'text/plain': 'Cut <quote>',
     }]);
-    const label = 'Copied as plain text (formatting not available; first 11 characters only)';
+    const label = '已作为纯文本复制（格式不可用；仅有前 11 个字符）';
     expect(titles()).toContain(label);
 
     await fromBridge(answer(requests()[0].id, { html: '<p>late</p>', text: 'late' }));
@@ -196,7 +196,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
     await fromBridge(answer(requests()[0].id, { text: 'a < b', tooLarge: true }));
     await settle();
     expect(clipboard.writes).toEqual([{ 'text/html': '<pre>a &lt; b</pre>', 'text/plain': 'a < b' }]);
-    expect(titles()).toContain('Copied as plain text (too large for rich text)');
+    expect(titles()).toContain('已作为纯文本复制（内容过大，无法使用富文本）');
 
     await fromBridge({ ...selection, text: 'Other words' });
     await press();
@@ -204,7 +204,7 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
     await settle();
     expect(clipboard.write).toHaveBeenCalledTimes(2);
     expect(clipboard.writes[1]).toEqual({ 'text/html': '<pre>Other words, whole</pre>', 'text/plain': 'Other words, whole' });
-    expect(titles()).toContain('Copied as plain text (formatting not available)');
+    expect(titles()).toContain('已作为纯文本复制（格式不可用）');
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
@@ -219,13 +219,13 @@ describe.if(hasDom)('Rich-text Copy on HTML surfaces', () => {
     await settle();
     expect(clipboard.write).toHaveBeenCalledTimes(1);
     expect(clipboard.writes[0]['text/html']).toBe('<pre>amps</pre>');
-    expect(titles()).toContain('Copied as plain text (too large for rich text)');
+    expect(titles()).toContain('已作为纯文本复制（内容过大，无法使用富文本）');
 
     await fromBridge({ ...selection, text: 'Long words' });
     await press();
     await fromBridge(answer(requests()[1].id, { text: 'x'.repeat(262_144), truncated: true, tooLarge: true }));
     await settle();
     expect(clipboard.writes[1]['text/plain']).toHaveLength(262_144);
-    expect(titles()).toContain('Copied as plain text (too large for rich text; first 262,144 characters only)');
+    expect(titles()).toContain('已作为纯文本复制（内容过大，无法使用富文本；仅有前 262,144 个字符）');
   });
 });

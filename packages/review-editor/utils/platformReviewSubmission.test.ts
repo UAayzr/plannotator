@@ -262,7 +262,7 @@ describe('platform review retry safety', () => {
 
     expect(reopened.targets[0]).toMatchObject({
       status: 'blocked',
-      error: expect.stringContaining('could not read its retry contract'),
+      error: expect.stringContaining('无法读取其重试约定'),
     });
   });
 });

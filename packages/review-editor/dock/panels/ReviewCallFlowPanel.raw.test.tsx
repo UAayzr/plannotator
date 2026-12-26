@@ -126,7 +126,7 @@ describe('ReviewCallFlowPanel raw search', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', metaKey: true }));
     });
     window.removeEventListener('keydown', outsideShortcut);
-    const input = host.querySelector<HTMLInputElement>('input[placeholder="Find calls or files"]');
+    const input = host.querySelector<HTMLInputElement>('input[placeholder="查找调用或文件"]');
     expect(input).not.toBeNull();
     expect(escapedShortcutCount).toBe(2);
   });
@@ -144,7 +144,7 @@ describe('ReviewCallFlowPanel raw search', () => {
     });
 
     const rawTab = [...host.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent === 'Raw');
+      .find((button) => button.textContent === '原始');
     await act(async () => rawTab?.click());
     expect(host.textContent).not.toContain('Canonical CallDiff output');
 
@@ -203,7 +203,7 @@ describe('ReviewCallFlowPanel raw search', () => {
     });
 
     const rawTab = [...host.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent === 'Raw');
+      .find((button) => button.textContent === '原始');
     await act(async () => rawTab?.click());
     const rawLines = host.querySelectorAll<HTMLButtonElement>('[aria-label^="Raw line"]');
     expect(rawLines).toHaveLength(3);

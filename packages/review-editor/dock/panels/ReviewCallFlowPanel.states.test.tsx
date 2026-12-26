@@ -71,7 +71,7 @@ describe('ReviewCallFlowPanel states', () => {
     ));
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('boom');
-    const retry = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Retry analysis');
+    const retry = [...container.querySelectorAll('button')].find((button) => button.textContent === '重试分析');
     expect(retry).toBeDefined();
     await act(async () => retry?.click());
     expect(retries).toBe(1);

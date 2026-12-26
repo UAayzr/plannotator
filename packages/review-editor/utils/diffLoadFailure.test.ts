@@ -32,6 +32,6 @@ describe('the load error detail line', () => {
   test("the page's own failure to read the answer shows no code error", () => {
     const info = diffLoadFailureInfo(new TypeError('e.includes is not a function'));
     expect(info.detail).toBeNull();
-    expect(info.summary).toBe('The changes for this review arrived but could not be shown.');
+    expect(info.summary).toBe('本次审阅的更改已到达，但无法显示。');
   });
 });

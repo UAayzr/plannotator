@@ -200,7 +200,7 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
     const added: Annotation[] = [];
     const el = await mountNative(true, added);
     const card = await openPart(el, 'panel Client');
-    expect(buttonNamed(card, 'Comment')).toBeNull();
+    expect(buttonNamed(card, '评论')).toBeNull();
     expect(el.querySelector('.ndr-card textarea')).toBeNull();
 
     const pin = await until(() => buttonNamed(el, 'Comment 1 on Client'), 'the saved pin');
@@ -208,8 +208,8 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
     await settle();
     const note = await until(() => el.querySelector<HTMLElement>('.ndr-card'), 'the note');
     expect(note.textContent).toContain('Rename this part');
-    expect(buttonNamed(note, 'Edit')).toBeNull();
-    expect(buttonNamed(note, 'Delete')).toBeNull();
+    expect(buttonNamed(note, '编辑')).toBeNull();
+    expect(buttonNamed(note, '删除')).toBeNull();
     expect(added).toEqual([]);
   });
 
@@ -217,7 +217,7 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
     const added: Annotation[] = [];
     const el = await mountNative(undefined, added);
     const card = await openPart(el, 'panel Client');
-    expect(buttonNamed(card, 'Comment')).not.toBeNull();
+    expect(buttonNamed(card, '评论')).not.toBeNull();
     await act(async () => card.querySelector<HTMLElement>('[aria-label="Close references"]')?.click());
     await settle();
 
@@ -225,8 +225,8 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
     await act(async () => pin.click());
     await settle();
     const note = await until(() => el.querySelector<HTMLElement>('.ndr-card'), 'the note');
-    expect(buttonNamed(note, 'Edit')).not.toBeNull();
-    expect(buttonNamed(note, 'Delete')).not.toBeNull();
+    expect(buttonNamed(note, '编辑')).not.toBeNull();
+    expect(buttonNamed(note, '删除')).not.toBeNull();
   });
 
   test('native, with host-owned notes and a host composer: a part offers no Comment and sends no draft; a pin press still selects', async () => {
@@ -237,7 +237,7 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
       nativeDiagramNotes: 'host', onHostDraft: (d) => drafts.push(d), onSelectAnnotation: (id) => selected.push(id),
     });
     const card = await openPart(el, 'panel Client');
-    expect(buttonNamed(card, 'Comment')).toBeNull();
+    expect(buttonNamed(card, '评论')).toBeNull();
     await act(async () => card.querySelector<HTMLElement>('[aria-label="Close references"]')?.click());
     await settle();
 
@@ -258,7 +258,7 @@ describe.if(hasDom)('commentsReadOnly on diagrams', () => {
     const drafts: unknown[] = [];
     const el = await mountNative(undefined, added, { nativeDiagramNotes: 'host', onHostDraft: (d) => drafts.push(d) });
     const card = await openPart(el, 'panel Client');
-    await act(async () => buttonNamed(card, 'Comment')!.click());
+    await act(async () => buttonNamed(card, '评论')!.click());
     await settle();
     expect(drafts.filter((d) => d !== null)).toHaveLength(1);
   });

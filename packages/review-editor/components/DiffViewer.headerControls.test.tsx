@@ -66,8 +66,8 @@ const TEXT_PATCH = [
   '',
 ].join('\n');
 
-const VIEWED_BUTTON = 'button[title*="viewed (V)"]';
-const STAGE_BUTTON = 'button[title*="this file (A)"]';
+const VIEWED_BUTTON = 'button[title*="查看 (V)"]';
+const STAGE_BUTTON = 'button[title*="此文件 (A)"]';
 
 async function waitFor<T>(read: () => T | null | undefined, timeoutMs = 3000): Promise<T> {
   const start = Date.now();

@@ -108,7 +108,7 @@ const visibleRows = (el: HTMLElement) =>
   [...repoShadow(el).querySelectorAll<HTMLElement>('[data-type="item"]')].map((row) => {
     const path = row.dataset.itemPath!;
     if (row.dataset.itemType === 'folder') return `dir:${path.replace(/\/$/, '')}`;
-    const onDisk = row.querySelector('[title*="on disk since"]');
+    const onDisk = row.querySelector('[title*="自生成此差异以来磁盘上"]');
     return `${onDisk ? 'disk' : row.dataset.itemGitStatus ? 'changed' : 'file'}:${path}`;
   });
 
@@ -133,7 +133,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     expect(el.querySelector('[data-review-panel-header]')).not.toBeNull();
     // The scope stays in view while the list scrolls: it is in the sticky block.
     const all = el.querySelector<HTMLButtonElement>('[data-review-sticky-tools] [data-tree-scope="all"]')!;
-    expect(all.textContent).toBe('All files8');
+    expect(all.textContent).toBe('全部 files8');
     // Changes is today's tree: no repository list.
     expect(el.querySelector('[data-repo-file-tree]')).toBeNull();
     await act(async () => all.click());
@@ -158,7 +158,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     const row = tree.querySelector<HTMLElement>('[data-item-path$="explorerTree.ts"]')!;
     await act(async () => row.click());
     expect(onSelectFile).toHaveBeenCalledWith(1);
-    expect(el.querySelector('[data-review-progress-caption]')?.textContent).toContain('0 of 3 viewed');
+    expect(el.querySelector('[data-review-progress-caption]')?.textContent).toContain('已查看 0/3');
   });
 
   test('the filtered All files tree adds matching deleted paths and keeps the original selection index', async () => {
@@ -205,7 +205,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     const exclude = el.querySelector('[name="exclude"]');
     await act(async () => root?.render(<Harness treeScope="changes" empty />));
     expect(el.querySelector('[name="exclude"]')).toBe(exclude);
-    expect(el.querySelector('[data-changes-tree] [role="status"]')?.textContent).toBe('No files match');
+    expect(el.querySelector('[data-changes-tree] [role="status"]')?.textContent).toBe('没有匹配的文件');
 
     await act(async () => root?.render(<Harness treeScope="all" />));
     expect(toggle().closest('[data-repo-file-tree]')).not.toBeNull();
@@ -245,7 +245,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     await act(async () => toggle().click());
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
     expect(el.querySelector('input[name="include"]')).toBeNull();
-    expect(summary()?.textContent).toContain('1 of 3 files');
+    expect(summary()?.textContent).toContain('显示 1 / 3 个文件');
 
     await act(async () => summary()!.querySelector('button')!.click());
     await settle();
@@ -327,8 +327,8 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     const staged = 'packages/review-editor/utils/fileKindTree.ts';
     const el = await mount(<Tree stagedFiles={new Set([staged])} />);
     await settle();
-    expect(repoRow(el, staged).querySelector('[data-item-section="trail"] [title="Staged"]')).not.toBeNull();
-    expect(repoRow(el, 'packages/review-editor/utils/explorerTree.ts').querySelector('[title="Staged"]')).toBeNull();
+    expect(repoRow(el, staged).querySelector('[data-item-section="trail"] [title="已暂存"]')).not.toBeNull();
+    expect(repoRow(el, 'packages/review-editor/utils/explorerTree.ts').querySelector('[title="已暂存"]')).toBeNull();
   });
 
   test('grouped by git status, All files still shows the Staged mark: it has no Staged group to say it (#3683)', async () => {
@@ -349,7 +349,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     const tree = (extra: TreeProps = {}) => (
       <Tree viewedFiles={viewedFiles} annotations={annotations} repoFiles={repoFiles} stagedFiles={new Set([staged])} sinceBaseSections={sections} groupBy="status" onSelectGroupBy={() => {}} statusGroupingAvailable {...extra} />
     );
-    const hasMark = (el: HTMLElement) => repoRow(el, staged).querySelector('[data-item-section="trail"] [title="Staged"]') !== null;
+    const hasMark = (el: HTMLElement) => repoRow(el, staged).querySelector('[data-item-section="trail"] [title="已暂存"]') !== null;
     const el = await mount(tree());
     await settle();
     expect(hasMark(el)).toBe(true);
@@ -387,7 +387,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     );
     await settle();
     expect(repoRow(el, 'packages/shared/review-core.ts').dataset.itemGitStatus).toBe('untracked');
-    expect(repoRow(el, 'packages/shared/review-core.ts').querySelector('[title^="Added on disk"]')).not.toBeNull();
+    expect(repoRow(el, 'packages/shared/review-core.ts').querySelector('[title^="自生成此差异以来磁盘上新增"]')).not.toBeNull();
     expect(visibleRows(el)).toContain('disk:packages/shared/review-core.ts');
   });
 
@@ -410,7 +410,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     const el = await mount(<Tree repoFiles={repo(state, loadDir)} />);
     await settle();
     expect(loadDir).toHaveBeenCalledWith('packages');
-    expect(visibleRows(el)).toContain('file:packages/Loading\u2026');
+    expect(visibleRows(el)).toContain('file:packages/正在加载\u2026');
     const next = ready({
       paths: null,
       total: 400_000,
@@ -422,7 +422,7 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
     await act(async () => root?.render(<Tree repoFiles={repo(next, loadDir)} />));
     await settle();
     expect(visibleRows(el)).toContain('dir:packages/ui');
-    expect(visibleRows(el)).not.toContain('file:packages/Loading\u2026');
+    expect(visibleRows(el)).not.toContain('file:packages/正在加载\u2026');
     await act(async () => repoRow(el, 'packages/ui/').click());
     await settle();
     expect(loadDir).toHaveBeenLastCalledWith('packages/ui');
@@ -538,11 +538,11 @@ describe.skipIf(!hasDom)('FileTree: Changes | All files', () => {
 
   test('an empty review lists "All changes" once: the nav row waits for files', async () => {
     const empty = await mount(<Tree files={[]} treeScope="changes" onSelectAllFiles={() => {}} />);
-    expect([...empty.querySelectorAll('[data-nav-row]')].some((row) => row.textContent?.includes('All changes'))).toBe(false);
+    expect([...empty.querySelectorAll('[data-nav-row]')].some((row) => row.textContent?.includes('所有更改'))).toBe(false);
     await act(async () => root?.unmount());
     root = null;
     const some = await mount(<Tree treeScope="changes" onSelectAllFiles={() => {}} />);
-    expect([...some.querySelectorAll('[data-nav-row]')].some((row) => row.textContent?.includes('All changes'))).toBe(true);
+    expect([...some.querySelectorAll('[data-nav-row]')].some((row) => row.textContent?.includes('所有更改'))).toBe(true);
   });
 });
 

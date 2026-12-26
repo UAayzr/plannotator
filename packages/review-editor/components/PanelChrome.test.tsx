@@ -70,7 +70,7 @@ function Harness({ onCopy, ...rest }: { onCopy?: () => void } & Partial<PanelCon
 const menuTrigger = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[aria-label="List options"]');
 const menu = () => document.querySelector<HTMLElement>("[data-review-tree-settings]");
 const menuItem = (attr: string) => menu()?.querySelector<HTMLElement>(`[${attr}]`) ?? null;
-const eye = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[aria-label="Hide viewed files"]');
+const eye = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[aria-label="隐藏已查看文件"]');
 
 async function openMenu(el: HTMLElement) {
   await act(async () => {
@@ -94,7 +94,7 @@ describe.skipIf(!hasDom)("PanelControlsRow", () => {
       return <Harness onOpenSearch={() => setOpen(true)} onCloseSearch={() => setOpen(false)} isSearchVisible={open} />;
     }
     const el = await mount(<SearchHarness />);
-    const search = () => el.querySelector<HTMLButtonElement>('[aria-label="Search in diff"]')!;
+    const search = () => el.querySelector<HTMLButtonElement>('[aria-label="在差异中搜索"]')!;
     expect(search().getAttribute("aria-pressed")).toBe("false");
     await act(async () => search().click());
     expect(search().getAttribute("aria-pressed")).toBe("true");
@@ -104,7 +104,7 @@ describe.skipIf(!hasDom)("PanelControlsRow", () => {
 
   test("without a way to close, Search in diff claims no pressed state", async () => {
     const el = await mount(<Harness onOpenSearch={() => {}} isSearchVisible />);
-    expect(el.querySelector('[aria-label="Search in diff"]')?.hasAttribute("aria-pressed")).toBe(false);
+    expect(el.querySelector('[aria-label="在差异中搜索"]')?.hasAttribute("aria-pressed")).toBe(false);
   });
 
   test("Search in diff is one click; Collapse all folders is in the … menu", async () => {
@@ -113,12 +113,12 @@ describe.skipIf(!hasDom)("PanelControlsRow", () => {
     const el = await mount(
       <Harness onOpenSearch={onOpenSearch} onToggleAllFolders={onToggleAllFolders} areAllFoldersExpanded />,
     );
-    const search = el.querySelector<HTMLButtonElement>('[aria-label="Search in diff"]')!;
+    const search = el.querySelector<HTMLButtonElement>('[aria-label="在差异中搜索"]')!;
     await act(async () => search.click());
     expect(onOpenSearch).toHaveBeenCalledTimes(1);
-    expect(el.querySelector('[aria-label="Collapse all folders"]')).toBeNull();
+    expect(el.querySelector('[aria-label="折叠所有文件夹"]')).toBeNull();
     await openMenu(el);
-    expect(menuItem("data-review-collapse-folders")?.textContent).toBe("Collapse all folders");
+    expect(menuItem("data-review-collapse-folders")?.textContent).toBe("折叠所有文件夹");
     await act(async () => menuItem("data-review-collapse-folders")?.click());
     expect(onToggleAllFolders).toHaveBeenCalledTimes(1);
   });
@@ -128,7 +128,7 @@ describe.skipIf(!hasDom)("PanelControlsRow", () => {
     const row = el.querySelector("[data-panel-controls-row]")!;
     expect(row.firstElementChild?.hasAttribute("data-test-scope")).toBe(true);
     await act(async () => root?.render(<Harness />));
-    expect(row.firstElementChild?.textContent).toBe("Files");
+    expect(row.firstElementChild?.textContent).toBe("文件");
   });
 
   test("the … menu copies all diffs and stays open to show it", async () => {
@@ -139,7 +139,7 @@ describe.skipIf(!hasDom)("PanelControlsRow", () => {
     expect(onCopy).toHaveBeenCalledTimes(1);
     expect(menu()).not.toBeNull();
     await act(async () => root?.render(<Harness onCopy={onCopy} copyRawDiffStatus="success" />));
-    expect(menuItem("data-review-copy-all-diffs")?.textContent).toBe("Copied all diffs");
+    expect(menuItem("data-review-copy-all-diffs")?.textContent).toBe("已复制所有差异");
   });
 
   test("every setting of the old Tree controls is in the … menu and toggles", async () => {

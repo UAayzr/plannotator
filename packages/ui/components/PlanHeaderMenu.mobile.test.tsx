@@ -64,11 +64,11 @@ describe.if(hasDom)('PlanHeaderMenu compact actions', () => {
     expect(trigger.id).toBe('pn-compact-plan-options-trigger');
     await act!(async () => trigger.click());
 
-    expect(host.textContent).toContain('Review');
+    expect(host.textContent).toContain('审阅');
     expect(host.textContent).toContain('Annotations');
     expect(host.textContent).toContain('Ask AI');
     expect(host.textContent).toContain('Review and finish');
-    expect(host.textContent).toContain('Document');
+    expect(host.textContent).toContain('文档');
     expect(host.textContent).toContain('Edit document');
 
     const edit = Array.from(host.querySelectorAll<HTMLButtonElement>('button'))
@@ -99,7 +99,7 @@ describe.if(hasDom)('PlanHeaderMenu compact actions', () => {
     await act!(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Options"]')!.click());
 
     expect(host.textContent).not.toContain('Approve');
-    expect(host.textContent).toContain('Settings');
+    expect(host.textContent).toContain('设置');
     await act!(async () => root.unmount());
   });
 });

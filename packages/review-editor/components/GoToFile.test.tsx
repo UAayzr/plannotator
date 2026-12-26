@@ -96,14 +96,14 @@ describe.skipIf(!hasDom)('GoToFile', () => {
     expect(onOpen).toHaveBeenLastCalledWith(second, { side: false });
     await key('Enter', { altKey: true });
     expect(onOpen).toHaveBeenLastCalledWith(second, { side: true });
-    expect(document.querySelector('[data-go-to-file-scope]')?.textContent).toBe('4 files · changed ones marked');
+    expect(document.querySelector('[data-go-to-file-scope]')?.textContent).toBe('4 个文件 · 已标记更改的文件');
   });
 
   test('nothing typed: the files opened last, then the changed files', async () => {
     await mount({ recentPaths: ['README.md'] });
     expect(rowPaths()).toEqual(['README.md', 'packages/review-editor/utils/fileKindTree.ts']);
-    expect(document.body.textContent).toContain('Recently opened');
-    expect(document.body.textContent).toContain('Changed files');
+    expect(document.body.textContent).toContain('最近打开');
+    expect(document.body.textContent).toContain('更改的文件');
   });
 
   test('a lazy listing is searched on the server', async () => {
@@ -127,7 +127,7 @@ describe.skipIf(!hasDom)('GoToFile', () => {
     const { onClose } = await mount({ repoSupported: false, repo: { status: 'idle' } });
     await type('kind');
     expect(rowPaths()).toEqual(['packages/review-editor/utils/fileKindTree.ts']);
-    expect(document.querySelector('[data-go-to-file-scope]')?.textContent).toContain('Changed files only');
+    expect(document.querySelector('[data-go-to-file-scope]')?.textContent).toContain('仅更改的文件');
     await key('Escape');
     expect(onClose).toHaveBeenCalled();
     expectFocusOn(opener, 'the button that opened Go to file');

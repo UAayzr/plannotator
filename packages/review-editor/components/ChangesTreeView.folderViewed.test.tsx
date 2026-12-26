@@ -99,8 +99,8 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     const el = await mount(<Review initial={['src/routes/users.ts']} />);
     const routes = rowPaths(el).find((p) => p.endsWith('routes/'))!;
     await rightClick(el, routes);
-    expect(menuText()).toEqual(['Mark 2 files viewed', 'Copy path', 'Copy full path']);
-    await choose('Mark 2 files viewed');
+    expect(menuText()).toEqual(['将 2 个文件 标记为已查看', '复制路径', '复制完整路径']);
+    await choose('将 2 个文件 标记为已查看');
     expect(menuItems()).toHaveLength(0);
     const dimmed = muted(el).map((p) => p!.split('/').pop());
     expect(dimmed.sort()).toEqual(['orders.ts', 'session.ts', 'users.ts']);
@@ -111,15 +111,15 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     const el = await mount(<Review initial={['src/routes/users.ts', 'src/routes/orders.ts', 'src/routes/auth/session.ts']} />);
     const routes = rowPaths(el).find((p) => p.endsWith('routes/'))!;
     await rightClick(el, routes);
-    expect(menuText()[0]).toBe('Mark 3 files not viewed');
-    await choose('Mark 3 files not viewed');
+    expect(menuText()[0]).toBe('将 3 个文件 标记为未查看');
+    await choose('将 3 个文件 标记为未查看');
     expect(muted(el)).toEqual([]);
   });
 
   test('one file left reads "1 file"', async () => {
     const el = await mount(<Review initial={['src/routes/users.ts', 'src/routes/orders.ts']} />);
     await rightClick(el, rowPaths(el).find((p) => p.endsWith('auth/'))!);
-    expect(menuText()[0]).toBe('Mark 1 file viewed');
+    expect(menuText()[0]).toBe('将 1 个文件 标记为已查看');
   });
 
   test('a filter: only the files it shows are counted and changed', async () => {
@@ -127,8 +127,8 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     const el = await mount(<Review visiblePaths={shown} />);
     const routes = rowPaths(el).find((p) => p.endsWith('routes/'))!;
     await rightClick(el, routes);
-    expect(menuText()[0]).toBe('Mark 2 files viewed');
-    await choose('Mark 2 files viewed');
+    expect(menuText()[0]).toBe('将 2 个文件 标记为已查看');
+    await choose('将 2 个文件 标记为已查看');
     // orders.ts is hidden by the filter and stays not viewed: shown again, it is not dimmed.
     await act(async () => root?.render(<Review visiblePaths={undefined} />));
     await settle();
@@ -144,8 +144,8 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     const routes = rowPaths(el).find((p) => p.endsWith('routes/'))!;
     expect(rowPaths(el).filter((p) => p.startsWith(routes) && !p.endsWith('/'))).toHaveLength(1);
     await rightClick(el, routes);
-    expect(menuText()[0]).toBe('Mark 1 file viewed');
-    await choose('Mark 1 file viewed');
+    expect(menuText()[0]).toBe('将 1 个文件 标记为已查看');
+    await choose('将 1 个文件 标记为已查看');
     await act(async () => {
       searchInput(host).value = '';
       searchInput(host).dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
@@ -158,10 +158,10 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     const el = await mount(<Review initial={['src/routes/users.ts', 'src/routes/orders.ts']} />);
     const routes = rowPaths(el).find((p) => p.endsWith('routes/'))!;
     await rightClick(el, routes);
-    await choose('Mark 1 file viewed');
+    await choose('将 1 个文件 标记为已查看');
     await rightClick(el, routes);
-    expect(menuText()[0]).toBe('Mark 3 files not viewed');
-    await choose('Mark 3 files not viewed');
+    expect(menuText()[0]).toBe('将 3 个文件 标记为未查看');
+    await choose('将 3 个文件 标记为未查看');
     expect(muted(el)).toEqual([]);
   });
 
@@ -174,7 +174,7 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
       key(row(el, db), 'F10', { shiftKey: true });
     });
     await settle();
-    await choose('Mark 1 file viewed');
+    await choose('将 1 个文件 标记为已查看');
     await settle();
     expect(rowPaths(el)).not.toContain(db);
     expectFocusOn(row(el, 'src/routes/'), 'the routes row');
@@ -189,7 +189,7 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
       key(row(last, 'src/zz/'), 'F10', { shiftKey: true });
     });
     await settle();
-    await choose('Mark 1 file viewed');
+    await choose('将 1 个文件 标记为已查看');
     await settle();
     expect(rowPaths(last)).not.toContain('src/zz/');
     expectFocusOn(row(last, 'src/routes/users.ts'), 'the users.ts row');
@@ -203,8 +203,8 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
     expect(trail(el, 'Generated/')[0]).toBe('0/1');
     await rightClick(el, 'Generated/');
     // A heading has no path to copy: the viewed row alone.
-    expect(menuText()).toEqual(['Mark 1 file viewed']);
-    await choose('Mark 1 file viewed');
+    expect(menuText()).toEqual(['将 1 个文件 标记为已查看']);
+    await choose('将 1 个文件 标记为已查看');
     expect(trail(el, 'Generated/')[0]).toBe('1/1');
     expect(trail(el, 'Code/')[0]).toBe('0/4');
   });
@@ -217,7 +217,7 @@ describe.skipIf(!hasDom)('Changes tree: a folder marks its files viewed from its
       key(row(el, db), 'F10', { shiftKey: true });
     });
     await settle();
-    expect(menuText()[0]).toBe('Mark 1 file viewed');
+    expect(menuText()[0]).toBe('将 1 个文件 标记为已查看');
   });
 
   test('with the Viewed controls turned off, or without a way to change viewed files, a folder has no menu', async () => {

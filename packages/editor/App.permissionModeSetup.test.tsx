@@ -25,7 +25,7 @@ const originalFetch = globalThis.fetch;
 const originalEventSource = globalThis.EventSource;
 
 // Deliberate copy pin: the dialog's own heading is how this test identifies it.
-const DIALOG_HEADING = "New: Permission Mode Preservation";
+const DIALOG_HEADING = "新增：权限模式保留";
 
 const memory = new Map<string, string>();
 const memoryBackend: StorageBackend = {

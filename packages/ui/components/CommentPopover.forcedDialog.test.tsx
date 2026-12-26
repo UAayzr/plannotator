@@ -61,7 +61,7 @@ function dialog(): HTMLElement | null {
 }
 
 function collapseButton(): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>('button[title="Collapse"]');
+  return document.querySelector<HTMLButtonElement>('button[title="收起"]');
 }
 
 async function pressEscapeInComposer(): Promise<void> {
@@ -144,7 +144,7 @@ describe.if(hasDom)('CommentPopover forced expansion', () => {
     // Roomy anchor: opens as a popover.
     expect(dialog()).toBeNull();
 
-    const expand = document.querySelector<HTMLButtonElement>('button[title="Expand"]');
+    const expand = document.querySelector<HTMLButtonElement>('button[title="展开"]');
     if (!expand) throw new Error('popover did not render its Expand control');
     await act(async () => expand.click());
     expect(dialog()).not.toBeNull();

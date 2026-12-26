@@ -101,7 +101,7 @@ describe.skipIf(!hasDom)('things to look at on a question card', () => {
   test('several: the files in order under "Based on", each its kind tile, its name and reason; no Shows chip; the pictures above', () => {
     const el = mount(<Card doc={FOUR} />);
     const list = el.querySelector<HTMLElement>('[data-question-looks]')!;
-    expect(list.closest('[data-question-group="based-on"]')!.querySelector('[data-question-group-caption]')!.textContent).toBe('Based on');
+    expect(list.closest('[data-question-group="based-on"]')!.querySelector('[data-question-group-caption]')!.textContent).toBe('基于');
     expect(el.querySelector('[data-question-shows]')).toBeNull();
     expect(rows(el).map((row) => row.getAttribute('data-question-look'))).toEqual(['log', 'pr']);
     expect(rows(el).map((row) => row.textContent)).toEqual([

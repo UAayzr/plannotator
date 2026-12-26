@@ -112,35 +112,35 @@ describe("executeCallback", () => {
     globalThis.fetch = mock(async () => new Response("{}", { status: 200 })) as any;
     const result = await executeCallback(CallbackAction.Approve, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("success");
-    expect(result?.message).toContain("approved");
+    expect(result?.message).toContain("已批准");
   });
 
   test("feedback: 200 response returns success toast", async () => {
     globalThis.fetch = mock(async () => new Response("{}", { status: 200 })) as any;
     const result = await executeCallback(CallbackAction.Feedback, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("success");
-    expect(result?.message).toContain("Feedback sent");
+    expect(result?.message).toContain("反馈已发送");
   });
 
   test("401 response returns expiry message", async () => {
     globalThis.fetch = mock(async () => new Response("{}", { status: 401 })) as any;
     const result = await executeCallback(CallbackAction.Approve, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("error");
-    expect(result?.message).toContain("expired");
+    expect(result?.message).toContain("已过期");
   });
 
   test("500 response returns generic failure message", async () => {
     globalThis.fetch = mock(async () => new Response("{}", { status: 500 })) as any;
     const result = await executeCallback(CallbackAction.Approve, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("error");
-    expect(result?.message).toBe("Callback failed.");
+    expect(result?.message).toBe("回调失败。");
   });
 
   test("network failure returns error toast", async () => {
     globalThis.fetch = mock(async () => { throw new Error("Network error"); }) as any;
     const result = await executeCallback(CallbackAction.Approve, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("error");
-    expect(result?.message).toBe("Callback failed.");
+    expect(result?.message).toBe("回调失败。");
   });
 
   test("2xx with an https return_url gives a link labeled with its host", async () => {
@@ -148,7 +148,7 @@ describe("executeCallback", () => {
     globalThis.fetch = mock(async () => new Response(JSON.stringify({ return_url: back }), { status: 200 })) as any;
     const result = await executeCallback(CallbackAction.Approve, mockConfig, mockAnnotatedUrl);
     expect(result?.type).toBe("success");
-    expect(result?.type === "success" ? result.returnLink : undefined).toEqual({ href: back, label: "Back to github.com" });
+    expect(result?.type === "success" ? result.returnLink : undefined).toEqual({ href: back, label: "返回 github.com" });
   });
 
   test("2xx with a return_url the link check refuses still counts as sent, with no link", async () => {
@@ -211,16 +211,16 @@ describe("parseReturnLink", () => {
   test("an https address gives its parsed href and a label naming the parsed host", () => {
     expect(parseReturnLink("https://GitHub.com:8443/owner/repo/issues/42#top")).toEqual({
       href: "https://github.com:8443/owner/repo/issues/42#top",
-      label: "Back to github.com",
+      label: "返回 github.com",
     });
   });
 
   test("an internationalized host is labeled in its xn-- form, so a look-alike shows", () => {
     // "gіthub.com" with a Cyrillic "і": the label must not read "github.com".
     const link = parseReturnLink("https://g\u0456thub.com/owner/repo");
-    expect(link?.label).toMatch(/^Back to xn--/);
-    expect(link?.label).not.toBe("Back to github.com");
-    expect(new URL(link!.href).hostname).toBe(link!.label.slice("Back to ".length));
+    expect(link?.label).toMatch(/^返回 xn--/);
+    expect(link?.label).not.toBe("返回 github.com");
+    expect(new URL(link!.href).hostname).toBe(link!.label.slice("返回 ".length));
   });
 
   test("refuses every scheme but https", () => {

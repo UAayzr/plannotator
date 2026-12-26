@@ -178,7 +178,7 @@ describe('useCallFlowInstall', () => {
     await clickInstall();
     await waitForState('error');
     expect(reconciliations).toBe(10);
-    expect(host?.querySelector('[data-error]')?.textContent).toContain('could not be refreshed');
+    expect(host?.querySelector('[data-error]')?.textContent).toContain('无法刷新其能力');
     await act(async () => { await Bun.sleep(30); });
     expect(reconciliations).toBe(10);
   });

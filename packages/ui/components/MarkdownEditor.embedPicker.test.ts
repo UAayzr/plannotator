@@ -181,7 +181,7 @@ describe('embed picker: target rows and filtering', () => {
       buildInsertLine,
     });
     expect((await requirePickerResult(view)).options.map((option) => option.label)).toEqual([
-      'No HTML files in this workspace',
+      '此工作区中没有 HTML 文件',
     ]);
 
     targets = [REPORT];
@@ -210,7 +210,7 @@ describe('embed picker: empty states', () => {
     });
     const noTargets = await requirePickerResult(noTargetsView);
     // These labels are deliberate UX states from the design contract.
-    const noTargetsRow = requireOption(noTargets, 'No HTML files in this workspace');
+    const noTargetsRow = requireOption(noTargets, '此工作区中没有 HTML 文件');
     applyOption(noTargetsView, noTargets, noTargetsRow);
     expect(noTargetsView.state.doc.toString()).toBe('');
 
@@ -219,7 +219,7 @@ describe('embed picker: empty states', () => {
       buildInsertLine,
     });
     const noMatches = await requirePickerResult(noMatchesView);
-    const noMatchesRow = requireOption(noMatches, 'No HTML files match “missing”');
+    const noMatchesRow = requireOption(noMatches, '没有匹配“missing”的 HTML 文件');
     applyOption(noMatchesView, noMatches, noMatchesRow);
     expect(noMatchesView.state.doc.toString()).toBe('');
   });
@@ -236,7 +236,7 @@ describe('embed picker: host labels', () => {
     }));
     requireOption(empty, 'EMPTY-SENTINEL');
     requireOption(empty, 'UPLOAD-SENTINEL');
-    expect(empty.options.some((o) => o.label === 'Upload HTML...')).toBe(false);
+    expect(empty.options.some((o) => o.label === '上传 HTML…')).toBe(false);
 
     const noMatch = await requirePickerResult(createView('/embed missing', {
       getTargets: () => [REPORT], buildInsertLine, labels,
@@ -247,7 +247,7 @@ describe('embed picker: host labels', () => {
     const partial = await requirePickerResult(createView('/embed ', {
       getTargets: () => [], buildInsertLine, uploadTarget: async () => null, labels: { upload: 'UPLOAD-SENTINEL' },
     }));
-    requireOption(partial, 'No HTML files in this workspace');
+    requireOption(partial, '此工作区中没有 HTML 文件');
     requireOption(partial, 'UPLOAD-SENTINEL');
   });
 
@@ -283,7 +283,7 @@ describe('embed picker: upload row availability', () => {
       });
       const result = await requirePickerResult(view);
       // The explicit action label is part of the public picker contract.
-      expect(result.options.some((option) => option.label === 'Upload HTML...')).toBe(
+      expect(result.options.some((option) => option.label === '上传 HTML…')).toBe(
         entry.configured,
       );
     }
@@ -296,7 +296,7 @@ describe('embed picker: upload row availability', () => {
       uploadTarget: async () => null,
     });
     const result = await requirePickerResult(view);
-    const uploadRow = requireOption(result, 'Upload HTML...');
+    const uploadRow = requireOption(result, '上传 HTML…');
 
     expect(hasSlashCommandIcon(uploadRow)).toBe(true);
     if (!hasSlashCommandIcon(uploadRow)) return;
@@ -315,7 +315,7 @@ describe('embed picker: upload lifecycle', () => {
       uploadTarget: () => upload.promise,
     });
     const result = await requirePickerResult(view);
-    applyOption(view, result, requireOption(result, 'Upload HTML...'));
+    applyOption(view, result, requireOption(result, '上传 HTML…'));
     expect(view.state.doc.toString()).toBe('Intro.\n/embed report');
 
     upload.resolve(REPORT);
@@ -331,7 +331,7 @@ describe('embed picker: upload lifecycle', () => {
       uploadTarget: () => upload.promise,
     });
     const result = await requirePickerResult(view);
-    applyOption(view, result, requireOption(result, 'Upload HTML...'));
+    applyOption(view, result, requireOption(result, '上传 HTML…'));
 
     upload.resolve(null);
     await settleUpload();
@@ -347,7 +347,7 @@ describe('embed picker: upload lifecycle', () => {
       },
     });
     const result = await requirePickerResult(view);
-    applyOption(view, result, requireOption(result, 'Upload HTML...'));
+    applyOption(view, result, requireOption(result, '上传 HTML…'));
 
     await settleUpload();
     expect(view.state.doc.toString()).toBe('/embed report');
@@ -365,11 +365,11 @@ describe('embed picker: upload lifecycle', () => {
       },
     });
     const initial = await requirePickerResult(view);
-    const uploadOption = requireOption(initial, 'Upload HTML...');
+    const uploadOption = requireOption(initial, '上传 HTML…');
     applyOption(view, initial, uploadOption);
 
     const pending = await requirePickerResult(view);
-    const uploadingOption = requireOption(pending, 'Uploading...');
+    const uploadingOption = requireOption(pending, '正在上传…');
     applyOption(view, pending, uploadingOption);
     // A stale copy of the original option is also unable to start a second call.
     applyOption(view, initial, uploadOption);
@@ -389,7 +389,7 @@ describe('embed picker: upload lifecycle', () => {
     const anchorFrom = view.state.doc.toString().indexOf('/embed');
     view.dispatch({ selection: { anchor: anchorFrom + '/embed report'.length } });
     const result = await requirePickerResult(view);
-    applyOption(view, result, requireOption(result, 'Upload HTML...'));
+    applyOption(view, result, requireOption(result, '上传 HTML…'));
 
     view.dispatch({ changes: { from: anchorFrom, to: anchorFrom + '/embed report'.length } });
     const editedBody = view.state.doc.toString();
@@ -407,7 +407,7 @@ describe('embed picker: upload lifecycle', () => {
       uploadTarget: () => upload.promise,
     });
     const result = await requirePickerResult(view);
-    applyOption(view, result, requireOption(result, 'Upload HTML...'));
+    applyOption(view, result, requireOption(result, '上传 HTML…'));
 
     view.dispatch({ changes: { from: 0, insert: 'Intro\n' } });
     upload.resolve(REPORT);

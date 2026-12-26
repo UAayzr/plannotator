@@ -119,8 +119,8 @@ describe.if(hasDom)('the swipe and onion stages stack both images in one box (DO
     press('Home');
     expect(stage.getAttribute('aria-valuenow')).toBe('0');
     expect([...host.querySelectorAll('[data-stage-label]')].map((el) => [el.getAttribute('data-stage-label'), el.textContent])).toEqual([
-      ['left', 'Before'],
-      ['right', 'After'],
+      ['left', '之前'],
+      ['right', '之后'],
     ]);
   });
 

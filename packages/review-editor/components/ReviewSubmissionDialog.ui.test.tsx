@@ -71,9 +71,9 @@ async function renderSubmission(
 
 function actionButton(): HTMLButtonElement | null {
   return Array.from(document.querySelectorAll('button')).find((button) =>
-    button.textContent?.includes('Post Comments') ||
-    button.textContent?.includes('Retry Failed') ||
-    button.textContent?.includes('Retry Unposted')
+    button.textContent?.includes('发布评论') ||
+    button.textContent?.includes('重试失败') ||
+    button.textContent?.includes('重试未发布')
   ) ?? null;
 }
 
@@ -145,7 +145,7 @@ describe('ReviewSubmissionDialog submission outcomes', () => {
     });
 
     expect(document.body.textContent).toContain('Failed to post inline comments');
-    expect(actionButton()?.textContent).toContain('Retry Failed');
+    expect(actionButton()?.textContent).toContain('重试失败项');
     expect(actionButton()?.disabled).toBe(false);
   });
 
@@ -174,18 +174,18 @@ describe('ReviewSubmissionDialog submission outcomes', () => {
     }, 'Edited general comment');
 
     const content = document.body.textContent ?? '';
-    expect(content).toContain('Review partially posted');
-    expect(content).toContain('This attempt posted 1 inline comment and the general comment');
+    expect(content).toContain('审阅已部分发布');
+    expect(content).toContain('本次尝试发布了 1 条行内评论和总体评论');
     expect(content).toContain('src/failing.ts:19');
     expect(content).toContain('Handle this failure.');
-    expect(content).toContain('Retry sends only the 1 unposted inline comment');
+    expect(content).toContain('重试仅发送1 条未发布的行内评论');
     expect(content).toContain('/tmp/plannotator/failed-comments/review.json');
-    expect(content).toContain('General comment locked because it may already be posted');
-    expect(content).toContain('refresh this tab');
+    expect(content).toContain('总体评论已锁定，因为它可能已经发布');
+    expect(content).toContain('刷新此标签页');
     const textarea = document.querySelector('textarea');
     expect(textarea?.disabled).toBe(true);
     expect(textarea?.value).toBe('Edited general comment');
-    expect(actionButton()?.textContent).toContain('Retry Unposted');
+    expect(actionButton()?.textContent).toContain('重试未发布项');
     expect(actionButton()?.disabled).toBe(false);
   });
 });
@@ -208,7 +208,7 @@ describe('ReviewSubmissionDialog review event choice', () => {
     });
     expect(radio('request_changes')?.checked).toBe(true);
     // Frozen copy (maintainer-approved): the confirm names the event it posts.
-    expect(Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Request Changes')).toBe(true);
+    expect(Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.trim() === '请求修改')).toBe(true);
     await act(async () => radio('comment')!.click());
     expect(picked).toEqual(['comment']);
   });

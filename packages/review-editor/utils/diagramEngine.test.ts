@@ -103,8 +103,8 @@ describe('loadDiagramEngine', () => {
   });
 
   test('an engine that does not match this page is refused', async () => {
-    await expect(loadDiagramEngine(URLS, async () => ({ apiVersion: 2, DiagramFence: () => null }))).rejects.toThrow('does not match');
-    await expect(loadDiagramEngine(URLS, async () => ({ apiVersion: 1 }))).rejects.toThrow('does not match');
+    await expect(loadDiagramEngine(URLS, async () => ({ apiVersion: 2, DiagramFence: () => null }))).rejects.toThrow('此服务器发送的图表引擎与此页面不匹配。');
+    await expect(loadDiagramEngine(URLS, async () => ({ apiVersion: 1 }))).rejects.toThrow('此服务器发送的图表引擎与此页面不匹配。');
     expect(peekDiagramEngine(URLS)).toBeNull();
   });
 

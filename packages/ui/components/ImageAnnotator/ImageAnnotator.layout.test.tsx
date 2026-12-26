@@ -35,7 +35,7 @@ describe.if(hasDom)('ImageAnnotator compact toolbar layout', () => {
     const stage = host.querySelector<HTMLElement>('[data-pn-image-annotator-stage]');
     const toolbar = host.querySelector<HTMLElement>('[data-pn-image-annotator-toolbar]');
     const scroller = host.querySelector<HTMLElement>('[data-pn-image-toolbar-scroll]');
-    const save = host.querySelector<HTMLButtonElement>('button[title="Save (Esc)"]');
+    const save = host.querySelector<HTMLButtonElement>('button[title="保存 (Esc)"]');
 
     expect(overlay?.classList.contains('pn-visible-viewport-overlay')).toBe(true);
     expect(stage?.classList.contains('max-w-full')).toBe(true);
@@ -46,14 +46,14 @@ describe.if(hasDom)('ImageAnnotator compact toolbar layout', () => {
     expect(scroller?.contains(save ?? null)).toBe(false);
 
     for (const title of [
-      'Pen (1)',
-      'Arrow (2)',
-      'Circle (3)',
-      'Smaller stroke',
-      'Larger stroke',
-      'Undo (Cmd+Z)',
-      'Redo (Cmd+Shift+Z)',
-      'Clear all',
+      '画笔 (1)',
+      '箭头 (2)',
+      '圆形 (3)',
+      '更细的线条',
+      '更粗的线条',
+      '撤销 (Cmd+Z)',
+      '重做 (Cmd+Shift+Z)',
+      '清除全部',
     ]) {
       const control = host.querySelector<HTMLButtonElement>(`button[title="${title}"]`);
       expect(scroller?.contains(control ?? null)).toBe(true);
@@ -72,6 +72,6 @@ describe.if(hasDom)('ImageAnnotator compact toolbar layout', () => {
     // Icon and swatch buttons have no words of their own: each needs aria-label.
     expect(buttons.filter((button) => !button.getAttribute('aria-label')?.trim()).map((button) => button.outerHTML.slice(0, 80))).toEqual([]);
     const pressed = buttons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.getAttribute('aria-label'));
-    expect(pressed).toEqual(['Pen (1)', 'Colour: Red']);
+    expect(pressed).toEqual(['画笔 (1)', 'Colour: Red']);
   });
 });

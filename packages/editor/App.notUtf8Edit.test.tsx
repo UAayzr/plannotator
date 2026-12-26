@@ -141,12 +141,12 @@ async function mountFile(bytes: Buffer): Promise<void> {
 
 const editToggle = (): HTMLButtonElement | undefined =>
   Array.from(document.querySelectorAll<HTMLButtonElement>("button[aria-pressed]"))
-    .find((button) => ["Edit", "Done", "Cancel"].includes(button.textContent?.trim() ?? ""));
+    .find((button) => ["编辑", "完成", "取消"].includes(button.textContent?.trim() ?? ""));
 
 /** The toolstrip's Save control: it carries a width-reserving "Saving" ghost span. */
 const saveControl = (): HTMLButtonElement | undefined =>
   Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-    .find((button) => button.textContent?.startsWith("Saving"));
+    .find((button) => button.textContent?.startsWith("保存中"));
 
 async function typeAtEnd(text: string): Promise<void> {
   const content = document.querySelector<HTMLElement>(".cm-editor .cm-content");
@@ -202,7 +202,7 @@ describe.if(hasDom)("editing a file that is not UTF-8", () => {
     await typeAtEnd("Dock B opens at nine.\n");
     expect(saveControl()).toBeUndefined();
     // Done, not a two-step Cancel: Done keeps the edits.
-    expect(editToggle()?.textContent?.trim()).toBe("Done");
+    expect(editToggle()?.textContent?.trim()).toBe("完成");
     await act(async () => { editToggle()?.click(); });
     for (let attempt = 0; attempt < 10; attempt += 1) await settle();
     expect(document.querySelector(".cm-editor")).toBeNull();
@@ -212,7 +212,7 @@ describe.if(hasDom)("editing a file that is not UTF-8", () => {
     await act(async () => { primary.click(); });
     for (let attempt = 0; attempt < 10 && submissions.length === 0; attempt += 1) await settle(10);
 
-    expect(document.body.textContent).not.toContain("Save or discard");
+    expect(document.body.textContent).not.toContain("保存或丢弃");
     expect(submissions).toHaveLength(1);
     const feedback = submissions[0]?.feedback ?? "";
     expect(feedback).toContain("# Direct Edits");

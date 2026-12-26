@@ -106,7 +106,7 @@ const cases = [
     runtime: fakeMermaid,
     element: <MermaidBlock block={mermaidBlock} />,
     source: mermaidBlock.content,
-    errorTitle: 'Diagram error',
+    errorTitle: '图表错误',
   },
   {
     name: 'Graphviz',
@@ -114,7 +114,7 @@ const cases = [
     runtime: fakeViz,
     element: <GraphvizBlock block={dotBlock} />,
     source: dotBlock.content,
-    errorTitle: 'Graphviz Error',
+    errorTitle: 'Graphviz 错误',
   },
 ];
 
@@ -135,16 +135,16 @@ describe('Mermaid pending state', () => {
     await settle(RETRY_DELAY_MS);
 
     expect(el.querySelector('[data-mermaid-pending]')).not.toBeNull();
-    expect(el.textContent).toContain('Rendering diagram');
+    expect(el.textContent).toContain('正在渲染图表');
     expect(el.textContent).toContain(mermaidBlock.content);
-    expect(el.textContent).not.toContain('Diagram error');
+    expect(el.textContent).not.toContain('图表错误');
     expect(el.innerHTML).not.toContain('data-sentinel="diagram"');
 
     await act(async () => { release!(); });
     await settle(RETRY_DELAY_MS * 3);
 
     expect(el.querySelector('[data-mermaid-pending]')).toBeNull();
-    expect(el.textContent).not.toContain('Rendering diagram');
+    expect(el.textContent).not.toContain('正在渲染图表');
     expect(el.innerHTML).toContain('data-sentinel="diagram"');
   });
 });
@@ -178,7 +178,7 @@ describe.each(cases)('$name lazy runtime', ({ install, runtime, element, source,
     expect(el.textContent).toContain(source);
     expect(el.innerHTML).not.toContain('data-sentinel="diagram"');
 
-    const retry = el.querySelector<HTMLButtonElement>('button[title="Retry loading the diagram renderer"]');
+    const retry = el.querySelector<HTMLButtonElement>('button[title="重试加载图表渲染器"]');
     expect(retry).not.toBeNull();
 
     healthy = true;
@@ -216,7 +216,7 @@ describe.each(cases)('$name lazy runtime', ({ install, runtime, element, source,
 
     healthy = true;
     const callsBeforeRetry = calls;
-    const retry = a.querySelector<HTMLButtonElement>('button[title="Retry loading the diagram renderer"]');
+    const retry = a.querySelector<HTMLButtonElement>('button[title="重试加载图表渲染器"]');
     await act(async () => {
       retry!.click();
     });
@@ -240,7 +240,7 @@ describe.each(cases)('$name lazy runtime', ({ install, runtime, element, source,
     expect(el.textContent).toContain(errorTitle);
     expect(el.textContent).toContain('Parse error');
     expect(el.textContent).toContain(source);
-    expect(el.querySelector('button[title="Retry loading the diagram renderer"]')).toBeNull();
+    expect(el.querySelector('button[title="重试加载图表渲染器"]')).toBeNull();
   });
 });
 
@@ -272,7 +272,7 @@ describe('Mermaid diagram-type chunk', () => {
 
     expect(renders).toBe(2);
     expect(el.innerHTML).toContain('data-sentinel="diagram"');
-    expect(el.textContent).not.toContain('Diagram error');
+    expect(el.textContent).not.toContain('图表错误');
   });
 
   // Safari keeps the failed fetch for the page, so neither a re-attempt nor a
@@ -295,8 +295,8 @@ describe('Mermaid diagram-type chunk', () => {
     expect(renders).toBe(2);
     expect(el.querySelector('[data-lazy-load-failed]')).not.toBeNull();
     expect(el.querySelector('pre')?.textContent).toBe(mermaidBlock.content);
-    expect(el.textContent).not.toContain('Diagram error');
-    expect(el.textContent).not.toContain('Rendering diagram');
+    expect(el.textContent).not.toContain('图表错误');
+    expect(el.textContent).not.toContain('正在渲染图表');
   });
 });
 
@@ -358,9 +358,9 @@ describe('Mermaid sourceOnError', () => {
     const el = await mount(<MermaidBlock block={mermaidBlock} readOnly sourceOnError />);
     await settle(RETRY_DELAY_MS * 5);
 
-    expect(el.textContent).toContain('Diagram error');
+    expect(el.textContent).toContain('图表错误');
     expect(el.textContent).toContain(mermaidBlock.content);
-    const retry = el.querySelector<HTMLButtonElement>('button[title="Retry loading the diagram renderer"]');
+    const retry = el.querySelector<HTMLButtonElement>('button[title="重试加载图表渲染器"]');
     expect(retry).not.toBeNull();
 
     healthy = true;
@@ -372,7 +372,7 @@ describe('Mermaid sourceOnError', () => {
 
     expect(calls).toBe(before + 1);
     expect(el.innerHTML).toContain('data-sentinel="diagram"');
-    expect(el.textContent).not.toContain('Diagram error');
+    expect(el.textContent).not.toContain('图表错误');
   });
 
   test.skipIf(!hasDom)('a source that does not render shows the plain fence, no panel and no Retry', async () => {
@@ -382,10 +382,10 @@ describe('Mermaid sourceOnError', () => {
     await settle(RETRY_DELAY_MS * 5);
 
     expect(el.querySelector('pre')?.textContent).toBe(mermaidBlock.content);
-    expect(el.textContent).not.toContain('Diagram error');
+    expect(el.textContent).not.toContain('图表错误');
     expect(el.textContent).not.toContain('Parse error');
-    expect(el.textContent).not.toContain('Rendering diagram');
-    expect(el.querySelector('button[title="Retry loading the diagram renderer"]')).toBeNull();
+    expect(el.textContent).not.toContain('正在渲染图表');
+    expect(el.querySelector('button[title="重试加载图表渲染器"]')).toBeNull();
   });
 });
 

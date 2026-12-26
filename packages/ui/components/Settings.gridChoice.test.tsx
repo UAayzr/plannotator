@@ -33,13 +33,13 @@ async function mountDisplayTab() {
     <Settings taterMode={false} onTaterModeChange={() => {}} mode="plan" externalOpen />,
   ));
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('nav.hidden button'))
-    .find((b) => b.textContent?.trim() === 'Display');
+    .find((b) => b.textContent?.trim() === '显示');
   if (!tab) throw new Error('Display tab did not render');
   await act(async () => tab.click());
 }
 
 function gridSwitch(): HTMLButtonElement {
-  const button = document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Grid Background"]');
+  const button = document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="网格背景"]');
   if (!button) throw new Error('Grid Background switch not found');
   return button;
 }

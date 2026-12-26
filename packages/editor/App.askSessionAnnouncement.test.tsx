@@ -167,7 +167,7 @@ async function unmountApp(): Promise<void> {
 
 function gotIt(selector: string): HTMLButtonElement {
   const button = Array.from(document.querySelectorAll<HTMLButtonElement>(`${selector} button`))
-    .find((candidate) => candidate.textContent?.trim() === "Got it");
+    .find((candidate) => candidate.textContent?.trim() === "知道了");
   if (!button) throw new Error("Dismiss action did not render");
   return button;
 }
@@ -305,7 +305,7 @@ describe.if(hasDom)("Ask this session announcement in the plan editor", () => {
     await mountApp({ origin: "claude-code", ai: "bridge" });
 
     // The setup flow's heading (a structural landmark, not copy under test).
-    expect(document.body.textContent).toContain("New: Permission Mode Preservation");
+    expect(document.body.textContent).toContain("新增：权限模式保留");
     expect(document.querySelector(DIALOG)).toBeNull();
     expect(memory.has(ASK_KEY)).toBe(false);
   });

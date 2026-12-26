@@ -151,7 +151,7 @@ describe.if(hasDom)('native diagram review: host seams', () => {
     expect(host.querySelector('.ndr-card')).toBeNull();
     expect(host.querySelector('[role=dialog]')).toBeNull();
     expect(host.querySelector('textarea')).toBeNull();
-    expect(buttonNamed('Edit')).toBeUndefined();
+    expect(buttonNamed('编辑')).toBeUndefined();
     expect(first.getAttribute('aria-pressed')).toBe('true');
     expect(first.hasAttribute('aria-expanded')).toBe(false);
     expect(pin('c-server')!.getAttribute('aria-pressed')).toBe('false');
@@ -179,10 +179,10 @@ describe.if(hasDom)('native diagram review: host seams', () => {
     await review({ notes: 'host', onCreateComment: () => {} });
     await act(async () => buttonNamed('panel Server')!.click());
     expect(host.querySelector('.ndr-card')).not.toBeNull();
-    expect(buttonNamed('Comment')).toBeUndefined();
+    expect(buttonNamed('评论')).toBeUndefined();
     let requested: NativeDiagramAnchor | undefined;
     await review({ notes: 'host', onCreateComment: () => {}, onRequestComment: a => { requested = a; } });
-    await act(async () => buttonNamed('Comment')!.click());
+    await act(async () => buttonNamed('评论')!.click());
     expect(requested).toMatchObject({ kind: 'panel', id: 'server' });
     expect(host.querySelector('textarea')).toBeNull();
   });
@@ -223,13 +223,13 @@ describe.if(hasDom)('native diagram review: host seams', () => {
     await act(async () => buttonNamed('panel Server')!.click());
     const card = host.querySelector('.ndr-card')!;
     expect(card).not.toBeNull();
-    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['Comment', 'Ask AI']);
+    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['评论', '询问 AI']);
     expect(draft).toBeNull();
-    await act(async () => buttonNamed('Comment', card)!.click());
+    await act(async () => buttonNamed('评论', card)!.click());
     expect(draft!.annotation.diagramAnchor).toMatchObject({ id: 'server' });
     await act(async () => draft!.cancel());
     await act(async () => buttonNamed('panel Server')!.click());
-    await act(async () => buttonNamed('Ask AI', host.querySelector('.ndr-card')!)!.click());
+    await act(async () => buttonNamed('询问 AI', host.querySelector('.ndr-card')!)!.click());
     expect(host.querySelector('[role=dialog][aria-label="Ask AI"]')).not.toBeNull();
   });
 
@@ -244,7 +244,7 @@ describe.if(hasDom)('native diagram review: host seams', () => {
     await act(async () => buttonNamed('panel Server')!.click());
     const card = host.querySelector('.ndr-card')!;
     expect(card).not.toBeNull();
-    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['Comment', 'Ask AI']);
+    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['评论', '询问 AI']);
     expect(drafts.filter(Boolean)).toHaveLength(0);
   });
 
@@ -258,7 +258,7 @@ describe.if(hasDom)('native diagram review: host seams', () => {
     await act(async () => first.click());
     expect(first.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('[role=dialog]')?.textContent).toContain('Retry here?');
-    await act(async () => buttonNamed('Edit')!.click());
+    await act(async () => buttonNamed('编辑')!.click());
     expect(host.querySelector('textarea')?.value).toBe('Retry here?');
     expect(edited).toBe('');
   });

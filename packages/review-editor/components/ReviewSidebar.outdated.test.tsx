@@ -83,20 +83,20 @@ describe.if(hasDom)('outdated comments in the review sidebar', () => {
     await render([base, OUTDATED]);
     expect(card('stale remark').querySelector('[data-annotation-outdated]')).not.toBeNull();
     expect(card('current remark').querySelector('[data-annotation-outdated]')).toBeNull();
-    expect(button(card('current remark'), 'Edit')).toBeNull();
-    expect(button(card('stale remark'), 'Edit')).not.toBeNull();
+    expect(button(card('current remark'), '编辑')).toBeNull();
+    expect(button(card('stale remark'), '编辑')).not.toBeNull();
   });
 
   test('editing an outdated comment commits the trimmed text once', async () => {
     await render([OUTDATED]);
-    await act(async () => button(card('stale remark'), 'Edit')!.click());
+    await act(async () => button(card('stale remark'), '编辑')!.click());
     const input = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Edit comment"]')!;
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
       setter.call(input, '  revised remark  ');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const save = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save')!;
+    const save = [...document.querySelectorAll('button')].find((b) => b.textContent === '保存')!;
     await act(async () => save.click());
     expect(edits).toEqual([['stale', 'revised remark']]);
     expect(document.querySelector('textarea[aria-label="Edit comment"]')).toBeNull();
@@ -104,7 +104,7 @@ describe.if(hasDom)('outdated comments in the review sidebar', () => {
 
   test('an outdated comment can still be deleted', async () => {
     await render([OUTDATED]);
-    await act(async () => button(card('stale remark'), 'Delete')!.click());
+    await act(async () => button(card('stale remark'), '删除')!.click());
     expect(deletes).toEqual(['stale']);
   });
 });

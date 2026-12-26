@@ -84,7 +84,7 @@ describe('QuestionBlock compact', () => {
     for (const doc of written) {
       await act(async () => root!.render(<Card compact={COMPACT} doc={doc} />));
       expect(host!.querySelector('[data-question-compact]')).toBeNull();
-      expect(button('Accept recommended')).toBeDefined();
+      expect(button('接受推荐')).toBeDefined();
     }
   });
 
@@ -93,12 +93,12 @@ describe('QuestionBlock compact', () => {
     await mount();
     await act(async () => root!.render(<QuestionBlock blockId={indexed.blockId} indexed={indexed} total={3} eyebrow="Logging" />));
     expect(host!.textContent).toContain('Logging');
-    expect(host!.textContent).not.toContain('of 3');
+    expect(host!.textContent).not.toContain('/ 3');
   });
 
   test.skipIf(!hasDom)('Go with saves the answer Accept recommended saves', async () => {
     await mount();
-    await click(button('Accept recommended')!);
+    await click(button('接受推荐')!);
     const viaAccept = answers.at(-1);
     await act(async () => root!.unmount());
     host!.remove();
@@ -115,7 +115,7 @@ describe('QuestionBlock compact', () => {
     await mount(COMPACT);
     await click(button('Answer differently')!);
     expect(host!.querySelector('[data-question-compact]')).toBeNull();
-    expect(button('Accept recommended')).toBeDefined();
+    expect(button('接受推荐')).toBeDefined();
     const first = host!.querySelector<HTMLInputElement>('input[data-question-control]')!;
     expect(first.closest('label')!.textContent).toContain('File');
     expectFocusOn(first, 'the first choice');

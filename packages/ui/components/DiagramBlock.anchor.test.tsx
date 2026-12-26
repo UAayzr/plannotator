@@ -184,7 +184,7 @@ describe.if(hasDom)('DiagramBlock: comments become annotations on the document',
     await waitFor(() => expect(host!.querySelector('[id$="-flowchart-D-1"]')).not.toBeNull());
     await clickNodeD(host!);
     await waitFor(() => expect(host!.querySelector('[data-diagram-composer]')).not.toBeNull());
-    expect(host!.querySelector('[data-diagram-composer]')!.textContent).toContain(`line ${D_DOCUMENT_LINE}`);
+    expect(host!.querySelector('[data-diagram-composer]')!.textContent).toContain(`第 ${D_DOCUMENT_LINE} 行`);
     await typeAndSubmit(host!, 'Rename this step');
     await waitFor(() => expect(added).toHaveLength(1));
     const ann = added[0]!;

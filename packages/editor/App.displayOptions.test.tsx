@@ -121,15 +121,15 @@ describe.if(hasDom)("selection mode from config.json", () => {
 
   test("no cookie, config.json says Pinpoint: the toolstrip opens in Pinpoint and the cookie follows", async () => {
     await mountApp({ displayOptions: { inputMethod: "pinpoint" } });
-    expect(toolstripButton("Pinpoint").getAttribute("aria-pressed")).toBe("true");
-    expect(toolstripButton("Select").getAttribute("aria-pressed")).toBe("false");
+    expect(toolstripButton("定位").getAttribute("aria-pressed")).toBe("true");
+    expect(toolstripButton("选择").getAttribute("aria-pressed")).toBe("false");
     expect(memory.get(INPUT_METHOD_KEY)).toBe("pinpoint");
   });
 
   test("a switch on the toolstrip is written back to config.json", async () => {
     await mountApp({ displayOptions: { inputMethod: "pinpoint" } });
-    await act(async () => toolstripButton("Select").click());
-    expect(toolstripButton("Select").getAttribute("aria-pressed")).toBe("true");
+    await act(async () => toolstripButton("选择").click());
+    expect(toolstripButton("选择").getAttribute("aria-pressed")).toBe("true");
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
     expect(configPosts).toContainEqual({ displayOptions: { inputMethod: "drag" } });
   });

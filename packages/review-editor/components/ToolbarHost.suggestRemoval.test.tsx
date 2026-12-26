@@ -103,15 +103,15 @@ test.skipIf(!hasDom)('emptying the prefilled suggestion enables Add Comment and 
   const added: Added[] = [];
   const ref = await mount(added);
   await selectLines(ref);
-  await click(button('Add suggested code'));
+  await click(button('添加建议代码'));
   expect(suggestionBox().value).toBe(LINES);
 
   await type(suggestionBox(), '');
-  expect(suggestionBox().placeholder).toBe('Remove these lines');
+  expect(suggestionBox().placeholder).toBe('移除这些行');
   expect(document.querySelectorAll('.suggestion-diff.removal .suggestion-diff-struck')).toHaveLength(2);
-  expect(button('Add Comment').disabled).toBe(false);
+  expect(button('添加评论').disabled).toBe(false);
 
-  await click(button('Add Comment'));
+  await click(button('添加评论'));
   expect(added).toEqual([{ text: undefined, suggestedCode: '', originalCode: LINES }]);
 });
 
@@ -119,9 +119,9 @@ test.skipIf(!hasDom)('whitespace left in the box is still a removal', async () =
   const added: Added[] = [];
   const ref = await mount(added);
   await selectLines(ref);
-  await click(button('Add suggested code'));
+  await click(button('添加建议代码'));
   await type(suggestionBox(), '  \n');
-  await click(button('Add Comment'));
+  await click(button('添加评论'));
   expect(added).toEqual([{ text: undefined, suggestedCode: '', originalCode: LINES }]);
 });
 
@@ -129,12 +129,12 @@ test.skipIf(!hasDom)('a comment that never opened the suggestion box carries no 
   const added: Added[] = [];
   const ref = await mount(added);
   await selectLines(ref);
-  expect(button('Add Comment').disabled).toBe(true);
+  expect(button('添加评论').disabled).toBe(true);
   expect(document.querySelector('.suggestion-diff')).toBeNull();
 
   const comment = document.querySelector<HTMLTextAreaElement>('textarea')!;
   await type(comment, 'Drop the debug logs?');
-  await click(button('Add Comment'));
+  await click(button('添加评论'));
   expect(added).toEqual([{ text: 'Drop the debug logs?', suggestedCode: undefined, originalCode: undefined }]);
 });
 
@@ -148,8 +148,8 @@ test.skipIf(!hasDom)('editing a saved removal reopens the emptied box and keeps 
   await act(async () => ref.current!.startEdit(removal));
   await settle();
   expect(suggestionBox().value).toBe('');
-  expect(button('Update').disabled).toBe(false);
+  expect(button('更新').disabled).toBe(false);
 
-  await click(button('Update'));
+  await click(button('更新'));
   expect(edited).toEqual([{ id: 'r1', text: undefined, suggestedCode: '', originalCode: LINES }]);
 });

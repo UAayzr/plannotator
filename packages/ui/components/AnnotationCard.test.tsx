@@ -202,9 +202,9 @@ describe.if(hasDom)('AnnotationCard alone', () => {
   test('parts.type false: no type word in the header; the author still is', async () => {
     const el = await mount(<AnnotationCard annotation={ann({ id: 'a1' })} parts={{ type: false }} />);
     const header = card(el, 'a1').firstElementChild!.textContent ?? '';
-    expect([header.includes('Comment'), header.includes('Ada Novak')]).toEqual([false, true]);
+    expect([header.includes('评论'), header.includes('Ada Novak')]).toEqual([false, true]);
     await redraw(<AnnotationCard annotation={ann({ id: 'a1' })} />);
-    expect((card(el, 'a1').firstElementChild!.textContent ?? '').startsWith('Comment')).toBe(true);
+    expect((card(el, 'a1').firstElementChild!.textContent ?? '').startsWith('评论')).toBe(true);
   });
 
   test('parts.text false: the words are not drawn, the host body is', async () => {

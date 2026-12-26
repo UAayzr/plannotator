@@ -200,7 +200,7 @@ describe.if(hasDom)("opening panel view", () => {
   test("a fresh profile opens on Tree with no setup dialog", async () => {
     await mount();
 
-    expect(selectedPanelSegment()).toBe("Tree");
+    expect(selectedPanelSegment()).toBe("树");
     expect(panelSegment("Git status")).toBeUndefined();
     // No setup chooser interrupts the session. With every UNRELATED one-time
     // announcement retired above, any remaining chain dialog would have to be
@@ -218,7 +218,7 @@ describe.if(hasDom)("opening panel view", () => {
       memory.set("plannotator-review-panel-view", "sections");
     });
 
-    expect(selectedPanelSegment()).toBe("Tree");
+    expect(selectedPanelSegment()).toBe("树");
     await treeMounted();
     expect(document.querySelector('[data-tree-grouping="status"]')).not.toBeNull();
   });
@@ -231,7 +231,7 @@ describe.if(hasDom)("opening panel view", () => {
       memory.set("plannotator-review-panel-view-last-used", "sections");
     });
 
-    expect(selectedPanelSegment()).toBe("Tree");
+    expect(selectedPanelSegment()).toBe("树");
     await treeMounted();
     expect(document.querySelector('[data-tree-grouping="status"]')).not.toBeNull();
   });

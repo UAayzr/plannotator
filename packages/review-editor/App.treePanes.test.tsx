@@ -183,8 +183,8 @@ describe.if(hasDom)("opening files from the tree into panes and tabs", () => {
     await settle();
     await settle();
     const ledgerTabs = paneTabs(0).filter((title) => title.includes("ledger.ts"));
-    expect(ledgerTabs).toEqual(["File src/ledger.ts"]);
-    expect(activeTab(0)).toBe("File src/ledger.ts");
+    expect(ledgerTabs).toEqual(["文件 src/ledger.ts"]);
+    expect(activeTab(0)).toBe("文件 src/ledger.ts");
   });
 
   test("End then Home from the last file's header goes back to the first file", async () => {

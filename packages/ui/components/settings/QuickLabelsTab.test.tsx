@@ -77,7 +77,7 @@ async function openLabelsTab() {
   const Settings = settingsModule!.Settings;
   await mount(<Settings taterMode={false} onTaterModeChange={() => {}} mode="plan" origin="claude-code" externalOpen />);
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('nav.hidden button'))
-    .find((b) => b.textContent?.trim() === 'Labels');
+    .find((b) => b.textContent?.trim() === '标签');
   if (!tab) throw new Error('Labels tab did not render');
   await act(async () => tab.click());
 }
@@ -254,7 +254,7 @@ describe.if(hasDom)('Settings → Labels: reorder and editable emoji (#1736)', (
     labelsModule!.saveQuickLabels(Array.from({ length: 14 }, (_, i) => ({ id: `l${i}`, emoji: '🧪', text: `Label ${i + 1}`, color: 'blue' as const })));
     await openLabelsTab();
     expect(rows()).toHaveLength(14);
-    const add = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === '+ Add label');
+    const add = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === '+ 添加标签');
     expect(add).toBeDefined();
     await click(add!);
     expect(rows()).toHaveLength(15);

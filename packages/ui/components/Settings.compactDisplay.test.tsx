@@ -24,14 +24,14 @@ async function openDisplayTab(isCompactTouchLayout: boolean): Promise<void> {
   });
 
   const displayTab = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-    .find((button) => button.textContent?.trim() === 'Reviews');
+    .find((button) => button.textContent?.trim() === '审阅');
   if (!displayTab) throw new Error('review display tab did not render');
   await act(async () => displayTab.click());
 }
 
 function styleControlButtons(): HTMLButtonElement[] {
   return Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-    .filter((button) => button.textContent?.trim() === 'Split' || button.textContent?.trim() === 'Unified');
+    .filter((button) => button.textContent?.trim() === '并排' || button.textContent?.trim() === '统一');
 }
 
 afterEach(async () => {
@@ -51,18 +51,18 @@ describe.if(hasDom)('review Reviews tab diff display', () => {
     await openDisplayTab(false);
 
     expect(styleControlButtons()).toHaveLength(2);
-    expect(displaySection()?.textContent).toContain('the gear above the diff');
-    const wrap = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="switch"]')).find((b) => b.textContent?.includes('Wrap long lines'));
+    expect(displaySection()?.textContent).toContain('差异上方的齿轮');
+    const wrap = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="switch"]')).find((b) => b.textContent?.includes('长行自动换行'));
     expect(wrap).toBeDefined();
-    expect(document.body.textContent).not.toContain('unified diffs for the session');
+    expect(document.body.textContent).not.toContain('本次会话中显示统一视图差异');
   });
 
   test('a phone has no gear, so the same options sit in Settings, with the session note and no Split/Unified', async () => {
     await openDisplayTab(true);
 
     expect(styleControlButtons()).toHaveLength(0);
-    expect(document.body.textContent).toContain('unified diffs for the session');
-    const wrap = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="switch"]')).find((b) => b.textContent?.includes('Wrap long lines'));
+    expect(document.body.textContent).toContain('本次会话中显示统一视图差异');
+    const wrap = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="switch"]')).find((b) => b.textContent?.includes('长行自动换行'));
     expect(wrap).toBeDefined();
   });
 });

@@ -137,11 +137,11 @@ describe.if(hasDom)('CommentPopover without the opt-in (every host but the Inbox
     await mount(<CommentPopover anchorRect={ANCHOR} contextText="the words" isGlobal={false} onSubmit={() => {}} onClose={() => {}} />);
     expect(box()).not.toBeNull();
     expect(box()!.hasAttribute('data-comment-card')).toBe(false);
-    expect(box()!.querySelector('button[title="Expand"]')).not.toBeNull();
-    expect(box()!.querySelector('button[title="Close"]')).not.toBeNull();
+    expect(box()!.querySelector('button[title="展开"]')).not.toBeNull();
+    expect(box()!.querySelector('button[title="关闭"]')).not.toBeNull();
     expect(box()!.textContent).toContain('"the words"');
-    expect(buttonByText('Save')).not.toBeNull();
-    expect(buttonByText('Comment')).toBeNull();
+    expect(buttonByText('保存')).not.toBeNull();
+    expect(buttonByText('评论')).toBeNull();
     expect(box()!.querySelector('.pn-cbox, [data-comment-card-close]')).toBeNull();
   });
 
@@ -149,8 +149,8 @@ describe.if(hasDom)('CommentPopover without the opt-in (every host but the Inbox
     window.matchMedia = mediaList((q) => q.includes('coarse')) as typeof window.matchMedia;
     setViewport(390, 760);
     await mount(<CommentPopover anchorRect={ANCHOR} contextText="" isGlobal onSubmit={() => {}} onClose={() => {}} />);
-    expect(buttonByText('Add')).not.toBeNull();
-    expect(document.querySelector('button[aria-label="Dismiss comment"]')).not.toBeNull();
+    expect(buttonByText('添加')).not.toBeNull();
+    expect(document.querySelector('button[aria-label="关闭评论"]')).not.toBeNull();
   });
 });
 
@@ -160,17 +160,17 @@ describe.if(hasDom)('CommentPopover as the comment card (the Inbox opts in)', ()
   test('the button says Comment, for a selection and for a global comment; no header line, no Save', async () => {
     await mount(<CommentPopover anchorRect={ANCHOR} contextText="the words" isGlobal={false} onSubmit={() => {}} onClose={() => {}} />);
     expect(box()!.hasAttribute('data-comment-card')).toBe(true);
-    expect(box()!.querySelector('[data-comment-card-submit]')!.textContent).toBe('Comment');
-    expect(buttonByText('Save')).toBeNull();
-    expect(box()!.querySelector('button[title="Expand"]')).toBeNull();
+    expect(box()!.querySelector('[data-comment-card-submit]')!.textContent).toBe('评论');
+    expect(buttonByText('保存')).toBeNull();
+    expect(box()!.querySelector('button[title="展开"]')).toBeNull();
     expect(box()!.querySelector('[data-comment-card-submit]')!.hasAttribute('disabled')).toBe(true);
     await type('Say which plans.');
     expect(box()!.querySelector('[data-comment-card-submit]')!.hasAttribute('disabled')).toBe(false);
     await unmount();
 
     await mount(<CommentPopover anchorRect={ANCHOR} contextText="" isGlobal onSubmit={() => {}} onClose={() => {}} />);
-    expect(box()!.querySelector('[data-comment-card-submit]')!.textContent).toBe('Comment');
-    expect(buttonByText('Add')).toBeNull();
+    expect(box()!.querySelector('[data-comment-card-submit]')!.textContent).toBe('评论');
+    expect(buttonByText('添加')).toBeNull();
   });
 
   test('Comment sends the words; the bin drops them and the next open is empty', async () => {
@@ -196,7 +196,7 @@ describe.if(hasDom)('CommentPopover as the comment card (the Inbox opts in)', ()
     await mount(card());
     await type('Kept words');
     const chevron = box()!.querySelector<HTMLButtonElement>('[data-comment-card-close]')!;
-    expect(chevron.getAttribute('aria-label')).toBe('Close (your words are kept)');
+    expect(chevron.getAttribute('aria-label')).toBe('关闭（保留你的文字）');
     await act(async () => chevron.click());
     expect(closes).toBe(1);
     await unmount();
@@ -208,7 +208,7 @@ describe.if(hasDom)('CommentPopover as the comment card (the Inbox opts in)', ()
     let closes = 0;
     await mount(<CommentPopover anchorRect={ANCHOR} contextText="the words" isGlobal={false} draftKey="card:esc" onSubmit={() => {}} onClose={() => { closes += 1; }} />);
     await type('Half a thought');
-    await act(async () => box()!.querySelector<HTMLButtonElement>('button[aria-label="Open it to full"]')!.click());
+    await act(async () => box()!.querySelector<HTMLButtonElement>('button[aria-label="展开至全屏"]')!.click());
     expect(box()!.hasAttribute('data-expanded')).toBe(true);
     expect(box()!.hasAttribute('data-docked')).toBe(true);
     await escape();
@@ -225,7 +225,7 @@ describe.if(hasDom)('CommentPopover as the comment card (the Inbox opts in)', ()
     expect(box()!.hasAttribute('data-comment-card')).toBe(true);
     expect(box()!.hasAttribute('data-docked')).toBe(true);
     expect(box()!.hasAttribute('data-phone')).toBe(true);
-    expect(document.querySelector('button[aria-label="Dismiss comment"]')).toBeNull();
+    expect(document.querySelector('button[aria-label="关闭评论"]')).toBeNull();
     expect(document.querySelector('.backdrop-blur-sm')).toBeNull();
   });
 
@@ -307,7 +307,7 @@ describe.if(hasDom)('The comment card: "/" lists the skills, and its words drag 
     giveLayout(box()!, 352, 120);
     await drag(box()!.querySelector('.pn-cbox-quote')!, 60, 80);
     expect(box()!.style.top).not.toBe('');
-    await act(async () => box()!.querySelector<HTMLButtonElement>('button[aria-label="Open it to full"]')!.click());
+    await act(async () => box()!.querySelector<HTMLButtonElement>('button[aria-label="展开至全屏"]')!.click());
     expect(box()!.hasAttribute('data-docked')).toBe(true);
     expect(box()!.style.top).toBe('');
     expect(box()!.style.bottom).not.toBe('');

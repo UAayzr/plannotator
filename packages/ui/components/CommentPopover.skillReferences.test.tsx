@@ -440,7 +440,7 @@ describe('CommentPopover skill references — no-preselection keyboard state mac
       expect(humanOnlyRow.hasAttribute('aria-describedby')).toBe(false);
       expect(humanOnlyRow.className).toBe(plainRow.className);
       expect(menu()!.textContent).not.toContain('human-only');
-      expect(menu()!.textContent).not.toContain('cannot be invoked');
+      expect(menu()!.textContent).not.toContain('无法由模型调用');
     },
   );
 
@@ -527,11 +527,11 @@ describe('CommentPopover skill references — no-preselection keyboard state mac
       expect(notice!.tagName.toLowerCase()).toBe('details');
       const summary = notice!.querySelector('summary');
       expect(summary).not.toBeNull();
-      expect(summary!.textContent).toContain('Includes skill instructions');
+      expect(summary!.textContent).toContain('包含技能说明');
       // The accurate full sentence is the disclosed content.
       expect(notice!.textContent).toContain('plannotator-review');
-      expect(notice!.textContent).toContain('cannot be invoked by a model');
-      expect(notice!.textContent).toContain('included with your feedback');
+      expect(notice!.textContent).toContain('无法由模型调用');
+      expect(notice!.textContent).toContain('随 你的反馈 一并包含');
       // The token itself carries the quiet inline marker.
       const token = document.querySelector('[data-skill-ref-token="plannotator-review"]');
       expect(token).not.toBeNull();

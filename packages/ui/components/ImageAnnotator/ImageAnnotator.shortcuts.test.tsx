@@ -39,9 +39,9 @@ describe('ImageAnnotator shortcut ownership', () => {
       );
     });
 
-    const input = host.querySelector<HTMLInputElement>('input[placeholder="Image name..."]');
+    const input = host.querySelector<HTMLInputElement>('input[placeholder="图片名称…"]');
     if (!input) throw new Error('image name input did not render');
-    expect(selectedTool('Pen (1)')).toBe(true);
+    expect(selectedTool('画笔 (1)')).toBe(true);
 
     await act(async () => {
       input.dispatchEvent(new KeyboardEvent('keydown', {
@@ -51,8 +51,8 @@ describe('ImageAnnotator shortcut ownership', () => {
         cancelable: true,
       }));
     });
-    expect(selectedTool('Pen (1)')).toBe(true);
-    expect(selectedTool('Arrow (2)')).toBe(false);
+    expect(selectedTool('画笔 (1)')).toBe(true);
+    expect(selectedTool('箭头 (2)')).toBe(false);
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', {
@@ -62,7 +62,7 @@ describe('ImageAnnotator shortcut ownership', () => {
         cancelable: true,
       }));
     });
-    expect(selectedTool('Pen (1)')).toBe(false);
-    expect(selectedTool('Arrow (2)')).toBe(true);
+    expect(selectedTool('画笔 (1)')).toBe(false);
+    expect(selectedTool('箭头 (2)')).toBe(true);
   });
 });

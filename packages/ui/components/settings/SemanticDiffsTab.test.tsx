@@ -84,23 +84,23 @@ describe('Settings › Reviews › Power Up', () => {
     await mount();
     const powerUp = () => [...host!.querySelectorAll<HTMLButtonElement>('[role="switch"]')].find((b) => b.textContent?.includes('Power Up'))!;
     expect(powerUp().disabled).toBe(true);
-    await type('TypeSafe API key', 'wrong');
+    await type('TypeSafe API 密钥', 'wrong');
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => host!.textContent!.includes('refused this key'));
-    expect(host!.textContent).toContain('Jev refused this key');
-    expect(host!.querySelector('input[aria-label="TypeSafe API key"]')!.getAttribute('aria-invalid')).toBe('true');
-    await type('TypeSafe API key', KEY);
+    await until(() => host!.textContent!.includes('拒绝了这个密钥'));
+    expect(host!.textContent).toContain('Jev 拒绝了这个密钥');
+    expect(host!.querySelector('input[aria-label="TypeSafe API 密钥"]')!.getAttribute('aria-invalid')).toBe('true');
+    await type('TypeSafe API 密钥', KEY);
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => host!.textContent!.includes('Key works'));
-    expect(host!.textContent).toContain('Key works · 182 ms');
-    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('Saved');
+    await until(() => host!.textContent!.includes('密钥可用'));
+    expect(host!.textContent).toContain('✓ 密钥可用 · 182 ms');
+    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('已保存');
     expect(host!.querySelector('[data-power-up-key-set]')).not.toBeNull();
     expect(host!.innerHTML).not.toContain(KEY);
     expect(powerUp().disabled).toBe(false);
-    expect(host!.textContent).toContain('code is sent to Jev');
+    expect(host!.textContent).toContain('代码会发送到 Jev');
     const clef = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'Clef')!;
     await act(async () => clef.click());
-    expect(host!.textContent).toContain('Jev keeps powering up until a Clef token works.');
+    expect(host!.textContent).toContain('在 Clef 令牌 生效之前，Jev 会继续尝试 Power Up。');
     expect(powerUp().getAttribute('aria-checked')).toBe('true');
   });
 
@@ -110,18 +110,18 @@ describe('Settings › Reviews › Power Up', () => {
     const clef = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'Clef')!;
     await act(async () => clef.click());
     expect(host!.textContent).toContain('Workers AI');
-    expect(host!.textContent).toContain('Account ID');
-    await type('Cloudflare account ID', 'acct');
+    expect(host!.textContent).toContain('账户 ID');
+    await type('Cloudflare 账户 ID', 'acct');
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    expect(host!.querySelector('input[aria-label="Workers AI token"]')!.getAttribute('aria-invalid')).toBe('true');
-    expect(host!.querySelector('input[aria-label="Cloudflare account ID"]')!.getAttribute('aria-invalid')).toBeNull();
-    await type('Workers AI token', 'tok');
+    expect(host!.querySelector('input[aria-label="Workers AI 令牌"]')!.getAttribute('aria-invalid')).toBe('true');
+    expect(host!.querySelector('input[aria-label="Cloudflare 账户 ID"]')!.getAttribute('aria-invalid')).toBeNull();
+    await type('Workers AI 令牌', 'tok');
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => host!.textContent!.includes('No credit left'));
-    const token = host!.querySelector<HTMLInputElement>('input[aria-label="Workers AI token"]')!;
-    expect(document.getElementById(token.getAttribute('aria-describedby')!)?.textContent).toBe('No credit left on this Clef account');
+    await until(() => host!.textContent!.includes('账户已无额度'));
+    const token = host!.querySelector<HTMLInputElement>('input[aria-label="Workers AI 令牌"]')!;
+    expect(document.getElementById(token.getAttribute('aria-describedby')!)?.textContent).toBe('这个 Clef 账户已无额度');
     const form = host!.querySelector('form')!;
-    expect(form.contains(token) && form.contains(host!.querySelector('input[aria-label="Cloudflare account ID"]'))).toBe(true);
+    expect(form.contains(token) && form.contains(host!.querySelector('input[aria-label="Cloudflare 账户 ID"]'))).toBe(true);
   });
 
   test.skipIf(!hasDom)('env-configured systemone endpoint enables Power Up and hides key input and Remove', async () => {
@@ -140,7 +140,7 @@ describe('Settings › Reviews › Power Up', () => {
     expect(powerUp.disabled).toBe(false);
     expect(host!.textContent).toContain('inference.baseten.co · decision-models/baseten-mammoth-27b-latest');
     expect(host!.textContent).toContain('PLANNOTATOR_OPINION_API_KEY');
-    expect(host!.textContent).toContain('code is sent to inference.baseten.co');
+    expect(host!.textContent).toContain('代码会发送到 inference.baseten.co');
     expect(host!.querySelector('[data-power-up-settings] input')).toBeNull();
     expect(host!.querySelector('[data-power-up-key-remove]')).toBeNull();
   });
@@ -162,12 +162,12 @@ describe('Settings › Reviews › Power Up', () => {
     }) as unknown as typeof fetch;
     await mount();
     expect(host!.textContent).toContain('inference.baseten.co · decision-models/baseten-mammoth-27b-latest');
-    expect(host!.textContent).toContain('Paste the key for inference.baseten.co');
-    expect(host!.textContent).toContain('code is sent to inference.baseten.co');
-    await type('API key', 'wrong');
+    expect(host!.textContent).toContain('粘贴 inference.baseten.co 的密钥');
+    expect(host!.textContent).toContain('代码会发送到 inference.baseten.co');
+    await type('API 密钥', 'wrong');
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => host!.textContent!.includes('refused this key'));
-    expect(host!.textContent).toContain('inference.baseten.co refused this key');
+    await until(() => host!.textContent!.includes('拒绝了这个密钥'));
+    expect(host!.textContent).toContain('inference.baseten.co 拒绝了这个密钥');
   });
 
   test.skipIf(!hasDom)('Custom provider saves URL, model, auth header, and key, hydrates saved metadata, and flags invalid URLs', async () => {
@@ -195,22 +195,22 @@ describe('Settings › Reviews › Power Up', () => {
     }) as typeof fetch;
 
     await mount();
-    const customRadio = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'Custom')!;
+    const customRadio = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === '自定义')!;
     await act(async () => customRadio.click());
-    await type('Custom endpoint URL', 'ftp://bad.example.com');
-    await type('Custom API key', KEY);
+    await type('自定义端点 URL', 'ftp://bad.example.com');
+    await type('自定义 API 密钥', KEY);
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => host!.textContent!.includes('Enter an http or https endpoint URL'));
-    expect(host!.textContent).toContain('Enter an http or https endpoint URL');
-    expect(host!.querySelector('textarea[aria-label="Custom endpoint URL"]')!.getAttribute('aria-invalid')).toBe('true');
+    await until(() => host!.textContent!.includes('请输入 http 或 https 端点 URL'));
+    expect(host!.textContent).toContain('请输入 http 或 https 端点 URL');
+    expect(host!.querySelector('textarea[aria-label="自定义端点 URL"]')!.getAttribute('aria-invalid')).toBe('true');
 
-    await type('Custom endpoint URL', 'https://inference.baseten.co/v1/systemone');
-    await type('Custom model', 'decision-models/baseten-mammoth-27b-latest');
+    await type('自定义端点 URL', 'https://inference.baseten.co/v1/systemone');
+    await type('自定义模型', 'decision-models/baseten-mammoth-27b-latest');
     const apiKeyRadio = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'Api-Key')!;
     await act(async () => apiKeyRadio.click());
-    await type('Custom API key', KEY);
+    await type('自定义 API 密钥', KEY);
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
-    await until(() => posts.length >= 2 && host!.textContent!.includes('Key works'));
+    await until(() => posts.length >= 2 && host!.textContent!.includes('密钥可用'));
 
     // The second save of the form (the first had the bad URL); /api/config writes are not in `posts`.
     expect(posts).toHaveLength(2);
@@ -221,12 +221,12 @@ describe('Settings › Reviews › Power Up', () => {
       auth: 'api-key',
       apiKey: KEY,
     });
-    expect(host!.textContent).toContain('Key works · 145 ms');
-    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('Saved');
+    expect(host!.textContent).toContain('✓ 密钥可用 · 145 ms');
+    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('已保存');
     expect(host!.querySelector('[data-power-up-key-remove]')).not.toBeNull();
     expect(host!.innerHTML).not.toContain(KEY);
     expect(host!.textContent).toContain('inference.baseten.co · decision-models/baseten-mammoth-27b-latest');
-    expect(host!.textContent).toContain('code is sent to inference.baseten.co');
+    expect(host!.textContent).toContain('代码会发送到 inference.baseten.co');
 
     // Remount to confirm saved non-secret metadata hydrates while key stays hidden.
     await act(async () => root?.unmount());
@@ -234,29 +234,29 @@ describe('Settings › Reviews › Power Up', () => {
     host?.remove();
     host = null;
     await mount();
-    expect(host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="Custom endpoint URL"]')!.value).toBe('https://inference.baseten.co/v1/systemone');
-    expect(host!.querySelector<HTMLInputElement>('input[aria-label="Custom model"]')!.value).toBe('decision-models/baseten-mammoth-27b-latest');
-    expect(host!.querySelector<HTMLInputElement>('input[aria-label="Custom API key"]')!.value).toBe('');
-    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('Saved');
+    expect(host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="自定义端点 URL"]')!.value).toBe('https://inference.baseten.co/v1/systemone');
+    expect(host!.querySelector<HTMLInputElement>('input[aria-label="自定义模型"]')!.value).toBe('decision-models/baseten-mammoth-27b-latest');
+    expect(host!.querySelector<HTMLInputElement>('input[aria-label="自定义 API 密钥"]')!.value).toBe('');
+    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('已保存');
     expect(host!.innerHTML).not.toContain(KEY);
   });
 
   test.skipIf(!hasDom)('OpenAI Decisions uses a separate key and saves only on submit', async () => {
     const posts = server();
     await mount();
-    await type('TypeSafe API key', 'a-different-provider-key');
+    await type('TypeSafe API 密钥', 'a-different-provider-key');
     const openai = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'OpenAI Decisions')!;
     await act(async () => openai.click());
-    const key = host!.querySelector<HTMLInputElement>('input[aria-label="OpenAI API key"]')!;
+    const key = host!.querySelector<HTMLInputElement>('input[aria-label="OpenAI API 密钥"]')!;
     expect(key.value).toBe('');
-    await type('OpenAI API key', KEY);
+    await type('OpenAI API 密钥', KEY);
     await act(async () => key.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: openai })));
     expect(posts).toEqual([]);
     await act(async () => host!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
     expect(posts).toEqual([{ provider: 'openai', apiKey: KEY }]);
     expect(key.value).toBe('');
-    expect(host!.textContent).toContain('code is sent to OpenAI Decisions');
-    expect(host!.querySelector('[data-power-up-key-save]')?.textContent).toBe('Saved');
+    expect(host!.textContent).toContain('代码会发送到 OpenAI Decisions');
+    expect(host!.querySelector('[data-power-up-key-save]')?.textContent).toBe('已保存');
     await act(async () => host!.querySelector<HTMLButtonElement>('[data-power-up-key-remove]')!.click());
     const powerUp = [...host!.querySelectorAll<HTMLButtonElement>('[role="switch"]')].find((b) => b.textContent?.includes('Power Up'))!;
     expect(powerUp.disabled).toBe(true);
@@ -273,16 +273,16 @@ describe('Settings › Reviews › Power Up', () => {
     })) as unknown as typeof fetch;
     await mount();
     const radio = (name: string) => [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === name)!;
-    await type('Custom endpoint URL', 'https://typed.example.com/v1');
-    await type('Custom API key', 'typed-but-not-saved');
+    await type('自定义端点 URL', 'https://typed.example.com/v1');
+    await type('自定义 API 密钥', 'typed-but-not-saved');
     await act(async () => radio('OpenAI Decisions').click());
-    expect(host!.querySelector<HTMLInputElement>('input[aria-label="OpenAI API key"]')!.value).toBe('');
-    expect(host!.textContent).toContain('decisions.example.com keeps powering up until an OpenAI API key works.');
-    await act(async () => radio('Custom').click());
-    expect(host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="Custom endpoint URL"]')!.value).toBe('https://decisions.example.com/v1/systemone');
-    expect(host!.querySelector<HTMLInputElement>('input[aria-label="Custom model"]')!.value).toBe('house-model');
-    expect(host!.querySelector<HTMLInputElement>('input[aria-label="Custom API key"]')!.value).toBe('');
-    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('Saved');
+    expect(host!.querySelector<HTMLInputElement>('input[aria-label="OpenAI API 密钥"]')!.value).toBe('');
+    expect(host!.textContent).toContain('在 OpenAI API 密钥 生效之前，decisions.example.com 会继续尝试 Power Up。');
+    await act(async () => radio('自定义').click());
+    expect(host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="自定义端点 URL"]')!.value).toBe('https://decisions.example.com/v1/systemone');
+    expect(host!.querySelector<HTMLInputElement>('input[aria-label="自定义模型"]')!.value).toBe('house-model');
+    expect(host!.querySelector<HTMLInputElement>('input[aria-label="自定义 API 密钥"]')!.value).toBe('');
+    expect(host!.querySelector('[data-power-up-key-save]')!.textContent).toBe('已保存');
   });
 
   // A narrow window cut the URL off inside a one-line field: it wraps now, and stays one value.
@@ -297,13 +297,13 @@ describe('Settings › Reviews › Power Up', () => {
       return Response.json({ configured: false, provider: null });
     }) as typeof fetch;
     await mount();
-    const customRadio = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === 'Custom')!;
+    const customRadio = [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent === '自定义')!;
     await act(async () => customRadio.click());
-    const url = host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="Custom endpoint URL"]');
+    const url = host!.querySelector<HTMLTextAreaElement>('textarea[aria-label="自定义端点 URL"]');
     expect(url).not.toBeNull();
-    await type('Custom endpoint URL', 'https://decisions.example.invalid/v1/\nsystemone');
+    await type('自定义端点 URL', 'https://decisions.example.invalid/v1/\nsystemone');
     expect(url!.value).toBe('https://decisions.example.invalid/v1/systemone');
-    await type('Custom API key', KEY);
+    await type('自定义 API 密钥', KEY);
 
     const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
     await act(async () => { url!.dispatchEvent(enter); });

@@ -49,8 +49,8 @@ async function mount(): Promise<React.RefObject<ViewerHandle | null>> {
 describe.if(hasDom)('hideDocumentActions', () => {
   test('leaves out Global comment and Copy; selection comments and openGlobalComment still open the box', async () => {
     const ref = await mount();
-    expect(document.querySelector('button[title="Add global comment"]')).toBeNull();
-    expect(document.querySelector('button[title="Copy plan"]')).toBeNull();
+    expect(document.querySelector('button[title="添加全局评论"]')).toBeNull();
+    expect(document.querySelector('button[title="复制计划"]')).toBeNull();
     expect(document.querySelector('[data-sticky-actions]')).toBeNull();
 
     const text = [...article().querySelectorAll('p')].find((p) => p.textContent?.includes('Paused'))!.firstChild as Text;
@@ -61,7 +61,7 @@ describe.if(hasDom)('hideDocumentActions', () => {
     await act(async () => { article().dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true })); });
     await settle();
     const comment = [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')]
-      .find((b) => (b.getAttribute('aria-label') ?? b.title) === 'Comment');
+      .find((b) => (b.getAttribute('aria-label') ?? b.title) === '评论');
     expect(comment).toBeDefined();
     await act(async () => comment!.click());
     await settle();

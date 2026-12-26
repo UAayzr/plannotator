@@ -108,12 +108,12 @@ describe.if(hasDom)('guide global comment popover', () => {
   test('a picture added with no words is a comment that carries it', async () => {
     const added: { text: string; images?: ImageAttachment[] }[] = [];
     await mount((text, images) => { added.push({ text, images }); }, 'job-picture');
-    await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Attachments"]')!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="附件"]')!.click());
     await act(async () => pasteImage());
     await act(() => Bun.sleep(30));
     const stage = document.querySelector('[data-pn-image-annotator-stage]')!;
     await act(async () => stage.querySelector('img')!.dispatchEvent(new Event('load')));
-    await act(async () => document.querySelector<HTMLButtonElement>('[data-pn-image-annotator-toolbar] button[title^="Save"]')!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-pn-image-annotator-toolbar] button[title^="保存"]')!.click());
     await act(() => Bun.sleep(30));
     await submit();
 

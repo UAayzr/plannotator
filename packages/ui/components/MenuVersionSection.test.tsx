@@ -46,22 +46,22 @@ const buttonNamed = (el: HTMLElement, name: string) => [...el.querySelectorAll('
 
 test.skipIf(!hasDom)('the managed binary: its command with the remembered flags, and Update now', () => {
   const el = render(info({}));
-  expect(el.textContent).toContain('0.28.12 is available');
+  expect(el.textContent).toContain('0.28.12 可用');
   expect(el.textContent).toContain('bash -s -- --skip-gemini');
-  expect(buttonNamed(el, 'Update now')).toBeDefined();
+  expect(buttonNamed(el, '立即更新')).toBeDefined();
 });
 
 test.skipIf(!hasDom)('Pi: pi update --extensions, no Update now', () => {
   const el = render(info({ action: 'pi', command: 'pi update --extensions' }));
   expect(el.textContent).toContain('pi update --extensions');
   expect(el.textContent).not.toContain('pi install');
-  expect(buttonNamed(el, 'Update now')).toBeUndefined();
+  expect(buttonNamed(el, '立即更新')).toBeUndefined();
 });
 
 test.skipIf(!hasDom)('up to date: no command, only the release notes link', () => {
   const el = render(null);
   expect(el.querySelector('code')).toBeNull();
-  expect(el.textContent).toContain('Release notes');
+  expect(el.textContent).toContain('发行说明');
 });
 
 test.skipIf(!hasDom)('checking for updates failing for hours: a quiet line with since and why, the command, no Update now', () => {
@@ -73,9 +73,9 @@ test.skipIf(!hasDom)('checking for updates failing for hours: a quiet line with 
       command: 'curl -fsSL https://plannotator.ai/install.sh | bash',
     }),
   );
-  expect(el.querySelector('[data-menu-update-check-failing]')?.textContent).toContain("Can't check for updates since");
+  expect(el.querySelector('[data-menu-update-check-failing]')?.textContent).toContain("起无法检查更新");
   expect(el.querySelector('[data-menu-update-check-failing]')?.textContent).toContain("release page didn't answer as expected");
   expect(el.querySelector('[data-menu-update-command] code')?.textContent).toBe('curl -fsSL https://plannotator.ai/install.sh | bash');
-  expect(buttonNamed(el, 'Update now')).toBeUndefined();
-  expect(el.textContent).not.toContain('is available');
+  expect(buttonNamed(el, '立即更新')).toBeUndefined();
+  expect(el.textContent).not.toContain('可用');
 });

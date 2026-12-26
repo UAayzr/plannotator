@@ -77,28 +77,28 @@ describe.if(hasDom)('Settings → Reviews: default diff per VCS', () => {
 
   test('Reviews holds a Git and a Jujutsu default, each with its own saved value', async () => {
     await mountReviewSettings();
-    expect(sidebarTabs()).toContain('Reviews');
+    expect(sidebarTabs()).toContain('审阅');
     expect(sidebarTabs()).not.toContain('Git');
-    await openTab('Reviews');
+    await openTab('审阅');
     expect(section('git')).not.toBeNull();
     expect(section('jj')).not.toBeNull();
     // A jj user who never chose opens on Current change.
-    expect(checkedLabel('jj')).toBe('Current change');
-    expect(checkedLabel('git')).toBe('All Changes (Recommended)');
+    expect(checkedLabel('jj')).toBe('当前更改');
+    expect(checkedLabel('git')).toBe('所有更改（推荐）');
   });
 
   test('picking a Jujutsu default saves it apart from the Git default, and the reverse', async () => {
     await mountReviewSettings();
-    await openTab('Reviews');
+    await openTab('审阅');
 
-    await pick('jj', 'Line of work');
+    await pick('jj', '工作线');
     expect(configStore.get('reviewDefaults').jj?.defaultDiffType).toBe('jj-line');
     expect(configStore.get('defaultDiffType')).toBe('since-base');
-    expect(checkedLabel('jj')).toBe('Line of work');
+    expect(checkedLabel('jj')).toBe('工作线');
 
-    await pick('git', 'Uncommitted');
+    await pick('git', '未提交');
     expect(configStore.get('defaultDiffType')).toBe('uncommitted');
     expect(configStore.get('reviewDefaults').jj?.defaultDiffType).toBe('jj-line');
-    expect(checkedLabel('jj')).toBe('Line of work');
+    expect(checkedLabel('jj')).toBe('工作线');
   });
 });

@@ -208,14 +208,14 @@ test.skipIf(!hasDom)('with textComments: the comment-only toolbar (Comment and �
   const el = await mount({ textComments: true });
   await select(el, 'two, four and eight');
   const names = toolbarNames();
-  expect(names).toContain('Comment');
+  expect(names).toContain('评论');
   expect(names).toContain('Looks good');
-  expect(names).not.toContain('Delete');
-  expect(names).not.toContain('Quick label');
+  expect(names).not.toContain('删除');
+  expect(names).not.toContain('快捷标签');
   // Still answer-only: no Global comment or Copy.
-  expect([...el.querySelectorAll('button')].some((b) => /Global comment|Copy/.test(b.textContent ?? ''))).toBe(false);
+  expect([...el.querySelectorAll('button')].some((b) => /全局评论|复制/.test(b.textContent ?? ''))).toBe(false);
 
-  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="Cancel"], .annotation-toolbar button[title="Cancel"]')?.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="取消"], .annotation-toolbar button[title="取消"]')?.click());
   await settle();
   const card = el.querySelector<HTMLElement>('[data-question-key]')!;
   expect(card.closest('.annotation-exclude')).not.toBeNull();
@@ -227,9 +227,9 @@ test.skipIf(!hasDom)('with textDeletions too: Delete comes back before Comment, 
   const added: Annotation[] = [];
   const el = await mount({ textComments: true, textDeletions: true, onAddAnnotation: (annotation) => added.push(annotation) });
   await select(el, 'two, four and eight');
-  expect(toolbarNames()).toEqual(['Delete', 'Comment', 'Looks good', 'Cancel']);
+  expect(toolbarNames()).toEqual(['删除', '评论', 'Looks good', '取消']);
 
-  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="Delete"], .annotation-toolbar button[title="Delete"]')!.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="删除"], .annotation-toolbar button[title="删除"]')!.click());
   await settle();
   expect(added).toHaveLength(1);
   expect(added[0]).toMatchObject({ type: 'DELETION', originalText: 'two, four and eight' });
@@ -270,7 +270,7 @@ test.skipIf(!hasDom)('with textComments: a selection inside a question card or a
 
   // The library listens again: the next selection in the text opens the comment toolbar.
   await select(el, 'two, four and eight');
-  expect(toolbarNames()).toContain('Comment');
+  expect(toolbarNames()).toContain('评论');
 });
 
 test.skipIf(!hasDom)('readOnly still wins over textComments', async () => {

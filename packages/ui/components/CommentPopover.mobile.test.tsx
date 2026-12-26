@@ -86,7 +86,7 @@ describe('CommentPopover mobile composition', () => {
     expect(overlay).not.toBeNull();
     expect(dialog).not.toBeNull();
     expect(textarea).not.toBeNull();
-    expect(document.querySelector('button[title="Collapse"]')).toBeNull();
+    expect(document.querySelector('button[title="收起"]')).toBeNull();
     expect(document.body.textContent).not.toContain('⌘↵');
     expect(document.body.textContent).not.toContain('Ctrl+Enter');
     expectFocusOn(dialog, 'the comment dialog');
@@ -144,7 +144,7 @@ describe('CommentPopover mobile composition', () => {
     const textarea = document.querySelector<HTMLTextAreaElement>('[data-pn-mobile-editable]')!;
     await enterText(textarea, 'Keep this draft');
 
-    const backdrop = document.querySelector<HTMLButtonElement>('button[aria-label="Dismiss comment"]')!;
+    const backdrop = document.querySelector<HTMLButtonElement>('button[aria-label="关闭评论"]')!;
     await act(async () => backdrop.click());
     await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
     expect(document.querySelector('[data-comment-popover]')).toBeNull();

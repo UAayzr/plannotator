@@ -226,12 +226,12 @@ describe.if(hasDom)("review: the diff fails to load", () => {
     // The alert carries the reason only, never the form under it.
     const alert = document.querySelector("[data-review-load-error] [role='alert']");
     expect(alert?.querySelector("button, textarea")).toBeNull();
-    expect(document.activeElement?.textContent?.trim()).toBe("Retry");
+    expect(document.activeElement?.textContent?.trim()).toBe("重试");
   });
 
   test("Retry loads the diff and opens the review on the real files", async () => {
     await mountFailed([failing, serving(PATCH)]);
-    await act(async () => button("Retry").click());
+    await act(async () => button("重试").click());
     await waitFor(() => document.body.textContent?.includes("add-refund-flow") ?? false, "the review to load");
     expect(errorState()).toBeNull();
     expect(document.body.textContent).not.toContain(DEMO_PATH);
@@ -242,7 +242,7 @@ describe.if(hasDom)("review: the diff fails to load", () => {
     await mountFailed([failing], posted);
     saveAgentSwitchSettings({ switchTo: "build" });
     await typeNote("The diff broke; add dist/ to .gitignore");
-    await act(async () => button("Send Feedback").click());
+    await act(async () => button("发送反馈").click());
     await waitFor(() => decisions(posted).length === 1, "the feedback post");
     const [sent] = decisions(posted);
     expect(sent.path).toBe("/api/feedback");
@@ -261,7 +261,7 @@ describe.if(hasDom)("review: the diff fails to load", () => {
   test("after a 5xx, Close reaches the server with draftGeneration 0", async () => {
     const posted: Posted[] = [];
     await mountFailed([failing], posted);
-    await act(async () => button("Close review").click());
+    await act(async () => button("关闭审阅").click());
     await waitFor(() => decisions(posted).length === 1, "the exit post");
     expect(decisions(posted)[0].path).toBe("/api/exit");
     expect(new URLSearchParams(decisions(posted)[0].search).get("draftGeneration")).toBe("0");
@@ -269,25 +269,25 @@ describe.if(hasDom)("review: the diff fails to load", () => {
 
   test("an unreachable server offers Retry only", async () => {
     await mountFailed([unreachable]);
-    expect(findButton("Retry")).toBeDefined();
-    expect(findButton("Send Feedback")).toBeUndefined();
-    expect(findButton("Close review")).toBeUndefined();
+    expect(findButton("重试")).toBeDefined();
+    expect(findButton("发送反馈")).toBeUndefined();
+    expect(findButton("关闭审阅")).toBeUndefined();
   });
 
   test("a 404 (maybe another session on this port) offers Retry only", async () => {
     await mountFailed([notFound]);
-    expect(findButton("Retry")).toBeDefined();
-    expect(findButton("Send Feedback")).toBeUndefined();
-    expect(findButton("Close review")).toBeUndefined();
+    expect(findButton("重试")).toBeDefined();
+    expect(findButton("发送反馈")).toBeUndefined();
+    expect(findButton("关闭审阅")).toBeUndefined();
   });
 
   test("an already decided review says so", async () => {
     const posted: Posted[] = [];
     await mountFailed([failing], posted, alreadyDecided);
-    await act(async () => button("Close review").click());
+    await act(async () => button("关闭审阅").click());
     await waitFor(() => decisions(posted).length === 1, "the exit post");
-    await waitFor(() => /already decided/i.test(document.body.textContent ?? ""), "the decided message");
-    expect(document.body.textContent).not.toMatch(/may have stopped|isn't running/);
+    await waitFor(() => /已作出决定/.test(document.body.textContent ?? ""), "the decided message");
+    expect(document.body.textContent).not.toMatch(/未运行|无法连接/);
     expect(errorState()).not.toBeNull();
   });
 });

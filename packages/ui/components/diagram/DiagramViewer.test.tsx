@@ -458,7 +458,7 @@ describe.if(hasDom)('hover, click, compose', () => {
     expect(composer.textContent).toContain('node D');
     // The declaring line of D in the source is 2; the host's offset makes
     // it a document line.
-    expect(composer.textContent).toContain('line 12');
+    expect(composer.textContent).toContain('第 12 行');
     const textarea = q<HTMLTextAreaElement>('[data-diagram-composer] textarea');
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
@@ -489,7 +489,7 @@ describe.if(hasDom)('hover, click, compose', () => {
     await clickPart(nodeD());
     await waitFor(() => expect(host!.querySelector('[data-diagram-composer]')).not.toBeNull());
     await clickPart(q('[id$="-L_D_M_0"]'), true);
-    await waitFor(() => expect(q('[data-diagram-composer]').textContent).toContain('+1 more'));
+    await waitFor(() => expect(q('[data-diagram-composer]').textContent).toContain('另有 1 处'));
     const textarea = q<HTMLTextAreaElement>('[data-diagram-composer] textarea');
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(textarea, 'both');
@@ -505,7 +505,7 @@ describe.if(hasDom)('hover, click, compose', () => {
     await waitFor(() => expect(host!.querySelector('[data-diagram-composer]')).not.toBeNull());
     await clickPart(q('[id$="-L_D_M_0"]'), true);
     await settle();
-    expect(q('[data-diagram-composer]').textContent).not.toContain('more');
+    expect(q('[data-diagram-composer]').textContent).not.toContain('另有');
   });
 
   test('a 20 px press is a pan and never opens the composer; a 2 px one is a click; a plain click on the background closes the draft; Escape closes it too', async () => {
@@ -618,7 +618,7 @@ describe.if(hasDom)('the Source pane', () => {
     await waitFor(() => expect(renderCalls.length).toBe(rendersBefore + 1));
     expect(renderCalls[renderCalls.length - 1]).toContain('Q[Queued]');
 
-    const save = Array.from(host!.querySelectorAll<HTMLButtonElement>('[data-diagram-source-pane] button')).find((b) => b.textContent === 'Save')!;
+    const save = Array.from(host!.querySelectorAll<HTMLButtonElement>('[data-diagram-source-pane] button')).find((b) => b.textContent === '保存')!;
     await act(async () => {
       save.click();
     });
@@ -627,7 +627,7 @@ describe.if(hasDom)('the Source pane', () => {
 
     await type('flowchart LR\n  A --> B\n');
     await waitFor(() => expect(host!.querySelector('[data-diagram-draft-state]')).not.toBeNull());
-    const discard = Array.from(host!.querySelectorAll<HTMLButtonElement>('[data-diagram-source-pane] button')).find((b) => b.textContent === 'Discard')!;
+    const discard = Array.from(host!.querySelectorAll<HTMLButtonElement>('[data-diagram-source-pane] button')).find((b) => b.textContent === '丢弃')!;
     await act(async () => {
       discard.click();
     });
@@ -642,22 +642,22 @@ describe.if(hasDom)('the Source pane', () => {
     await waitFor(() => expect(host!.querySelector('[data-diagram-source-pane]')).not.toBeNull());
     await type(SOURCE + '  R --> Q\n');
     const buttons = () => Array.from(host!.querySelectorAll<HTMLButtonElement>('[data-diagram-source-pane] button'));
-    await waitFor(() => expect(buttons().find((b) => b.textContent === 'Save')!.disabled).toBe(false));
+    await waitFor(() => expect(buttons().find((b) => b.textContent === '保存')!.disabled).toBe(false));
     await act(async () => {
-      buttons().find((b) => b.textContent === 'Save')!.click();
+      buttons().find((b) => b.textContent === '保存')!.click();
     });
     await waitFor(() => expect(host!.querySelector('[data-diagram-reload-strip]')).not.toBeNull());
-    expect(buttons().find((b) => b.textContent === 'Save')!.disabled).toBe(true);
+    expect(buttons().find((b) => b.textContent === '保存')!.disabled).toBe(true);
     expect(editor().state.doc.toString()).toBe(SOURCE + '  R --> Q\n');
     await act(async () => {
-      buttons().find((b) => b.textContent === 'Reload')!.click();
+      buttons().find((b) => b.textContent === '重新加载')!.click();
     });
     await waitFor(() => expect(host!.querySelector('[data-diagram-reload-strip]')).toBeNull());
     // The dirty draft stays; the baseline moved, so Save is live again.
     expect(editor().state.doc.toString()).toBe(SOURCE + '  R --> Q\n');
-    expect(buttons().find((b) => b.textContent === 'Save')!.disabled).toBe(false);
+    expect(buttons().find((b) => b.textContent === '保存')!.disabled).toBe(false);
     await act(async () => {
-      buttons().find((b) => b.textContent === 'Discard')!.click();
+      buttons().find((b) => b.textContent === '丢弃')!.click();
     });
     await waitFor(() => expect(editor().state.doc.toString()).toBe(NEWER));
   });
@@ -666,8 +666,8 @@ describe.if(hasDom)('the Source pane', () => {
     const onSave = async (): Promise<SaveResult> => ({ status: 'ok' });
     await mount(viewer({ sourceOpen: true, onSave, readOnlySource: true }));
     await waitFor(() => expect(host!.querySelector('[data-diagram-source-pane]')).not.toBeNull());
-    expect(q('[data-diagram-source-pane]').textContent).toContain('Read only');
-    expect(Array.from(host!.querySelectorAll('[data-diagram-source-pane] button')).map((b) => b.textContent)).not.toContain('Save');
+    expect(q('[data-diagram-source-pane]').textContent).toContain('只读');
+    expect(Array.from(host!.querySelectorAll('[data-diagram-source-pane] button')).map((b) => b.textContent)).not.toContain('保存');
   });
 });
 

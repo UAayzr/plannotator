@@ -138,7 +138,7 @@ describeDom("annotate: config files as code", () => {
       versionInfo: { version: 2, totalVersions: 2, project: "demo" },
     });
     const badge = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.title === "Changes since you last reviewed this file",
+      (button) => button.title === "自你上次审阅此文件以来的更改",
     );
     expect(badge).toBeDefined();
     await act(async () => { badge!.click(); });

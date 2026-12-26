@@ -88,7 +88,7 @@ function link(c: HTMLElement, text: string): HTMLElement {
 const confirmText = (c: HTMLElement) => c.querySelector('[data-ref-card-confirm]')?.textContent ?? null;
 
 async function cancel(c: HTMLElement) {
-  const btn = [...c.querySelectorAll('[data-ref-card-confirm] button')].find((b) => b.textContent === 'Cancel') as HTMLButtonElement | undefined;
+  const btn = [...c.querySelectorAll('[data-ref-card-confirm] button')].find((b) => b.textContent === '取消') as HTMLButtonElement | undefined;
   await act(async () => btn?.click());
 }
 

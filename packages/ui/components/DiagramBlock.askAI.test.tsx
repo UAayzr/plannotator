@@ -249,7 +249,7 @@ describe.if(hasDom)('DiagramBlock: Ask AI from a diagram comment', () => {
       askButton(host!)!.click();
     });
     const composer = host!.querySelector('[data-diagram-composer]')!;
-    const comment = [...composer.querySelectorAll('button')].find((b) => b.textContent === 'Comment')!;
+    const comment = [...composer.querySelectorAll('button')].find((b) => b.textContent === '评论')!;
     expect(comment.disabled).toBe(true);
     await act(async () => {
       composer.querySelector('textarea')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));

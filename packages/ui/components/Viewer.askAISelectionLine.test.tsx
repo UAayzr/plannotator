@@ -117,7 +117,7 @@ async function ask(question: string): Promise<void> {
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   });
   const button = [...document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')]
-    .find((b) => b.textContent?.trim() === 'Ask AI');
+    .find((b) => b.textContent?.trim() === '询问 AI');
   if (!button) throw new Error('Ask AI button missing');
   await act(async () => { button.click(); });
   await settle();

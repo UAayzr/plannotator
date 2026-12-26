@@ -94,14 +94,14 @@ describe('Call Flow raw output', () => {
     const [added, removed] = getCallFlowRawLines('+ newCall()\n- oldCall()');
     expect(added && annotationTargetForCallFlowRawLine(added)).toEqual({
       treePath: 'raw:1',
-      entry: 'Raw CallDiff output',
+      entry: 'CallDiff 原始输出',
       label: '+ newCall()',
       rawLine: 1,
       side: 'new',
     });
     expect(removed && annotationTargetForCallFlowRawLine(removed)).toEqual({
       treePath: 'raw:2',
-      entry: 'Raw CallDiff output',
+      entry: 'CallDiff 原始输出',
       label: '- oldCall()',
       rawLine: 2,
       side: 'old',

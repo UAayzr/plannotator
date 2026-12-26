@@ -115,26 +115,26 @@ describe.if(hasDom)('ImageLightbox: the light version (plan review and annotate)
     await act(async () => root.render(<ImageLightbox src={IMAGES[1]!.src} alt="" images={IMAGES} onClose={() => {}} singleKeys={() => on} />));
     await act(async () => { press('['); });
     await act(async () => { press(']'); });
-    expect(count(host)).toBe('2 of 3');
+    expect(count(host)).toBe('2 / 3');
     await act(async () => { press('ArrowRight'); });
-    expect(count(host)).toBe('3 of 3');
+    expect(count(host)).toBe('3 / 3');
     on = true;
     await act(async () => { press('['); });
-    expect(count(host)).toBe('2 of 3');
+    expect(count(host)).toBe('2 / 3');
   });
 
   test('opens on the clicked image with its section; ← → step and stop at the ends with a note; keys never reach the page', async () => {
     const host = await mountStepping(IMAGES[1]!.src, () => {});
     const seen = behindTheLightbox();
-    expect(count(host)).toBe('2 of 3');
+    expect(count(host)).toBe('2 / 3');
     expect(host.querySelector('[data-lightbox-pill]')!.textContent).toContain('b.png');
     await act(async () => { press('ArrowRight'); });
-    expect(count(host)).toBe('3 of 3');
+    expect(count(host)).toBe('3 / 3');
     await act(async () => { press('ArrowRight'); });
-    expect(count(host)).toBe('3 of 3');
-    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('This is the last one');
+    expect(count(host)).toBe('3 / 3');
+    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('这是最后一张');
     await act(async () => { press('['); });
-    expect(count(host)).toBe('2 of 3');
+    expect(count(host)).toBe('2 / 3');
     expect(seen).toEqual([]);
     // No pen and no comment box.
     expect(host.querySelector('textarea')).toBeNull();
@@ -149,10 +149,10 @@ describe.if(hasDom)('ImageLightbox: the light version (plan review and annotate)
     expect(grid.querySelectorAll('[role="row"]')).toHaveLength(2);
     expect(grid.querySelector('[aria-selected="true"]')!.getAttribute('data-peek-item')).toBe('0');
     await act(async () => { press('ArrowDown'); });
-    expect(count(host)).toBe('1 of 3');
+    expect(count(host)).toBe('1 / 3');
     await act(async () => { press('Enter'); });
     expect(host.querySelector('[role="grid"]')).toBeNull();
-    expect(count(host)).toBe('3 of 3');
+    expect(count(host)).toBe('3 / 3');
     expectFocusOn(pill, 'the count pill');
     await act(async () => pill.click());
     await act(async () => { press('Escape'); });
@@ -175,11 +175,11 @@ describe.if(hasDom)('ImageLightbox: the light version (plan review and annotate)
     await draw([a, b, m]);
     const drawn = shown();
     await draw([c, a, b, m]);
-    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '3 of 4']);
+    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '3 / 4']);
     await draw([b, m]);
-    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '1 of 2']);
+    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '1 / 2']);
     await draw([m, a, b]);
-    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '3 of 3']);
+    expect([shown().getAttribute('src'), count(host)]).toEqual([b.src, '3 / 3']);
     // The one open leaves: it stays, between the neighbours it had.
     await draw([m, a]);
     expect(shown().getAttribute('src')).toBe(b.src);
@@ -187,9 +187,9 @@ describe.if(hasDom)('ImageLightbox: the light version (plan review and annotate)
     await draw([c, m, a]);
     expect(shown()).toBe(drawn);
     await act(async () => { press('ArrowRight'); });
-    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('This is the last one');
+    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('这是最后一张');
     await act(async () => { press('ArrowLeft'); });
-    expect([shown().getAttribute('src'), count(host)]).toEqual([a.src, '3 of 3']);
+    expect([shown().getAttribute('src'), count(host)]).toEqual([a.src, '3 / 3']);
     await draw([]);
     expect(shown().getAttribute('src')).toBe(a.src);
   });
@@ -249,7 +249,7 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
   test('each picture is called by its name, not the last segment of its URL', async () => {
     const { host } = await mountNamed(() => {});
     const dialog = host.querySelector('[data-image-lightbox]')!;
-    expect(dialog.getAttribute('aria-label')).toBe('A · Gmail-style ⋯, image 1 of 2');
+    expect(dialog.getAttribute('aria-label')).toBe('A · Gmail-style ⋯, image 1 / 2');
     expect(host.querySelector('[data-lightbox-pill]')!.textContent).toContain('A · Gmail-style ⋯');
     expect(lightboxModule!.lightboxImageName({ src: '/x/image?src=a', alt: 'Option A' })).toBe('image');
   });
@@ -280,7 +280,7 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
     expect(lightboxImageName({ src: 'https://host.test/p/a.png', alt: 'x' })).toBe('a.png');
     expect(lightboxImageName({ src: 'https://host.test/p/a.png', alt: 'x', writtenSrc: 'https://host.test/p/a.png' })).toBe('a.png');
     expect(lightboxImageName({ src: '/api/image?path=/abs/20261130123456789.png', alt: 'x' })).toBe('20261130123456789.png');
-    expect(lightboxImageName({ src: 'data:image/png;base64,iVBORw0KGgo=', alt: '' })).toBe('Image');
+    expect(lightboxImageName({ src: 'data:image/png;base64,iVBORw0KGgo=', alt: '' })).toBe('图片');
   });
 
   test('the header and the peek call a hashed picture by its written file name', async () => {
@@ -297,7 +297,7 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
       root.render(<ImageLightbox src={images[0]!.src} alt={images[0]!.alt} images={images} onClose={() => {}} />);
     });
     cleanups.push(() => root.unmount());
-    expect(host.querySelector('[data-image-lightbox]')!.getAttribute('aria-label')).toBe('one.png, image 1 of 2');
+    expect(host.querySelector('[data-image-lightbox]')!.getAttribute('aria-label')).toBe('one.png, image 1 / 2');
     expect(host.querySelector('[data-lightbox-pill]')!.textContent).toContain('one.png');
     expect(host.textContent).not.toContain(HASH);
   });
@@ -319,10 +319,10 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
       cleanups.push(() => root.unmount());
       return host.querySelector('[data-image-lightbox]')!.getAttribute('aria-label');
     };
-    expect(await open(1)).toBe('B · Strip right, image 2 of 3');
-    expect(await open()).toBe('A · Strip left, image 1 of 3');
+    expect(await open(1)).toBe('B · Strip right, image 2 / 3');
+    expect(await open()).toBe('A · Strip left, image 1 / 3');
     // A place that is not that picture is not taken at its word.
-    expect(await open(2)).toBe('A · Strip left, image 1 of 3');
+    expect(await open(2)).toBe('A · Strip left, image 1 / 3');
   });
 
   test('a finger steps to the next picture and stops at the last; a drag down at Fit closes', async () => {
@@ -330,11 +330,11 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
     const { host, area } = await mountNamed(() => closed++);
     const count = () => host.querySelector('[data-lightbox-count]')!.textContent;
     await finger(area, -200, 0);
-    expect(count()).toBe('2 of 2');
-    expect(host.querySelector('[data-image-lightbox]')!.getAttribute('aria-label')).toBe('B · Quiet hover menu, image 2 of 2');
+    expect(count()).toBe('2 / 2');
+    expect(host.querySelector('[data-image-lightbox]')!.getAttribute('aria-label')).toBe('B · Quiet hover menu, image 2 / 2');
     await finger(area, -200, 0);
-    expect(count()).toBe('2 of 2');
-    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('This is the last one');
+    expect(count()).toBe('2 / 2');
+    expect(host.querySelector('[data-lightbox-end-note]')!.textContent).toBe('这是最后一张');
     await finger(area, 0, 220);
     expect(closed).toBe(1);
   });
@@ -364,11 +364,11 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
     };
     await flick();
     // Still sliding: nothing stepped yet.
-    expect(count()).toBe('1 of 3');
+    expect(count()).toBe('1 / 3');
     await flick();
-    expect(count()).toBe('2 of 3');
+    expect(count()).toBe('2 / 3');
     await wait(260);
-    expect(count()).toBe('3 of 3');
+    expect(count()).toBe('3 / 3');
   });
 
   test('one picture alone: a drag down still closes; a sideways drag is the picture\'s own', async () => {
@@ -386,7 +386,7 @@ describe.if(hasDom)('ImageLightbox: names and the swipe', () => {
     const { host, area } = await mountNamed(() => closed++, false);
     await finger(area, -200, 0);
     await finger(area, 0, 220);
-    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('1 of 2');
+    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('1 / 2');
     expect(closed).toBe(0);
   });
 });
@@ -520,8 +520,8 @@ describe.if(hasDom)('ImageLightbox: zoom (#2067)', () => {
     expect(next.img).not.toBe(img);
     expect(view(next.img).scale).toBe(0.44);
     expect(next.stage.getAttribute('data-lightbox-stage')).toBe('fit');
-    expect(await pressFit(host)).toBe('Actual size');
-    expect(await pressFit(host)).toBe('Fit');
+    expect(await pressFit(host)).toBe('实际大小');
+    expect(await pressFit(host)).toBe('适应窗口');
   });
 
   test('a double click toggles Fit and twice Fit at the point; two fingers pinch', async () => {
@@ -613,12 +613,12 @@ describe.if(hasDom)('ImageLightbox: zoom (#2067)', () => {
     expect(seen).toEqual([]);
     // ← → are still stepping, and focus stays on the new image's stage.
     await act(async () => { press('ArrowRight'); });
-    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('2 of 3');
+    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('2 / 3');
     const next = host.querySelector<HTMLElement>('[data-lightbox-stage]')!;
     expect(next).not.toBe(stage);
     expectFocusOn(next, "the new image's stage");
     await act(async () => { press(']'); });
-    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('3 of 3');
+    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('3 / 3');
   });
 
   test('the single overlay\'s focused stage takes ← → as sideways scrolling', async () => {
@@ -678,7 +678,7 @@ describe.if(hasDom)('ImageLightbox: zoom (#2067)', () => {
     const first = await loadImage(host);
     await wheel(first.stage, -100, { ctrlKey: true });
     await act(async () => { press('ArrowRight'); });
-    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('2 of 2');
+    expect(host.querySelector('[data-lightbox-count]')!.textContent).toBe('2 / 2');
     expect(zoomText(host)).toBeNull();
     const second = await loadImage(host);
     expect(view(second.img).scale).toBe(0.44);

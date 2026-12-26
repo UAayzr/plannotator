@@ -128,11 +128,11 @@ describe.if(hasDom)("plan look: the one-time move to Clean", () => {
     await mountApp();
 
     expect(dialog()?.getAttribute("data-plan-look-prompt")).toBe("moved");
-    expect(option("Clean").getAttribute("aria-pressed")).toBe("true");
+    expect(option("简洁").getAttribute("aria-pressed")).toBe("true");
     expect(memory.get(GRID_KEY)).toBe("false");
 
     const continueButton = Array.from(dialog()!.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim() === "Continue");
+      .find((button) => button.textContent?.trim() === "继续");
     if (!continueButton) throw new Error("Continue did not render");
     await act(async () => continueButton.click());
     expect(dialog()).toBeNull();
@@ -162,7 +162,7 @@ describe.if(hasDom)("plan look: the one-time move to Clean", () => {
     memory.set(V1_KEY, "true");
     memory.set(GRID_KEY, "true");
     await mountApp();
-    await act(async () => option("Grid").click());
+    await act(async () => option("网格").click());
     await pressEscape();
     expect(memory.get(GRID_KEY)).toBe("true");
     expect(memory.get(V2_KEY)).toBe("resolved");
@@ -173,7 +173,7 @@ describe.if(hasDom)("plan look: the one-time move to Clean", () => {
     memory.set(GRID_KEY, "true");
     await mountApp();
     expect(dialog()?.getAttribute("data-plan-look-prompt")).toBe("moved");
-    expect(option("Clean").getAttribute("aria-pressed")).toBe("true");
+    expect(option("简洁").getAttribute("aria-pressed")).toBe("true");
 
     // The other tab: Grid + Continue.
     memory.set(GRID_KEY, "true");

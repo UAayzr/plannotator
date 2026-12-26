@@ -5,7 +5,7 @@ import type { EditorMode, InputMethod } from '../types';
 import { AnnotationToolstrip } from './AnnotationToolstrip';
 
 const hasDom = typeof document !== 'undefined';
-const remainingLabels = ['Select', 'Pinpoint', 'Markup', 'Comment', 'Redline'] as const;
+const remainingLabels = ['选择', '定位', '批注', '评论', '删改'] as const;
 
 let host: HTMLElement | null = null;
 let root: Root | null = null;
@@ -60,26 +60,26 @@ describe.if(hasDom)('AnnotationToolstrip Quick Label seam', () => {
   test('includes Label by default', async () => {
     await mount();
 
-    expect(buttonFor('Label')).not.toBeNull();
+    expect(buttonFor('快捷标签')).not.toBeNull();
     for (const label of remainingLabels) expect(buttonFor(label)).not.toBeNull();
   });
 
   test('omits only Label while every remaining control stays operative', async () => {
     await mount(true);
 
-    expect(buttonFor('Label')).toBeNull();
+    expect(buttonFor('快捷标签')).toBeNull();
     for (const label of remainingLabels) expect(buttonFor(label)).not.toBeNull();
 
-    await press('Pinpoint');
-    expect(buttonFor('Select')?.getAttribute('aria-pressed')).toBe('false');
-    await press('Select');
-    expect(buttonFor('Pinpoint')?.getAttribute('aria-pressed')).toBe('false');
+    await press('定位');
+    expect(buttonFor('选择')?.getAttribute('aria-pressed')).toBe('false');
+    await press('选择');
+    expect(buttonFor('定位')?.getAttribute('aria-pressed')).toBe('false');
 
-    await press('Comment');
-    expect(buttonFor('Markup')?.getAttribute('aria-pressed')).toBe('false');
-    await press('Redline');
-    expect(buttonFor('Comment')?.getAttribute('aria-pressed')).toBe('false');
-    await press('Markup');
-    expect(buttonFor('Redline')?.getAttribute('aria-pressed')).toBe('false');
+    await press('评论');
+    expect(buttonFor('批注')?.getAttribute('aria-pressed')).toBe('false');
+    await press('删改');
+    expect(buttonFor('评论')?.getAttribute('aria-pressed')).toBe('false');
+    await press('批注');
+    expect(buttonFor('删改')?.getAttribute('aria-pressed')).toBe('false');
   });
 });

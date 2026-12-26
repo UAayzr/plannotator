@@ -96,7 +96,7 @@ describe.skipIf(!hasDom)("a question's pictures above its choices", () => {
   test('a caption brings its picture up once it has loaded, in the same frame; the pick and the note are kept', async () => {
     const el = mount(OWNER);
     act(() => el.querySelector<HTMLInputElement>('input[type="radio"]')!.click());
-    act(() => [...el.querySelectorAll('button')].find((b) => b.textContent === 'Add note')?.click());
+    act(() => [...el.querySelectorAll('button')].find((b) => b.textContent === '添加备注')?.click());
     const note = el.querySelector('[data-question-note-label]')!.parentElement!.querySelector('textarea')!;
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(note, 'Charlie Dunn wants .ogg too');

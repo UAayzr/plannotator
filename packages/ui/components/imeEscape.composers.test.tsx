@@ -59,20 +59,20 @@ interface Box {
 const BOXES: Array<[string, () => Promise<Box>]> = [
   ['the annotation panel: editing a comment', async () => {
     await render(<AnnotationPanel isOpen blocks={[]} annotations={[NOTE]} selectedId={null} onSelect={() => {}} onDelete={() => {}} onEdit={() => {}} mentionSource={PEOPLE} />);
-    await act(async () => must<HTMLButtonElement>('button[title="Edit annotation"]').click());
+    await act(async () => must<HTMLButtonElement>('button[title="编辑批注"]').click());
     await typeInto(must('[data-annotation-id] textarea'), 'ping 日本');
     return { field: () => document.querySelector('[data-annotation-id] textarea'), escaped: () => !document.querySelector('[data-annotation-id] textarea') };
   }],
   ['the annotation panel: editing a comment with the @ list open', async () => {
     await render(<AnnotationPanel isOpen blocks={[]} annotations={[NOTE]} selectedId={null} onSelect={() => {}} onDelete={() => {}} onEdit={() => {}} mentionSource={PEOPLE} />);
-    await act(async () => must<HTMLButtonElement>('button[title="Edit annotation"]').click());
+    await act(async () => must<HTMLButtonElement>('button[title="编辑批注"]').click());
     await typeInto(must('[data-annotation-id] textarea'), 'ping @mar');
     expect(document.querySelector('[data-mention-picker]')).not.toBeNull();
     return { field: () => document.querySelector('[data-annotation-id] textarea'), escaped: () => !document.querySelector('[data-mention-picker]') };
   }],
   ['the annotation panel: editing a code comment', async () => {
     await render(<AnnotationPanel isOpen blocks={[]} annotations={[]} codeAnnotations={[CODE_NOTE]} selectedId={null} onSelect={() => {}} onDelete={() => {}} onEditCodeAnnotation={() => {}} />);
-    await act(async () => must<HTMLButtonElement>('[data-annotation-id="c1"] button[title="Edit annotation"]').click());
+    await act(async () => must<HTMLButtonElement>('[data-annotation-id="c1"] button[title="编辑批注"]').click());
     await typeInto(must('[data-annotation-id="c1"] textarea'), 'old remark 日本');
     return { field: () => document.querySelector('[data-annotation-id="c1"] textarea'), escaped: () => !document.querySelector('[data-annotation-id="c1"] textarea') };
   }],
@@ -134,14 +134,14 @@ const ENTER_BOXES: Array<[string, () => Promise<EnterBox>]> = [
   ['the identity in Settings', async () => {
     const renamed: string[] = [];
     await render(<Settings taterMode={false} onTaterModeChange={() => {}} mode="plan" externalOpen onIdentityChange={(_old, next) => renamed.push(next)} />);
-    const field = must<HTMLInputElement>('input[placeholder="Enter your name..."]');
+    const field = must<HTMLInputElement>('input[placeholder="输入你的名字…"]');
     await act(async () => field.focus());
     await typeInto(field as unknown as HTMLTextAreaElement, '山田');
     return { field: () => field, done: () => renamed.includes('山田') };
   }],
   ['a directory added in Settings', async () => {
     await render(<Settings taterMode={false} onTaterModeChange={() => {}} mode="plan" externalOpen />);
-    await act(async () => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Files')!.click());
+    await act(async () => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === '文件')!.click());
     const browser = must<HTMLButtonElement>('button[role="switch"]');
     if (browser.getAttribute('aria-checked') !== 'true') await act(async () => browser.click());
     const field = must<HTMLInputElement>('input[placeholder="/path/to/directory"]');
@@ -152,7 +152,7 @@ const ENTER_BOXES: Array<[string, () => Promise<EnterBox>]> = [
     let added = 0;
     await render(<AttachmentsButton images={[]} onAdd={() => { added++; }} onRemove={() => {}} />);
     await act(async () => must<HTMLButtonElement>('button').click());
-    const field = must<HTMLInputElement>('input[placeholder="Paste path or URL..."]');
+    const field = must<HTMLInputElement>('input[placeholder="粘贴路径或 URL…"]');
     await typeInto(field as unknown as HTMLTextAreaElement, '/work/画像.png');
     return { field: () => field, done: () => added > 0 };
   }],

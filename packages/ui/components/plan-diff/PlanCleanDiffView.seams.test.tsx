@@ -83,7 +83,7 @@ describe.if(hasDom)('PlanCleanDiffView seams (DOM)', () => {
     );
     // Intro (1), modified block (new 3–7 over old 3–5): what diffLines paired.
     expect(labels[0]).toEqual(['1']);
-    expect(labels.some((l) => l.some((line) => line?.startsWith('old ')))).toBe(true);
+    expect(labels.some((l) => l.some((line) => line?.startsWith('旧 ')))).toBe(true);
     const gutter = el.querySelector('[data-plan-diff-gutter]')!;
     expect(gutter.getAttribute('aria-hidden')).toBe('true');
     // Excluded from annotation quotes and never selectable.
@@ -95,7 +95,7 @@ describe.if(hasDom)('PlanCleanDiffView seams (DOM)', () => {
     const { blocks } = computePlanDiff('Keep.\n\nDrop me.\n', 'Keep.\n');
     const el = await render(<PlanCleanDiffView blocks={blocks} lineGutter />);
     const texts = Array.from(el.querySelectorAll('[data-plan-diff-gutter]')).map((g) => g.textContent);
-    expect(texts).toContain('old 3');
+    expect(texts).toContain('旧 3');
   });
 
   test('foldUnchanged hides long unchanged runs behind a row that expands in place', async () => {
@@ -104,9 +104,9 @@ describe.if(hasDom)('PlanCleanDiffView seams (DOM)', () => {
     const row = el.querySelector<HTMLButtonElement>('[data-plan-diff-fold]')!;
     expect(row).not.toBeNull();
     expect(row.getAttribute('aria-expanded')).toBe('false');
-    expect(row.textContent).toContain('unchanged sections');
+    expect(row.textContent).toContain('未改动章节');
     expect(row.textContent).toContain('Section 1 · Section 2 · Section 3');
-    expect(row.textContent).toContain('Show');
+    expect(row.textContent).toContain('显示');
     expect(el.textContent).not.toContain('Text 1.');
     // Context next to the change stays visible.
     expect(el.textContent).toContain('Text 5.');
@@ -115,7 +115,7 @@ describe.if(hasDom)('PlanCleanDiffView seams (DOM)', () => {
     expect(el.textContent).toContain('Text 1.');
     const hide = el.querySelector<HTMLButtonElement>('[data-plan-diff-fold]')!;
     expect(hide.getAttribute('aria-expanded')).toBe('true');
-    expect(hide.textContent).toMatch(/^Hide \d+ unchanged sections$/);
+    expect(hide.textContent).toMatch(/^隐藏 \d+ 个未改动章节$/);
 
     await act(async () => hide.click());
     expect(el.textContent).not.toContain('Text 1.');

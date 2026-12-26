@@ -27,16 +27,16 @@ function render(props: Partial<React.ComponentProps<typeof AnnotationToolstrip>>
 describe.if(hasDom)('AnnotationToolstrip', () => {
   test('by default it has Select, Pinpoint and the action modes', () => {
     const words = render({});
-    expect(words).toContain('Select');
-    expect(words).toContain('Pinpoint');
-    expect(words).toContain('Comment');
+    expect(words).toContain('选择');
+    expect(words).toContain('定位');
+    expect(words).toContain('评论');
   });
 
   test('hideActionModes leaves only Select and Pinpoint', () => {
     const words = render({ hideActionModes: true });
-    expect(words).toContain('Select');
-    expect(words).toContain('Pinpoint');
-    expect(words).not.toContain('Comment');
-    expect(words).not.toContain('Markup');
+    expect(words).toContain('选择');
+    expect(words).toContain('定位');
+    expect(words).not.toContain('评论');
+    expect(words).not.toContain('批注');
   });
 });

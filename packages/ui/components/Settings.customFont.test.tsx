@@ -25,14 +25,14 @@ async function openEditorTab(): Promise<void> {
     );
   });
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-    .find((button) => button.textContent?.trim() === 'Reviews');
+    .find((button) => button.textContent?.trim() === '审阅');
   if (!tab) throw new Error('review display tab did not render');
   await act(async () => tab.click());
 }
 
 function fontSelect(): HTMLSelectElement {
   const select = Array.from(document.querySelectorAll<HTMLSelectElement>('select'))
-    .find((el) => Array.from(el.options).some((opt) => opt.textContent === 'Custom…'));
+    .find((el) => Array.from(el.options).some((opt) => opt.textContent === '自定义…'));
   if (!select) throw new Error('code font select not found');
   return select;
 }

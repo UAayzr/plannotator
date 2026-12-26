@@ -102,7 +102,7 @@ describe.if(hasDom)('the agent-gone notice', () => {
     });
     await settle();
     expect(written).toEqual([feedback]);
-    expect(copy.textContent).toBe('Copied');
+    expect(copy.textContent).toBe('已复制');
   });
 
   test("a refused Send's reason: gone, away and no session each say their own; anything else keeps the page's usual reason", () => {

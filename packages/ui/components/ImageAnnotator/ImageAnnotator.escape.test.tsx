@@ -75,8 +75,8 @@ const clickOutside = () => act(async () => backdrop().dispatchEvent(new MouseEve
 
 test.skipIf(!hasDom)('by default (plan review) Escape accepts the drawing, under the hint that says so', async () => {
   const events = await open();
-  expect(host!.querySelector('[data-pn-image-annotator-hint]')!.textContent).toBe('Press Esc or Enter or click outside to accept');
-  expect(host!.querySelector('[data-pn-image-annotator-toolbar] button[title^="Save"]')!.getAttribute('title')).toBe('Save (Esc)');
+  expect(host!.querySelector('[data-pn-image-annotator-hint]')!.textContent).toBe('按 Esc 或 Enter 或点击外部以接受');
+  expect(host!.querySelector('[data-pn-image-annotator-toolbar] button[title^="保存"]')!.getAttribute('title')).toBe('保存 (Esc)');
   await draw();
   await press('Escape');
   expect(events).toEqual(['accept:drawn', 'close']);
@@ -93,7 +93,7 @@ test.skipIf(!hasDom)('with escapeCancels, Escape closes and accepts nothing; Ent
   const events = await open({ escapeCancels: true, hint: 'Enter or ✓ adds to your reply · Esc cancels' });
   expect(host!.querySelector('[data-pn-image-annotator-hint]')!.textContent).toBe('Enter or ✓ adds to your reply · Esc cancels');
   // The ✓ no longer names Escape, which now cancels.
-  expect(host!.querySelector('[data-pn-image-annotator-toolbar] button[title^="Save"]')!.getAttribute('title')).toBe('Save (Enter)');
+  expect(host!.querySelector('[data-pn-image-annotator-toolbar] button[title^="保存"]')!.getAttribute('title')).toBe('保存 (Enter)');
   await draw();
   await press('Escape');
   expect(events).toEqual(['close']);

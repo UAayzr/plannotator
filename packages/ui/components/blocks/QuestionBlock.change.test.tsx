@@ -184,7 +184,7 @@ describe('the Versions card', () => {
   test.skipIf(!hasDom)('the Where with a pin and See it (the place picture, with its Source); the Shows chip moves there', async () => {
     const el = await mount(<Harness markdown={AGENT_LINE} />);
     const where = el.querySelector('[data-question-part="where"]')!;
-    expect(text(where)).toBe('Where: The rules Claude follows when you press Review with agent.See it: The rules, the line circled · packages/server/claude-review.ts:180');
+    expect(text(where)).toBe('Where: The rules Claude follows when you press Review with agent.查看: The rules, the line circled · packages/server/claude-review.ts:180');
     expect(where.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('[data-question-shows]')).toBeNull();
     // The fieldset is described by the place.
@@ -236,7 +236,7 @@ describe('the Versions card', () => {
     expect([...groups[1]!.querySelectorAll('[data-question-change-now] del.qc-del')].map(text)).toEqual(['The']);
     expect([...groups[1]!.querySelectorAll('[data-question-change-after] ins.qc-ins')].map(text)).toEqual(['You are viewing the']);
     expect(groups[1]!.querySelector('.qc-grid')!.getAttribute('aria-hidden')).toBe('true');
-    expect(srText(groups[1]!)).toBe('Where: After you press Open the version it sent. Now: The version Claude Code sent at 5:40 PM. Open the file as it is now. After: You are viewing the version Claude Code sent at 5:40 PM. Open the file as it is now. Removed: “The”. Added: “You are viewing the”.');
+    expect(srText(groups[1]!)).toBe('Where: After you press Open the version it sent. Now: The version Claude Code sent at 5:40 PM. Open the file as it is now. 之后: You are viewing the version Claude Code sent at 5:40 PM. Open the file as it is now. Removed: “The”. Added: “You are viewing the”.');
     // A link in the words shows as one, never as a live link.
     expect(groups[1]!.querySelector('a')).toBeNull();
     expect(text(groups[1]!.querySelector('.qc-link'))).toBe('Open the file as it is now');
@@ -245,9 +245,9 @@ describe('the Versions card', () => {
   test.skipIf(!hasDom)('an alt that starts with its side\'s name (Before, After, Now: …) shows the label once, never a stray comma', async () => {
     const md = (before: string, after: string) => `:::question\nShip the shorter header?\n\nWhere: the header at the top of every thread\nBefore:\n![${before}](before.png)\nAfter:\n![${after}](after.png)\n\n- [ ] Yes\n- [ ] Not yet\n:::`;
     const captions = async (before: string, after: string) => [...(await mount(<Harness markdown={md(before, after)} />)).querySelectorAll('figcaption')].map(text);
-    expect(await captions('Before, header', 'After, header')).toEqual(['Now · header', 'After · header']);
-    expect(await captions('Now: the row jumps', 'After — the row stays')).toEqual(['Now · the row jumps', 'After · the row stays']);
-    expect(await captions('Old', 'Afterglow')).toEqual(['Now · Old', 'After · Afterglow']);
+    expect(await captions('Before, header', 'After, header')).toEqual(['当前 · header', '之后 · header']);
+    expect(await captions('Now: the row jumps', 'After — the row stays')).toEqual(['当前 · the row jumps', '之后 · the row stays']);
+    expect(await captions('Old', 'Afterglow')).toEqual(['当前 · Old', '之后 · Afterglow']);
   });
 
   test.skipIf(!hasDom)('pick any: each choice\'s own Now and After pictures sit under its row, outside its label; a picture opens and never picks', async () => {
@@ -257,11 +257,11 @@ describe('the Versions card', () => {
     expect(rows).toHaveLength(2);
     const pictures = rows[0]!.querySelector('[data-question-choice-pictures]')!;
     expect(pictures.closest('label')).toBeNull();
-    expect([...pictures.querySelectorAll('figcaption')].map(text)).toEqual(['Now', 'After']);
+    expect([...pictures.querySelectorAll('figcaption')].map(text)).toEqual(['当前', '之后']);
     // Each picture button is told apart by its choice.
     const open = [...pictures.querySelectorAll<HTMLButtonElement>('button')];
-    expect(open.map((b) => b.getAttribute('aria-label'))).toEqual(['Open the picture: Now, Tags on dark themes', 'Open the picture: After, Tags on dark themes']);
-    expect([...rows[1]!.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Open the picture: Now, Links in Dracula', 'Open the picture: After, Links in Dracula']);
+    expect(open.map((b) => b.getAttribute('aria-label'))).toEqual(['Open the picture: 当前, Tags on dark themes', 'Open the picture: 之后, Tags on dark themes']);
+    expect([...rows[1]!.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Open the picture: 当前, Links in Dracula', 'Open the picture: 之后, Links in Dracula']);
     await act(async () => open[1]!.click());
     expect(opened[0]![0]).toContain('tags-after.png');
     expect(answer()).toBeUndefined();
@@ -322,7 +322,7 @@ Before: we used cron, which missed runs.
 
   test.skipIf(!hasDom)('a Source with no place picture to open shows as written under the Where', async () => {
     const el = await mount(<Harness opens={false} markdown={AGENT_LINE} />);
-    expect(text(el.querySelector('[data-question-change-source]'))).toBe('Source: packages/server/claude-review.ts:180');
+    expect(text(el.querySelector('[data-question-change-source]'))).toBe('来源：packages/server/claude-review.ts:180');
   });
 });
 
@@ -342,7 +342,7 @@ describe('a before and after in two pictures', () => {
     );
     const names = (url: string | undefined) => (url ? decodeURIComponent(/name=([^;]+)/.exec(url)![1]!) : undefined);
     const press = async (label: string) => act(async () => el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
-    await press('Open the picture: Now, The header today');
+    await press('Open the picture: 当前, The header today');
     expect(handed!.index).toBe(0);
     expect(handed!.steps.slice(0, 3).map((s) => [s.where, s.choice, names(s.before), names(s.url)])).toEqual([
       ['Homepage, the header', -1, 'a.png', 'b.png'],
@@ -351,7 +351,7 @@ describe('a before and after in two pictures', () => {
     ]);
     expect(handed!.steps.slice(3).map((s) => names(s.url))).toEqual(['e.png', 'f.png']);
     expect(handed!.labels).toEqual(['Only on phones', 'No']);
-    await press('Open the picture: After, Only on phones');
+    await press('Open the picture: 之后, Only on phones');
     expect(handed!.index).toBe(2);
     // Without such a host a picture opens on its own, as before.
     expect(opened).toEqual([]);
@@ -423,10 +423,10 @@ ${list(20, -1)}
     const after = () => el.querySelector('[data-question-change-after]')!;
     expect(after().querySelectorAll('.qc-line')).toHaveLength(12);
     const more = el.querySelector<HTMLButtonElement>('[data-question-change-more]')!;
-    expect(text(more)).toBe('Show more');
+    expect(text(more)).toBe('显示更多');
     await act(async () => more.click());
     expect(after().querySelectorAll('.qc-line')).toHaveLength(20);
-    expect(text(more)).toBe('Show less');
+    expect(text(more)).toBe('收起');
     // The screen reader hears every line either way.
     expect(srText(el.querySelector('[data-question-change-group]')!)).toContain('Rule 20.');
   });
@@ -472,7 +472,7 @@ After: Folder shared.
 :::`} />);
     const groups = [...el.querySelectorAll('[data-question-change-group]')];
     expect(groups.map((g) => text(g.querySelector('[data-question-part="where"]')))).toEqual(['Where: The Shared page, under its title, when nothing is shared yet', 'Where: The toast after a folder is shared']);
-    expect(groups.map((g) => text(g.querySelector('.qc-k')))).toEqual(['New', 'New']);
+    expect(groups.map((g) => text(g.querySelector('.qc-k')))).toEqual(['新增', '新增']);
     expect(el.querySelectorAll('[data-question-change-after] .qc-dim')).toHaveLength(0);
   });
 });

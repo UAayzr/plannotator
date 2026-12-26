@@ -130,7 +130,7 @@ describe.if(hasDom)('canonical semantic target graph', () => {
 
     expect(targetByKey(targets, 'intro:block').element.textContent).toContain('Alpha');
     expect(targetByKey(targets, 'intro:block').element.textContent).not.toContain('1.');
-    expect(targetByKey(targets, 'intro:inline:0').label).toContain('bold');
+    expect(targetByKey(targets, 'intro:inline:0').label).toContain('粗体');
     expect(targetByKey(targets, 'matrix:table').kind).toBe('table');
     expect(targetByKey(targets, 'matrix:cell:2:1').element.textContent).toBe('C2');
     expect(targetByKey(targets, 'code:code').kind).toBe('code');

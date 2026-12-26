@@ -75,54 +75,54 @@ describe('shortcuts', () => {
     const reviewSections = listRegistryShortcutSections(reviewSettingsShortcutRegistry);
 
     expect(planReviewSections.map(section => section.title)).toEqual([
-      'Actions',
-      'View',
-      'Input Method',
-      'Annotations',
-      'Vim Document Navigation',
-      'Vim Text Navigation',
-      'Vim Annotation Actions',
-      'Image Annotator',
-      'History',
+      '操作',
+      '视图',
+      '输入法',
+      '批注',
+      'Vim 文档导航',
+      'Vim 文本导航',
+      'Vim 批注操作',
+      '图片批注器',
+      '历史',
     ]);
 
     expect(annotateSections.map(section => section.title)).toEqual([
-      'Actions',
-      'Sidebar',
-      'View',
-      'Input Method',
-      'Annotations',
-      'Vim Document Navigation',
-      'Vim Text Navigation',
-      'Vim Annotation Actions',
-      'Image Annotator',
-      'History',
+      '操作',
+      '侧边栏',
+      '视图',
+      '输入法',
+      '批注',
+      'Vim 文档导航',
+      'Vim 文本导航',
+      'Vim 批注操作',
+      '图片批注器',
+      '历史',
     ]);
 
-    expect(getShortcut(planReviewSettingsShortcutRegistry, 'plan-review-editor-settings', 'submitPlan')?.description).toBe('Approve / Send feedback');
+    expect(getShortcut(planReviewSettingsShortcutRegistry, 'plan-review-editor-settings', 'submitPlan')?.description).toBe('批准 / 发送反馈');
     expect(getShortcut(planReviewSettingsShortcutRegistry, 'plan-review-editor-settings', 'submitAnnotations')).toBeUndefined();
     // Fact-guard, not a prose pin: the annotate registry's submit action must
     // describe the adaptive Done/Send primary (distinct from plan review's).
-    expect(getShortcut(annotateSettingsShortcutRegistry, 'annotate-editor-settings', 'submitAnnotations')?.description).toContain('Done / Send feedback');
+    expect(getShortcut(annotateSettingsShortcutRegistry, 'annotate-editor-settings', 'submitAnnotations')?.description).toContain('完成 / 发送反馈');
     expect(getShortcut(annotateSettingsShortcutRegistry, 'annotate-editor-settings', 'submitPlan')).toBeUndefined();
-    expect(getShortcut(annotateSettingsShortcutRegistry, 'annotate-sidebar', 'toggleContents')?.description).toBe('Toggle Contents sidebar');
+    expect(getShortcut(annotateSettingsShortcutRegistry, 'annotate-sidebar', 'toggleContents')?.description).toBe('切换目录侧边栏');
 
     expect(reviewSections.map(section => section.title)).toEqual([
-      'Actions',
-      'Search',
-      'Layout',
-      'File Actions',
-      'File Navigation',
-      'History',
-      'Guided Review',
-      'Go to',
-      'Call tree',
-      'All-Files View',
-      'Markdown Files',
-      'Annotations',
-      'Suggestion Editor',
-      'AI Assistant',
-      'PR Comments',
+      '操作',
+      '搜索',
+      '布局',
+      '文件操作',
+      '文件导航',
+      '历史',
+      '引导式审阅',
+      '转到',
+      '调用树',
+      '所有文件视图',
+      'Markdown 文件',
+      '批注',
+      '建议修改编辑器',
+      'AI 助手',
+      'PR 评论',
     ]);
   });
 
@@ -551,7 +551,7 @@ describe('shortcuts', () => {
     const macAltC = { key: 'ç', code: 'KeyC', ctrlKey: false, metaKey: true, shiftKey: false, altKey: true } as KeyboardEvent;
     for (const registry of registries) {
       for (const entry of listRegistryShortcuts(registry)) {
-        expect(entry.description.toLowerCase()).not.toContain('rich');
+        expect(entry.description.toLowerCase()).not.toContain('富文本');
         for (const binding of entry.bindings) {
           expect(matchesShortcutBinding(altC, binding)).toBe(false);
           expect(matchesShortcutBinding(macAltC, binding)).toBe(false);

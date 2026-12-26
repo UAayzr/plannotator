@@ -24,7 +24,7 @@ const originalFetch = globalThis.fetch;
 const originalEventSource = globalThis.EventSource;
 
 // Deliberate copy pin: the setup's own heading is how this test identifies it.
-const SETUP_HEADING = "New: Permission Mode Preservation";
+const SETUP_HEADING = "新增：权限模式保留";
 const LOOK_DIALOG = '[aria-labelledby="plan-look-choice-title"]';
 const V1_KEY = "plannotator-plan-look-choice-resolved";
 const V2_KEY = "plannotator-plan-look-v2";
@@ -191,7 +191,7 @@ describe.if(hasDom)("first-run setup remembered on the computer", () => {
     if (!auto) throw new Error("the Auto Mode option did not render");
     await act(async () => auto.click());
     const continueButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim() === "Continue");
+      .find((button) => button.textContent?.trim() === "继续");
     if (!continueButton) throw new Error("Continue did not render");
     await act(async () => continueButton.click());
     await waitForStoreWrites();

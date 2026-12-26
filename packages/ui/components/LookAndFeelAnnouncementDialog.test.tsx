@@ -52,8 +52,8 @@ describe('LookAndFeelAnnouncementDialog', () => {
     expect(dialog?.textContent).not.toContain('0.20.0');
     expect(dialog?.textContent).not.toContain('release notes');
     expect(dialog?.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
-    expect(option('Clean').getAttribute('aria-pressed')).toBe('true');
-    expect(option('Grid').getAttribute('aria-pressed')).toBe('false');
+    expect(option('简洁').getAttribute('aria-pressed')).toBe('true');
+    expect(option('网格').getAttribute('aria-pressed')).toBe('false');
   });
 
   test.skipIf(!hasDom)('exposes the real choice and a single completion action', async () => {
@@ -61,11 +61,11 @@ describe('LookAndFeelAnnouncementDialog', () => {
     const onDismiss = mock(() => {});
     await mountDialog({ onToggleGrid, onDismiss });
 
-    await act(async () => option('Grid').click());
+    await act(async () => option('网格').click());
     expect(onToggleGrid).toHaveBeenCalledWith(true);
 
     const continueButton = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => button.textContent === 'Continue');
+      .find((button) => button.textContent === '继续');
     expect(continueButton).toBeDefined();
     expectFocusOn(continueButton, 'the Continue button');
 

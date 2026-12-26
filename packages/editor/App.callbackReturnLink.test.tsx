@@ -70,11 +70,11 @@ async function settle(): Promise<void> {
 }
 
 function approveButton(): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>('button[title="Approve design and notify bot"]');
+  return document.querySelector<HTMLButtonElement>('button[title="批准设计并通知机器人"]');
 }
 
 function feedbackButton(): HTMLButtonElement | null {
-  return document.querySelector<HTMLButtonElement>('button[title="Send feedback to bot"]');
+  return document.querySelector<HTMLButtonElement>('button[title="向机器人发送反馈"]');
 }
 
 async function mountShare(botAnswer: () => Response): Promise<void> {
@@ -137,7 +137,7 @@ describeDom("shared plan with a bot callback: the way back", () => {
 
     expect(doneScreen()?.getAttribute("data-completion-state")).toBe("approved");
     const links = doneLinks();
-    expect(links.map((a) => a.textContent)).toEqual(["Back to github.com"]);
+    expect(links.map((a) => a.textContent)).toEqual(["返回 github.com"]);
     expect(links[0].getAttribute("href")).toBe("https://github.com/owner/repo/issues/42");
     expect(links[0].hasAttribute("target")).toBe(false);
     expect(links[0].getAttribute("rel")).toContain("noreferrer");
@@ -154,7 +154,7 @@ describeDom("shared plan with a bot callback: the way back", () => {
     await click(feedbackButton());
 
     expect(doneScreen()?.getAttribute("data-completion-state")).toBe("denied");
-    expect(doneLinks().map((a) => a.textContent)).toEqual(["Back to dev.azure.com"]);
+    expect(doneLinks().map((a) => a.textContent)).toEqual(["返回 dev.azure.com"]);
   });
 
   test("no address, or one the check refuses: the done screen has no link", async () => {

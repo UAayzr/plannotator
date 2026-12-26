@@ -135,7 +135,7 @@ describe('picture choices', () => {
     expect(all.map((t) => t.querySelector('[data-question-part="choice"] > span')!.textContent)).toEqual(['A · Total on top', 'B · Total pinned', 'C']);
     expect(all.map((t) => t.querySelector('img')!.getAttribute('data-image-src'))).toEqual(['drawer-a.png', 'drawer-b.png', 'c.png']);
     expect(all[0].textContent).toContain('closest to today');
-    expect(all[1].textContent).toContain('Recommended');
+    expect(all[1].textContent).toContain('推荐');
     await click(all[1].querySelector('img[data-question-picture]')!);
     expect(answer()?.selected).toEqual(['B · Total pinned']);
     expect(zoomed).toHaveLength(0);
@@ -337,7 +337,7 @@ describe('a picture that fails to load after the highlighter moved the text besi
     expect(el.querySelector('mark')!.textContent).toBe('words after it');
     const chip = el.querySelector<HTMLElement>('[data-image-unavailable]')!;
     expect(chip.textContent).toBe('clip');
-    expect(chip.getAttribute('title')).toBe('Video could not be loaded');
+    expect(chip.getAttribute('title')).toBe('视频无法加载');
     expect(el.querySelector<HTMLVideoElement>('video')!.hidden).toBe(true);
   });
 
@@ -370,11 +370,11 @@ describe('contract lines on the card', () => {
     expect(card.getAttribute('aria-describedby')).toContain(stakes.id);
     // Can't be undone ends the Stakes line, not the eyebrow.
     const irreversible = card.querySelector('[data-question-row="stakes"] [data-question-irreversible]')!;
-    expect(irreversible.textContent).toContain('Can’t be undone');
+    expect(irreversible.textContent).toContain('不可撤销');
     expect(irreversible.textContent).toContain('the old drawer is deleted');
     expect(card.querySelectorAll('[data-question-irreversible]')).toHaveLength(1);
     // Picture tiles have no one row to hang Why under: it stays under the choices, naming the choice.
-    expect(card.querySelector('[data-question-part="why"]')!.textContent).toBe('Why B · Total pinned: only B keeps the total next to Pay.');
+    expect(card.querySelector('[data-question-part="why"]')!.textContent).toBe('原因 B · Total pinned： only B keeps the total next to Pay.');
     const shows = card.querySelector<HTMLButtonElement>('[data-question-group="based-on"] button[data-question-look="picture"]')!;
     expect(shows.textContent).toContain('Both drawers');
     await click(shows);

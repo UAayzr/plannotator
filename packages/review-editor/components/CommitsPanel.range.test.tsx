@@ -98,7 +98,7 @@ describe.skipIf(!hasDom)('picking a run of commits', () => {
     await click(rows(el)[3], true);
     expect(picks).toEqual([`commit:${sha(1)}`, `commits:${sha(3)}..${sha(1)}`]);
     expect(selectedRows(el)).toEqual([1, 2, 3]);
-    expect(el.querySelector('[data-commit-count]')?.textContent).toBe('3 of 5 commits');
+    expect(el.querySelector('[data-commit-count]')?.textContent).toBe('3 / 5 条提交记录');
   });
 
   test('every row inside a range is current, not only its ends', async () => {
@@ -157,6 +157,6 @@ describe.skipIf(!hasDom)('picking a run of commits', () => {
     await click(rows(el)[2]);
     expect(picks.at(-1)).toBe(`commit:${sha(2)}`);
     expect(selectedRows(el)).toEqual([2]);
-    expect(el.querySelector('[data-commit-count]')?.textContent).toBe('5 commits');
+    expect(el.querySelector('[data-commit-count]')?.textContent).toBe('5 条提交记录');
   });
 });

@@ -66,8 +66,8 @@ describe('commitRangeLine', () => {
   ];
 
   test('counts every row from the oldest end to the newest, both included', () => {
-    expect(commitRangeLine(rail, { oldest: '1b6e4a00', newest: '75182850' })).toBe('3 commits · 1b6e4a0..7518285');
-    expect(commitRangeLine(rail, { oldest: '0df756f0', newest: 'd3e7cbc0' })).toBe('5 commits · 0df756f..d3e7cbc');
+    expect(commitRangeLine(rail, { oldest: '1b6e4a00', newest: '75182850' })).toBe('3 条提交记录 · 1b6e4a0..7518285');
+    expect(commitRangeLine(rail, { oldest: '0df756f0', newest: 'd3e7cbc0' })).toBe('5 条提交记录 · 0df756f..d3e7cbc');
   });
 
   test('draws no line for no range, an end off the rail, or reversed ends', () => {

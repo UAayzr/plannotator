@@ -302,7 +302,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
   async function saveComment() {
     const button = Array.from(
       document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button'),
-    ).find((b) => b.textContent === 'Save');
+    ).find((b) => b.textContent === '保存');
     if (!button) throw new Error('Save button missing');
     await act(async () => {
       button.click();
@@ -313,7 +313,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     const added: Annotation[] = [];
     const { postSelection } = await mountViewer({ mode: 'selection', onAdd: (ann) => added.push(ann), displayedContextAttributes: DISPLAY_ATTRIBUTES });
     await postSelection({ ...selectionMessage, anchor: undefined, displayedContext: displayedState('empty') });
-    const comment = document.querySelector<HTMLButtonElement>('.annotation-toolbar button[title="Comment"]');
+    const comment = document.querySelector<HTMLButtonElement>('.annotation-toolbar button[title="评论"]');
     if (!comment) throw new Error('Comment button missing');
     await act(async () => comment.click());
     await typeComment('Text selection in empty cart');
@@ -553,10 +553,10 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     const toolbar = document.querySelector('.annotation-toolbar');
     if (!toolbar) throw new Error('toolbar missing');
     const titles = Array.from(toolbar.querySelectorAll('button')).map((b) => b.title);
-    expect(titles).toContain('Comment');
+    expect(titles).toContain('评论');
     expect(titles).toContain('Looks good');
-    expect(titles).not.toContain('Delete');
-    expect(titles).not.toContain('Quick label');
+    expect(titles).not.toContain('删除');
+    expect(titles).not.toContain('快捷标签');
   });
 
   test('the toolbar thumbs-up creates an isQuickLabel comment annotation', async () => {
@@ -652,7 +652,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     const { postSelection, handle, iframe } = await mountViewer({ mode: 'selection', onAdd: (ann) => added.push(ann) });
     // A text selection through the toolbar's Comment, and a pinpoint with a shift-clicked extra target.
     await postSelection({ ...selectionMessage, anchor: undefined, displayedContext: displayedState('empty') });
-    const comment = document.querySelector<HTMLButtonElement>('.annotation-toolbar button[title="Comment"]');
+    const comment = document.querySelector<HTMLButtonElement>('.annotation-toolbar button[title="评论"]');
     if (!comment) throw new Error('Comment button missing');
     await act(async () => comment.click());
     await typeComment('Selection note');
@@ -1175,7 +1175,7 @@ describe.if(hasDom)('multi-target composer flow (chips, promotion, submit)', () 
   async function save() {
     const button = Array.from(
       document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button'),
-    ).find((b) => b.textContent === 'Save');
+    ).find((b) => b.textContent === '保存');
     if (!button) throw new Error('Save button missing');
     await act(async () => {
       button.click();
@@ -1817,7 +1817,7 @@ describe.if(hasDom)('unanchored report (trust boundary + delivery)', () => {
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
     });
     const save = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button'))
-      .find((b) => b.textContent === 'Save');
+      .find((b) => b.textContent === '保存');
     if (!save) throw new Error('Save button missing');
     await act(async () => { save.click(); });
     const localId = added[0]?.id;

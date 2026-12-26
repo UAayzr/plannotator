@@ -262,7 +262,7 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     prSession = true;
     await mount();
     await waitFor(descriptionShown, "the PR description on a phone");
-    expect(paneTabs()).toEqual(["PR Overview*", "All changes"]);
+    expect(paneTabs()).toEqual(["PR 概览*", "所有更改"]);
     // The file sheet would cover the description: a pull request review does not open it on load.
     await settle();
     expect(sheetOpen()).toBe(false);
@@ -273,7 +273,7 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await mount();
     await waitFor(() => allChangesTab() !== null, "the All changes tab");
     await act(async () => allChangesTab()!.click());
-    await waitFor(() => paneTabs()[1] === "All changes*", "All changes chosen");
+    await waitFor(() => paneTabs()[1] === "所有更改*", "All changes chosen");
     await waitFor(() => document.querySelector('[data-pane="0"] [data-pane-panel="review-all-files"]') !== null, "the diff in the pane");
     expect(descriptionShown()).toBe(false);
     // The layout is saved a moment after it changes; then the page reloads.
@@ -281,11 +281,11 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await unmount();
     await mount(phoneMatchMedia, () => paneTabs().length === 2);
     for (let i = 0; i < 5; i += 1) await settle();
-    expect(paneTabs()).toEqual(["PR Overview", "All changes*"]);
+    expect(paneTabs()).toEqual(["PR 概览", "所有更改*"]);
   });
 
   const loadFullDiffButton = () =>
-    [...document.querySelectorAll<HTMLButtonElement>('[data-review-status="partial-diff"] button')].find((button) => button.textContent?.includes("Load full diff"));
+    [...document.querySelectorAll<HTMLButtonElement>('[data-review-status="partial-diff"] button')].find((button) => button.textContent?.includes("加载完整差异"));
   /** A later PR response for the same PR: the full diff arrives and is applied in place. */
   async function loadFullDiff(): Promise<void> {
     await waitFor(() => loadFullDiffButton() !== undefined, "the Load full diff action");
@@ -300,9 +300,9 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await mount();
     await waitFor(() => allChangesTab() !== null, "the All changes tab");
     await act(async () => allChangesTab()!.click());
-    await waitFor(() => paneTabs()[1] === "All changes*", "All changes chosen");
+    await waitFor(() => paneTabs()[1] === "所有更改*", "All changes chosen");
     await loadFullDiff();
-    expect(paneTabs()).toEqual(["PR Overview", "All changes*"]);
+    expect(paneTabs()).toEqual(["PR 概览", "所有更改*"]);
     expect(descriptionShown()).toBe(false);
   });
 
@@ -314,9 +314,9 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await waitFor(() => closeOverview() !== null, "the PR Overview tab's close button");
     await act(async () => closeOverview()!.click());
     await waitFor(() => paneTabs().length === 1, "PR Overview closed");
-    expect(paneTabs()).toEqual(["All changes*"]);
+    expect(paneTabs()).toEqual(["所有更改*"]);
     await loadFullDiff();
-    expect(paneTabs()).toEqual(["All changes*"]);
+    expect(paneTabs()).toEqual(["所有更改*"]);
   });
 
   test("on a wide screen it is the one landing tab, as before", async () => {
@@ -324,7 +324,7 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await mount(wideMatchMedia);
     await waitFor(descriptionShown, "the PR description on a wide screen");
     for (let i = 0; i < 5; i += 1) await settle();
-    expect(paneTabs()).toEqual(["PR Overview*"]);
+    expect(paneTabs()).toEqual(["PR 概览*"]);
   });
 
   test("a local review on a phone still lands on All changes", async () => {
@@ -332,8 +332,8 @@ describe.if(hasDom)("a pull request review opens on its description (#3667)", ()
     await waitFor(() => document.querySelector("[data-changes-tree]") !== null, "the file tree");
     for (let i = 0; i < 5; i += 1) await settle();
     expect(descriptionShown()).toBe(false);
-    expect(document.body.textContent).not.toContain("Loading PR");
-    expect(paneTabs()).toEqual(["All changes*"]);
+    expect(document.body.textContent).not.toContain("正在加载 PR");
+    expect(paneTabs()).toEqual(["所有更改*"]);
   });
 });
 

@@ -74,7 +74,7 @@ async function render(state: ReviewState) {
 
 function installButton(): HTMLButtonElement | null {
   return [...(host?.querySelectorAll('button') ?? [])]
-    .find((button) => /retry install/i.test(button.textContent ?? '')) ?? null;
+    .find((button) => /重试安装/.test(button.textContent ?? '')) ?? null;
 }
 
 async function openLanguagesMenu(): Promise<HTMLElement> {
@@ -106,8 +106,8 @@ describe('ReviewCallFlowPanel install funnel', () => {
     const text = host?.textContent ?? '';
     expect(text).toContain('~32 MB');
     expect(text).toContain('JavaScript and TypeScript');
-    expect(text).toContain('Node.js 22.18 or newer');
-    expect(text).toContain('setting up in the background');
+    expect(text).toContain('Node.js 22.18 或更新版本');
+    expect(text).toContain('调用流正在后台设置');
   });
 
   test.skipIf(!hasDom)('never offers the install for unsupported views or demo mode', async () => {
@@ -116,14 +116,14 @@ describe('ReviewCallFlowPanel install funnel', () => {
       { state: 'idle' },
     ));
     expect(installButton()).toBeNull();
-    expect(host?.textContent).toContain('Not supported in this view');
+    expect(host?.textContent).toContain('此视图不支持');
 
     await render(stateWith(
       advert({ state: 'unsupported', reason: 'demo-mode', message: 'Call flow requires a live Git review session.' }),
       { state: 'idle' },
     ));
     expect(installButton()).toBeNull();
-    expect(host?.textContent).not.toContain('Install runtime');
+    expect(host?.textContent).not.toContain('安装运行时');
 
     await render(stateWith(
       advert({
@@ -167,11 +167,11 @@ describe('ReviewCallFlowPanel install funnel', () => {
       () => starts++,
     ));
     const text = host?.textContent ?? '';
-    expect(text).toContain('Install failed');
-    expect(text).toContain('Node.js 22.18 or newer');
-    expect(text).toContain('Install Node.js 22.18 or newer, make sure it is on PATH, then retry.');
+    expect(text).toContain('安装失败');
+    expect(text).toContain('Node.js 22.18 或更新版本');
+    expect(text).toContain('请安装 Node.js 22.18 或更新版本，确保它在 PATH 中，然后重试。');
     const retry = installButton();
-    expect(retry?.textContent).toContain('Retry install');
+    expect(retry?.textContent).toContain('重试安装');
     await act(async () => {
       retry?.click();
       await Promise.resolve();
@@ -223,9 +223,9 @@ describe('ReviewCallFlowPanel install funnel', () => {
 
     await render(readyState);
     const text = host?.textContent ?? '';
-    expect(text).toContain('Install failed: Pinned Python package failed integrity verification.');
+    expect(text).toContain('安装失败：Pinned Python package failed integrity verification.');
     const retry = [...(host?.querySelectorAll('button') ?? [])]
-      .find((button) => button.textContent?.trim() === 'Retry');
+      .find((button) => button.textContent?.trim() === '重试');
     expect(retry).toBeDefined();
     await act(async () => {
       retry?.click();
@@ -238,10 +238,10 @@ describe('ReviewCallFlowPanel install funnel', () => {
       callFlowAdvert: { ...callFlowAdvert, installable: false },
       callFlowInstall: { status: { state: 'idle' }, start: () => starts++ },
     });
-    expect(host?.textContent).toContain('1 file skipped: Python support not installed');
-    expect(host?.textContent).toContain('Add this language grammar to PLANNOTATOR_CALLDIFF_PATH');
+    expect(host?.textContent).toContain('已跳过 1 个文件');
+    expect(host?.textContent).toContain('将此语言语法添加到 PLANNOTATOR_CALLDIFF_PATH');
     const unavailableInstall = [...(host?.querySelectorAll('button') ?? [])]
-      .find((button) => button.textContent?.trim() === 'Install');
+      .find((button) => button.textContent?.trim() === '安装');
     expect(unavailableInstall).toBeUndefined();
     expect(starts).toBe(1);
   });
@@ -313,8 +313,8 @@ describe('ReviewCallFlowPanel install funnel', () => {
     const languageMenu = await openLanguagesMenu();
     const languageRows = [...languageMenu.querySelectorAll('li')];
     expect(languageRows).toHaveLength(2);
-    expect(languageRows[0]?.querySelector('button')?.textContent).toBe('Retry');
-    expect(languageRows[1]?.querySelector('button')?.textContent).toBe('Install');
+    expect(languageRows[0]?.querySelector('button')?.textContent).toBe('重试');
+    expect(languageRows[1]?.querySelector('button')?.textContent).toBe('安装');
     await act(async () => {
       languageRows[1]?.querySelector<HTMLButtonElement>('button')?.click();
       await Promise.resolve();
@@ -379,16 +379,16 @@ describe('ReviewCallFlowPanel install funnel', () => {
       },
     } as unknown as ReviewState);
 
-    expect(host?.textContent).toContain('Installing support in the background…');
+    expect(host?.textContent).toContain('正在后台安装支持…');
     const trigger = host?.querySelector('.call-flow-header-actions .call-flow-languages-trigger');
-    expect(trigger?.textContent).toContain('Languages');
+    expect(trigger?.textContent).toContain('语言');
     expect(trigger?.textContent).toContain('1/2');
     expect(host?.querySelector('details.call-flow-languages')).toBeNull();
 
     const languageMenu = await openLanguagesMenu();
-    expect(languageMenu.textContent).toContain('~5 MB installed');
+    expect(languageMenu.textContent).toContain('已安装 ~5 MB');
     const install = [...languageMenu.querySelectorAll('button')]
-      .find((button) => button.textContent?.trim() === 'Install');
+      .find((button) => button.textContent?.trim() === '安装');
     expect(install).toBeUndefined();
   });
 });

@@ -63,7 +63,7 @@ const baseProps = {
 describe('AnnotationPanel consumer props', () => {
   test.skipIf(!hasDom)('default renders the delete affordance (today’s behavior)', async () => {
     await mount(<AnnotationPanel {...baseProps} />);
-    expect(document.querySelector('button[title="Delete annotation"]')).not.toBeNull();
+    expect(document.querySelector('button[title="删除批注"]')).not.toBeNull();
   });
 
   test.skipIf(!hasDom)('readOnly hides delete and edit affordances', async () => {
@@ -74,8 +74,8 @@ describe('AnnotationPanel consumer props', () => {
         onEdit={() => {}}
       />,
     );
-    expect(document.querySelector('button[title="Delete annotation"]')).toBeNull();
-    expect(document.querySelector('button[title="Edit annotation"]')).toBeNull();
+    expect(document.querySelector('button[title="删除批注"]')).toBeNull();
+    expect(document.querySelector('button[title="编辑批注"]')).toBeNull();
   });
 
   test.skipIf(!hasDom)('readOnly hides direct-edit discard but keeps the host footer slot', async () => {
@@ -97,7 +97,7 @@ describe('AnnotationPanel consumer props', () => {
         renderCardFooter={() => <button type="button">Reply</button>}
       />,
     );
-    expect(document.body.textContent).not.toContain('Discard');
+    expect(document.body.textContent).not.toContain('丢弃');
     expect(document.querySelector('[data-annotation-card-footer="true"]')).not.toBeNull();
     expect(document.body.textContent).toContain('Reply');
   });
@@ -140,7 +140,7 @@ describe('AnnotationPanel consumer props', () => {
     await mount(<AnnotationPanel {...baseProps} presentation="embedded" />);
     const panel = document.querySelector<HTMLElement>('[data-annotation-panel="true"]');
     expect(panel?.className).toContain('h-full min-h-0 w-full flex-1');
-    expect(document.body.textContent).not.toContain('Annotations');
+    expect(document.body.textContent).not.toContain('批注');
     expect(document.querySelector('[data-annotation-id="a1"]')).not.toBeNull();
     expect(document.querySelector('.fixed.inset-0')).toBeNull();
   });
@@ -159,18 +159,18 @@ describe('AnnotationPanel host section at the timeline foot', () => {
 
   test.skipIf(!hasDom)('hideEmptyMessage drops the empty message and keeps the way to other files; absent, the message stays', async () => {
     await mount(<AnnotationPanel {...base} annotations={[]} />);
-    expect(host!.textContent).toContain('No annotations yet');
+    expect(host!.textContent).toContain('暂无批注');
     act(() => root?.unmount());
     host?.remove();
 
     await mount(<AnnotationPanel {...base} annotations={[]} hideEmptyMessage />);
-    expect(host!.textContent).not.toContain('No annotations yet');
+    expect(host!.textContent).not.toContain('暂无批注');
     act(() => root?.unmount());
     host?.remove();
 
     const other = { path: '/other.md', label: 'other.md', isCurrent: false, annotations: [annotation] };
     await mount(<AnnotationPanel {...base} annotations={[]} hideEmptyMessage annotationScope="current" onAnnotationScopeChange={() => {}} documentGroups={[other] as never} />);
-    expect(host!.textContent).not.toContain('No annotations yet');
+    expect(host!.textContent).not.toContain('暂无批注');
     expect(host!.querySelector('[data-annotation-view-all]') === null).toBe(false);
   });
 });

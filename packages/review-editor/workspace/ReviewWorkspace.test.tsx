@@ -215,9 +215,9 @@ describe.skipIf(!hasDom)('the review panes', () => {
     await act(async () => { api!.addPanel({ id: 'review-diff', component: 'review-diff', title: 'a.ts', params: { filePath: 'a.ts' } }); });
     await act(async () => { api!.addPanel({ id: 'review-file:a.ts', component: 'review-file', title: 'a.ts', params: { filePath: 'a.ts' } }); });
     expect(el.querySelector('[data-pane-tab-item="review-diff"] [data-tab-kind-icon="diff"]')).not.toBeNull();
-    expect(tabButton(el, 'review-diff').title).toBe('Diff of a.ts');
+    expect(tabButton(el, 'review-diff').title).toBe('a.ts 的差异');
     expect(el.querySelector('[data-pane-tab-item="review-file:a.ts"] [data-tab-kind-icon="file"]')).not.toBeNull();
-    expect(tabButton(el, 'review-file:a.ts').title).toBe('File a.ts');
+    expect(tabButton(el, 'review-file:a.ts').title).toBe('文件 a.ts');
   });
 
   test('a References tab reads as the symbol with an icon, and with nothing hidden no title is capped', async () => {

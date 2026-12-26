@@ -142,7 +142,7 @@ async function type(text: string): Promise<HTMLTextAreaElement> {
 async function askAI(question: string): Promise<void> {
   await type(question);
   const button = [...document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')]
-    .find((b) => b.textContent?.trim() === 'Ask AI');
+    .find((b) => b.textContent?.trim() === '询问 AI');
   if (!button) throw new Error('Ask AI button missing');
   await act(async () => { button.click(); });
   await settle();
@@ -151,7 +151,7 @@ async function askAI(question: string): Promise<void> {
 async function comment(text: string): Promise<void> {
   await type(text);
   const button = [...document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')]
-    .find((b) => b.textContent?.trim() === 'Save');
+    .find((b) => b.textContent?.trim() === '保存');
   if (!button) throw new Error('Save button missing');
   await act(async () => { button.click(); });
   await settle();

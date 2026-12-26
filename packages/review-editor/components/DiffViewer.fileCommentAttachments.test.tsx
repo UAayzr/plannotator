@@ -120,7 +120,7 @@ describe.if(hasDom)("the single-file diff's file comment box keeps its attachmen
     expect(commentButton).not.toBeNull();
     await act(async () => commentButton!.click());
     const save = await waitFor(() =>
-      Array.from(document.body.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Save' && !b.disabled),
+      Array.from(document.body.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === '保存' && !b.disabled),
     );
     await act(async () => save.click());
 

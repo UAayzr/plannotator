@@ -155,7 +155,7 @@ async function wait(ms: number): Promise<void> {
 
 const badge = () =>
   Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-    (button) => button.title === "Changes since you last reviewed this file",
+    (button) => button.title === "自你上次审阅此文件以来的更改",
   );
 
 function stream(): StubEventSource {
@@ -283,11 +283,11 @@ describe.if(hasDom)("annotate: a disk change becomes a version (#2037)", () => {
     });
     // ...when the agent writes the file: a conflict, nothing saved yet.
     await agentWrites(V2);
-    await waitFor(() => buttonNamed("Reload from disk") !== undefined, 4000);
+    await waitFor(() => buttonNamed("从磁盘重新加载") !== undefined, 4000);
     await wait(1000);
     expect(server.saves).toHaveLength(0);
 
-    await act(async () => buttonNamed("Reload from disk")!.click());
+    await act(async () => buttonNamed("从磁盘重新加载")!.click());
     await waitFor(() => server.saves.length === 1, 4000);
     expect(server.saves[0]).toMatchObject({ hash: hashOf(V2) });
   }, 15000);

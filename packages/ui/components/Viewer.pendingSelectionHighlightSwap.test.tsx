@@ -142,7 +142,7 @@ async function save(text: string): Promise<void> {
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   });
   const button = [...document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')]
-    .find((b) => b.textContent?.trim() === 'Save');
+    .find((b) => b.textContent?.trim() === '保存');
   if (!button) throw new Error('Save button missing');
   await act(async () => { button.click(); });
   await settle();

@@ -98,7 +98,7 @@ describe.if(hasDom)('semantic target graph over rendered blocks', () => {
     const target = graph.byKey.get(`${item.dataset.blockId}:block`)!;
     expect(target.element).not.toBe(item);
     expect(target.element.textContent).toBe('First item with bold text');
-    expect(target.label).toStartWith('list item:');
+    expect(target.label).toStartWith('列表项:');
     const marker = item.firstElementChild as HTMLElement;
     expect(marker.matches('.select-none')).toBe(true);
     expect(resolveSemanticTargetAtPoint(graph, marker)?.key).toBe(target.key);
@@ -108,7 +108,7 @@ describe.if(hasDom)('semantic target graph over rendered blocks', () => {
       .find((b) => b.textContent?.includes('A task item'))!;
     const taskTarget = graph.byKey.get(`${task.dataset.blockId}:block`)!;
     expect(taskTarget.element.textContent).toBe('A task item');
-    expect(taskTarget.label).toStartWith('list item:');
+    expect(taskTarget.label).toStartWith('列表项:');
   });
 
   test('a callout or alert whose body holds a list targets the whole block', async () => {
@@ -119,7 +119,7 @@ describe.if(hasDom)('semantic target graph over rendered blocks', () => {
       const graph = buildSemanticTargetGraph(el);
       const target = graph.byKey.get(`${block.dataset.blockId}:block`)!;
       expect(target.element).toBe(block);
-      expect(target.label).not.toStartWith('list item');
+      expect(target.label).not.toStartWith('列表项');
       const entry = Array.from(block.querySelectorAll<HTMLElement>('span, li, p'))
         .find((n) => /list entry$/.test(n.textContent ?? '') && n.children.length === 0)!;
       expect(resolveSemanticTargetAtPoint(graph, entry)?.key).toBe(target.key);

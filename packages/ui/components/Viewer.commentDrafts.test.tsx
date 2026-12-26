@@ -129,7 +129,7 @@ async function type(words: string): Promise<void> {
 
 async function closeBox(): Promise<void> {
   const chevron = popover()!.querySelector<HTMLButtonElement>('[data-comment-card-close]')
-    ?? popover()!.querySelector<HTMLButtonElement>('button[title="Close"]');
+    ?? popover()!.querySelector<HTMLButtonElement>('button[title="关闭"]');
   await act(async () => chevron!.click());
   await settle();
 }
@@ -154,12 +154,12 @@ describe.if(hasDom)('Viewer: visible comment drafts (the Inbox opts in)', () => 
     expect(kept.map((m) => m.textContent).join('')).toBe(PHRASE);
     const b = badge();
     expect(b).not.toBeNull();
-    expect(b!.getAttribute('data-label')).toBe('Draft');
+    expect(b!.getAttribute('data-label')).toBe('草稿');
     expect(b!.getAttribute('aria-label')).toContain(PHRASE);
     // Placed under the words' end, in the column; and no text of its own in the document.
     expect(b!.closest('article')).not.toBeNull();
     expect(b!.textContent).toBe('');
-    expect(container.querySelector('article')!.textContent).not.toContain('Draft');
+    expect(container.querySelector('article')!.textContent).not.toContain('草稿');
 
     await act(async () => b!.click());
     await settle();

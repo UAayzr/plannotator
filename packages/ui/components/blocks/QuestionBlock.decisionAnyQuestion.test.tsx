@@ -140,7 +140,7 @@ const opener = (card: HTMLElement) => card.querySelector<HTMLButtonElement>('but
 // Assertions compare against null rather than passing elements to expect():
 // a failing matcher that pretty-prints a happy-dom node never finishes.
 const decisionRow = (card: HTMLElement) => card.querySelector('[data-question-decision-row]');
-const hasTagText = (card: HTMLElement) => (card.textContent ?? '').includes('Records a decision');
+const hasTagText = (card: HTMLElement) => (card.textContent ?? '').includes('记录为决策');
 
 async function click(el: Element) {
   await act(async () => {
@@ -199,7 +199,7 @@ describe('decision recording on a question without a decision line', () => {
     const on = cards(el)[0];
     expect(toggle(on)!.getAttribute('aria-pressed')).toBe('true');
     expect(toggle(on)!.getAttribute('style') === null).toBe(true);
-    expect(decisionRow(on)?.textContent).toContain('Answering this records a decision');
+    expect(decisionRow(on)?.textContent).toContain('回答此问题将记录为决策');
     expect(on.dataset.questionDecisionRecording).toBe('on');
 
     await click(toggle(on)!);
@@ -235,7 +235,7 @@ describe('the separate opener for the host decision card', () => {
     expect(sw.getAttribute('aria-label')).toBe('Record as a decision');
     expect(words.getAttribute('aria-haspopup')).toBe('dialog');
     expect(words.hasAttribute('aria-pressed')).toBe(false);
-    expect(words.textContent).toBe('Records a decision');
+    expect(words.textContent).toBe('记录为决策');
 
     await click(words);
     expect(opened.length).toBe(1);
@@ -292,7 +292,7 @@ describe('the separate opener for the host decision card', () => {
     const flagged = cards(el)[1];
     expect(opener(flagged) === null).toBe(true);
     expect(flagged.querySelector('[data-question-decision-tag]') === null).toBe(true);
-    expect(toggle(flagged)!.textContent).toBe('Records a decision');
+    expect(toggle(flagged)!.textContent).toBe('记录为决策');
   });
 });
 

@@ -39,10 +39,10 @@ function line(props: { destination?: string } = {}): string {
 test.skipIf(!hasDom)('the default, the host word, and the composer word', () => {
   // Another suite in this process may have configured a host (the Inbox's App does at import).
   mod!.resetSkillInstructionsDestination();
-  expect(line()).toContain('its instructions will be included with your feedback.');
+  expect(line()).toContain('其说明将随 你的反馈 一并包含。');
   act(() => root?.unmount());
   mod!.setSkillInstructionsDestination('your reply');
-  expect(line()).toContain('its instructions will be included with your reply.');
+  expect(line()).toContain('其说明将随 your reply 一并包含。');
   act(() => root?.unmount());
-  expect(line({ destination: 'your message' })).toContain('its instructions will be included with your message.');
+  expect(line({ destination: 'your message' })).toContain('其说明将随 your message 一并包含。');
 });

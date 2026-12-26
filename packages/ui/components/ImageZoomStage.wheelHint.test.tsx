@@ -104,7 +104,7 @@ describe.if(hasDom)('ImageZoomStage: the wheel hint (#2127)', () => {
     expect(hint.getAttribute('aria-hidden')).toBe('true');
     expect(hint.className).toContain('pointer-events-none');
     expect(hint.querySelector('kbd')!.textContent).toBe(platform!.modKey);
-    expect(hint.textContent).toContain('scroll to zoom');
+    expect(hint.textContent).toContain('滚轮缩放');
     expect(spokenOf(host)).toContain(`hold ${platform!.modKeySpoken} and scroll`);
   });
 

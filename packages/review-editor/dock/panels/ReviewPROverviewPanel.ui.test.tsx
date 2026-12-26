@@ -82,8 +82,8 @@ describe('ReviewPROverviewPanel responsive composition', () => {
   test.skipIf(!hasDom)('omits the empty comments region on desktop', async () => {
     await renderOverview(makeContext(), false);
 
-    expect(document.body.textContent).toContain('Summary');
-    expect(document.body.textContent).not.toContain('Comments');
+    expect(document.body.textContent).toContain('摘要');
+    expect(document.body.textContent).not.toContain('评论');
     expect(document.querySelectorAll('section')).toHaveLength(1);
   });
 
@@ -98,7 +98,7 @@ describe('ReviewPROverviewPanel responsive composition', () => {
       }],
     }), true);
 
-    const commentsButton = Array.from(document.querySelectorAll('button')).find((button) => button.textContent?.includes('Comments · 1'));
+    const commentsButton = Array.from(document.querySelectorAll('button')).find((button) => button.textContent?.includes('评论 · 1'));
     expect(commentsButton).not.toBeUndefined();
     expect(document.querySelectorAll('section')).toHaveLength(1);
 

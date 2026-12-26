@@ -67,7 +67,7 @@ async function unmount() {
 
 function gotItButton(): HTMLButtonElement {
   const match = Array.from(document.querySelectorAll<HTMLButtonElement>(`${DIALOG} button`))
-    .find((button) => button.textContent?.trim() === 'Got it');
+    .find((button) => button.textContent?.trim() === '知道了');
   if (!match) throw new Error('Dismiss action did not render');
   return match;
 }
@@ -91,7 +91,7 @@ describe('AskSessionAnnouncementDialog', () => {
     expect(document.getElementById(dialog?.getAttribute('aria-describedby') ?? '')).not.toBeNull();
 
     const completions = Array.from(document.querySelectorAll<HTMLButtonElement>(`${DIALOG} button`))
-      .filter((button) => button.textContent?.trim() === 'Got it');
+      .filter((button) => button.textContent?.trim() === '知道了');
     expect(completions).toHaveLength(1);
     expectFocusOn(completions[0], 'Got it');
   });

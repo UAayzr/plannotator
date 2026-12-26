@@ -87,12 +87,12 @@ describe('Viewer question props', () => {
   test.skipIf(!hasDom)('questionContractLines (the Inbox): the card draws Stakes, Why and the tag', async () => {
     const card = await render({ questionContractLines: true });
     expect(card.querySelector('[data-question-part="stakes"]')!.textContent).toBe('ships Thursday.');
-    expect(card.querySelector('[data-question-part="why"]')!.textContent).toBe('Why B: it keeps the total next to Pay.');
+    expect(card.querySelector('[data-question-part="why"]')!.textContent).toBe('原因 B： it keeps the total next to Pay.');
     expect(card.querySelector('[data-question-irreversible]')).not.toBeNull();
     // The line's label is not drawn as text (a badge names the row; "Stakes:" is only said to a screen reader).
     const seen = card.cloneNode(true) as HTMLElement;
     for (const hidden of seen.querySelectorAll('.sr-only')) hidden.remove();
-    expect(seen.textContent).not.toContain('Stakes:');
+    expect(seen.textContent).not.toContain('代价:');
   });
 
   test.skipIf(!hasDom)('questionPictureChoices={false}: text rows with plain labels', async () => {

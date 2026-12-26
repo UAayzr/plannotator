@@ -77,12 +77,12 @@ describe('ReviewDockRightActions', () => {
     expect(onDiffStyleChange).toHaveBeenCalledWith('split');
 
     // The gear opens the popover: no layout row (the button above has it), and code review's two repository rows.
-    const gear = buttons.find((button) => button.title === 'Diff display options')!;
+    const gear = buttons.find((button) => button.title === '差异显示选项')!;
     await act(async () => gear.click());
     const popup = document.querySelector('[data-diff-display-popup]')!;
     const rows = Array.from(popup.querySelectorAll('[role="switch"]')).map((row) => row.textContent);
-    expect(rows).toEqual(['Wrap long lines', 'Line numbers', 'Backgrounds', 'Whole file', 'Hide whitespace', 'Show moved & renamed code']);
-    expect(popup.textContent).not.toContain('Unified');
+    expect(rows).toEqual(['长行自动换行', '行号', '背景', '整个文件', '隐藏空白', '显示移动和重命名的代码']);
+    expect(popup.textContent).not.toContain('统一视图');
   });
 
   test.skipIf(!hasDom)('the top bar has no jump history buttons, and its buttons are the same with or without history', async () => {
@@ -190,8 +190,8 @@ describe('ReviewDockRightActions', () => {
     const toggle = host.querySelector<HTMLButtonElement>('[data-diff-layout-toggle]')!;
     expect(toggle.getAttribute('data-diff-layout-toggle')).toBe('split');
     expect(toggle.hasAttribute('data-split-too-narrow')).toBe(true);
-    expect(toggle.getAttribute('aria-label')).toBe('Split needs a wider pane. Showing Unified.');
-    expect(toggle.title).toBe('Split needs a wider pane. Showing Unified.');
+    expect(toggle.getAttribute('aria-label')).toBe('并排视图需要更宽的面板。当前显示统一视图。');
+    expect(toggle.title).toBe('并排视图需要更宽的面板。当前显示统一视图。');
     expect(toggle.disabled).toBe(false);
     await act(async () => toggle.click());
     expect(onDiffStyleChange).toHaveBeenCalledWith('unified');

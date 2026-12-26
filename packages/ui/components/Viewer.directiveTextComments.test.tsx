@@ -88,7 +88,7 @@ async function select(scope: HTMLElement, phrase: string) {
 
 const toolbarNames = () => [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')].map((b) => b.getAttribute('aria-label') ?? b.title);
 const cancelToolbar = async () => {
-  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="Cancel"], .annotation-toolbar button[title="Cancel"]')?.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="取消"], .annotation-toolbar button[title="取消"]')?.click());
   await settle();
 };
 
@@ -105,7 +105,7 @@ test.skipIf(!hasDom)("with it: the named card's words take comments, its chrome 
   const plan = el.querySelector<HTMLElement>('[data-host-card="plan"]')!;
   expect(plan.closest('.annotation-exclude')).toBeNull();
   await select(plan, 'Check the import');
-  expect(toolbarNames()).toContain('Comment');
+  expect(toolbarNames()).toContain('评论');
   await cancelToolbar();
   await select(plan.querySelector<HTMLElement>('[data-host-chrome]')!, 'Waiting for you');
   expect(toolbarNames()).toEqual([]);

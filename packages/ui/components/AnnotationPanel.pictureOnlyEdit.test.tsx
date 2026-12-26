@@ -64,7 +64,7 @@ async function mountEditing(id: string, edits: Array<[string, Partial<Annotation
 }
 
 const saveOf = (id: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>(`[data-annotation-id="${id}"] button`)].find((button) => button.textContent === 'Save') ?? null;
+  [...document.querySelectorAll<HTMLButtonElement>(`[data-annotation-id="${id}"] button`)].find((button) => button.textContent === '保存') ?? null;
 
 describe.if(hasDom)('editing a comment down to its picture', () => {
   for (const id of ['pictured', 'codePictured']) {

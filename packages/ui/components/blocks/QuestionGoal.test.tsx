@@ -137,8 +137,8 @@ describe.skipIf(!hasDom)('Goal and Assumes on the card', () => {
     expect(parts.slice(0, 3)).toEqual(['prompt', 'goal', 'stakes']);
     // A badge row: the badge says the word, the part holds the agent's words, a screen reader hears "Goal: …" once.
     expect(el.querySelector('[data-question-part="goal"]')!.textContent).toBe('Uploads finish on bad Wi-Fi without anyone pressing Retry.');
-    expect(el.querySelector('[data-question-row="goal"] [data-question-badge]')!.textContent).toBe('Goal');
-    expect(el.querySelector('[data-question-part="goal"]')!.parentElement!.querySelector('.sr-only')!.textContent).toBe('Goal: ');
+    expect(el.querySelector('[data-question-row="goal"] [data-question-badge]')!.textContent).toBe('目标');
+    expect(el.querySelector('[data-question-part="goal"]')!.parentElement!.querySelector('.sr-only')!.textContent).toBe('目标: ');
   });
 
   test('with no Goal, a weighty question draws no Goal row and no "You asked" (the owner, 2026-12-09)', () => {
@@ -164,7 +164,7 @@ describe.skipIf(!hasDom)('Goal and Assumes on the card', () => {
     expect(answers.at(-1)?.note).toBe('Not true: The app stays open while uploading');
     expect(note(el)!.value).toBe('Not true: The app stays open while uploading');
     expect(notTrueButtons(el)[1]!.getAttribute('aria-pressed')).toBe('true');
-    expect(notTrueButtons(el)[1]!.textContent).toBe('Not true');
+    expect(notTrueButtons(el)[1]!.textContent).toBe('不成立');
     expect(notTrueButtons(el)[0]!.getAttribute('aria-pressed')).toBe('false');
 
     // The person's own words stay when a line is added and taken out around them.
@@ -180,7 +180,7 @@ describe.skipIf(!hasDom)('Goal and Assumes on the card', () => {
   test('the control\'s accessible name stays "Not true" when pressed; aria-pressed carries the state', () => {
     const el = mount(<Harness doc={BIG} />);
     expect(notTrueButtons(el)[0]!.getAttribute('aria-label')).toBe('Not true');
-    expect(notTrueButtons(el)[0]!.textContent).toBe('Not true?');
+    expect(notTrueButtons(el)[0]!.textContent).toBe('不成立？');
     act(() => notTrueButtons(el)[0]!.click());
     expect(notTrueButtons(el)[0]!.getAttribute('aria-label')).toBe('Not true');
     expect(notTrueButtons(el)[0]!.getAttribute('aria-pressed')).toBe('true');
@@ -239,7 +239,7 @@ describe.skipIf(!hasDom)('Goal and Assumes on the card', () => {
       expect(button.parentElement!.hasAttribute('data-question-assumption-words')).toBe(true);
     }
     const list = el.querySelector('[data-question-part="assumes"] ul')!;
-    expect(document.getElementById(list.getAttribute('aria-labelledby')!)!.textContent).toBe('Assumes:');
+    expect(document.getElementById(list.getAttribute('aria-labelledby')!)!.textContent).toBe('假设');
   });
 
   test('a read-only (answered) card shows the assumptions as text, marking the ones its sent note says are not true', () => {
@@ -250,6 +250,6 @@ describe.skipIf(!hasDom)('Goal and Assumes on the card', () => {
     const marked = [...el.querySelectorAll('[data-question-assumption][data-not-true]')];
     expect(marked.length).toBe(1);
     expect(marked[0]!.textContent).toContain('Files are under 50 MB');
-    expect(marked[0]!.querySelector('[data-question-not-true-sent]')!.textContent).toBe('Not true');
+    expect(marked[0]!.querySelector('[data-question-not-true-sent]')!.textContent).toBe('不成立');
   });
 });

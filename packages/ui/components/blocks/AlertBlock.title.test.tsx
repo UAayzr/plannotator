@@ -39,7 +39,7 @@ const paragraphs = (el: HTMLElement) => Array.from(el.querySelectorAll('p')).map
 describe('AlertBlock title line', () => {
   test.skipIf(!hasDom)('control: a plain body keeps the type word, the type icon, no indent wrapper', async () => {
     const el = await render('caution', 'ML auto-detection has no protobuf model.');
-    expect(titleRow(el).textContent).toBe('Caution');
+    expect(titleRow(el).textContent).toBe('注意');
     expect(titleRow(el).querySelector('svg')).not.toBeNull();
     expect(srOnly(el)).toBeNull();
     expect(el.querySelector('.alert-body')).toBeNull();
@@ -48,7 +48,7 @@ describe('AlertBlock title line', () => {
 
   test.skipIf(!hasDom)('control: a bold line followed directly by body is not a title', async () => {
     const el = await render('note', '**Bold start**\nthen more');
-    expect(titleRow(el).textContent).toBe('Note');
+    expect(titleRow(el).textContent).toBe('备注');
     expect(paragraphs(el)).toEqual(['Bold start\nthen more']);
   });
 
@@ -57,8 +57,8 @@ describe('AlertBlock title line', () => {
     // Visible text is the title alone; the accessible name keeps the type word
     // through a visually hidden span (an aria-label on the generic div is
     // prohibited by ARIA and dropped by WebKit, so VoiceOver lost the type word).
-    expect(titleRow(el).textContent).toBe('Important: Read before you deploy');
-    expect(srOnly(el)).toBe('Important: ');
+    expect(titleRow(el).textContent).toBe('重要: Read before you deploy');
+    expect(srOnly(el)).toBe('重要: ');
     expect(titleRow(el).querySelector('svg')).not.toBeNull(); // type icon stays
     expect(paragraphs(el)).toEqual(['The env still names D1.']); // no bold paragraph any more
     expect(el.querySelector('.alert-body')?.className).toContain('ps-6');
@@ -70,8 +70,8 @@ describe('AlertBlock title line', () => {
     expect(row.querySelector('svg')).toBeNull();
     expect(row.querySelector('.alert-emoji')?.textContent).toBe('🧭');
     expect(row.querySelector('.alert-emoji')?.getAttribute('aria-hidden')).toBe('true');
-    expect(row.textContent).toBe('🧭Tip: Browser quirks');
-    expect(srOnly(el)).toBe('Tip: ');
+    expect(row.textContent).toBe('🧭提示: Browser quirks');
+    expect(srOnly(el)).toBe('提示: ');
     expect(paragraphs(el)).toEqual(['There are caret bugs.']);
   });
 
@@ -80,7 +80,7 @@ describe('AlertBlock title line', () => {
     expect(el.textContent).not.toContain('icon:');
     expect(el.textContent).not.toContain('<!--');
     expect(titleRow(el).querySelector('svg')).not.toBeNull();
-    expect(titleRow(el).textContent).toBe('Tip: Browser quirks');
+    expect(titleRow(el).textContent).toBe('提示: Browser quirks');
     expect(paragraphs(el)).toEqual(['The sentence.']);
   });
 
@@ -93,7 +93,7 @@ describe('AlertBlock title line', () => {
   test.skipIf(!hasDom)('E: an emoji alone becomes the icon and keeps the type word as the title', async () => {
     const el = await render('warning', '🚧\n\nThe preview domain is bound to the old database.');
     expect(titleRow(el).querySelector('.alert-emoji')?.textContent).toBe('🚧');
-    expect(titleRow(el).textContent).toBe('🚧Warning');
+    expect(titleRow(el).textContent).toBe('🚧警告');
     expect(srOnly(el)).toBeNull();
     // The line is relocated, not duplicated: it is gone from the body.
     expect(el.querySelector('.alert-body')?.textContent).not.toContain('🚧');
@@ -102,7 +102,7 @@ describe('AlertBlock title line', () => {
 
   test.skipIf(!hasDom)('a title line with no body renders no body wrapper', async () => {
     const el = await render('note', '**Just a title**');
-    expect(titleRow(el).textContent).toBe('Note: Just a title');
+    expect(titleRow(el).textContent).toBe('备注: Just a title');
     expect(el.querySelector('.alert-body')).toBeNull();
     expect(paragraphs(el)).toEqual([]);
   });

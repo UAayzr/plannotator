@@ -18,7 +18,7 @@ describe("closedReviewCopy", () => {
     const copy = closedReviewCopy({ unsentAnnotations: 3, by: "session" }, "file");
     expect(copy.title).toBe(SESSION_CLOSED_TITLE);
     expect(copy.subtitle).toBe(sessionClosedSubtitle(3));
-    expect(copy.subtitle).toContain("3 comments");
+    expect(copy.subtitle).toContain("3 条评论");
     expect(copy.title).not.toBe(AGENT_CLOSED_TITLE);
   });
 
@@ -31,8 +31,8 @@ describe("closedReviewCopy", () => {
   });
 
   test("with nothing unsent the session copy is its first sentence only, claiming no saved comments", () => {
-    expect(sessionClosedSubtitle(0)).not.toContain("saved");
-    expect(sessionClosedSubtitle(3).startsWith(`${sessionClosedSubtitle(0)} `)).toBe(true);
-    expect(sessionClosedSubtitle(1)).toContain("Your comment is saved.");
+    expect(sessionClosedSubtitle(0)).not.toContain("已保存");
+    expect(sessionClosedSubtitle(3).startsWith(sessionClosedSubtitle(0))).toBe(true);
+    expect(sessionClosedSubtitle(1)).toContain("你的评论已保存。");
   });
 });

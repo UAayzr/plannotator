@@ -72,13 +72,13 @@ describe('SidebarContainer compact presentation', () => {
     expect(html).toContain('data-pn-plan-navigator="true"');
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('Opening alpha.md…');
+    expect(html).toContain('正在打开 alpha.md…');
     expect(html).toContain('pn-visible-viewport-stage');
     expect(html).toContain('aria-label="Close navigator"');
     expect(html).toContain('data-pn-touch-target="true"');
     expect(html).not.toContain('sticky top-12');
-    expect(html).not.toContain('>Contents<');
-    expect(html).toContain('>Archive<');
+    expect(html).not.toContain('>目录<');
+    expect(html).toContain('>归档<');
 
     const theme = readFileSync(resolve(import.meta.dir, '../../theme.css'), 'utf8');
     expect(theme).toContain('.pn-visible-viewport-stage');
@@ -101,7 +101,7 @@ describe('SidebarContainer compact presentation', () => {
       />,
     );
 
-    for (const label of ['Contents', 'Versions', 'Messages', 'Files', 'Archive']) {
+    for (const label of ['目录', '版本', '消息', '文件', '归档']) {
       expect(html).toContain(`>${label}<`);
     }
     expect(html.match(/data-pn-touch-target="true"/g)?.length).toBe(6);
@@ -128,7 +128,7 @@ describe('SidebarContainer compact presentation', () => {
 
     const close = document.querySelector<HTMLButtonElement>('[aria-label="Close navigator"]');
     const files = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => button.textContent?.trim() === 'Files');
+      .find((button) => button.textContent?.trim() === '文件');
 
     expectFocusOn(close, 'Close navigator');
     await act(async () => files?.click());

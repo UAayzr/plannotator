@@ -62,15 +62,15 @@ describe.if(hasDom)('Settings whose chunk cannot load (share portal)', () => {
       await act(async () => { root!.render(render(false)); });
       await settle();
       // Closed: nothing is drawn for it.
-      expect(document.body.textContent).not.toContain("Couldn't load this view.");
+      expect(document.body.textContent).not.toContain("无法加载此视图。");
 
       await act(async () => { root!.render(render(true)); });
       await settle();
       const notice = [...document.querySelectorAll('[data-lazy-load-failed]')];
       expect(notice).toHaveLength(1);
-      expect(notice[0]!.textContent).toContain("Couldn't load this view.");
+      expect(notice[0]!.textContent).toContain("无法加载此视图。");
       expect(shown(notice[0]!)).toBe(true);
-      const reload = [...notice[0]!.querySelectorAll('button')].find((button) => button.textContent === 'Reload');
+      const reload = [...notice[0]!.querySelectorAll('button')].find((button) => button.textContent === '重新加载');
       expect(reload).toBeDefined();
     } finally {
       console.error = errors;

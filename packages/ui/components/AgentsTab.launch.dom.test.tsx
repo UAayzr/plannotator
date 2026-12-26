@@ -134,7 +134,7 @@ describe.if(hasDom)('Agents tab launch pad', () => {
     { id: 'skill:pr-review', label: 'pr-review', source: 'user', from: 'claude', sourcePath: '/home/.claude/skills/pr-review/SKILL.md' },
     { id: 'repo-skill:pr-review', label: 'pr-review', source: 'repo', from: 'repo', sourcePath: '/shop/.agents/skills/pr-review/SKILL.md' },
   ];
-  const SKILL_ORDER = [['pr-review', 'Repo'], ['security-pass', 'Repo'], ['pr-review', 'Claude'], ['style-nits', 'Codex']];
+  const SKILL_ORDER = [['pr-review', '仓库'], ['security-pass', '仓库'], ['pr-review', 'Claude'], ['style-nits', 'Codex']];
   /** Each row as [name, tag]; a row with no tag gives [name, null]. */
   const rowWords = (rows: Element[]) =>
     rows.map((row) => {
@@ -160,11 +160,11 @@ describe.if(hasDom)('Agents tab launch pad', () => {
     await render();
     await act(async () => q('[data-launch-row="review"] [aria-expanded]')!.click());
     await openFocus();
-    const pick = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] button[aria-pressed]')].find((b) => b.textContent === 'security-passRepo')!;
+    const pick = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] button[aria-pressed]')].find((b) => b.textContent === 'security-pass仓库')!;
     await act(async () => pick.click());
     const focus = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] button[aria-expanded]')].at(-1)!;
     expect(focus.getAttribute('aria-expanded')).toBe('false');
-    expect(rowWords([focus])).toEqual([['security-pass', 'Repo']]);
+    expect(rowWords([focus])).toEqual([['security-pass', '仓库']]);
   });
 
   test('"Add a review" lists the skills left to add in the focus order, with the same tags', async () => {
@@ -179,7 +179,7 @@ describe.if(hasDom)('Agents tab launch pad', () => {
     await render();
     await act(async () => q('[data-launch-row="review"] [aria-expanded]')!.click());
     await openFocus();
-    const add = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] button')].find((b) => b.textContent === 'Add a review skill')!;
+    const add = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] button')].find((b) => b.textContent === '添加审阅技能')!;
     await act(async () => add.click());
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
@@ -201,8 +201,8 @@ describe.if(hasDom)('Agents tab launch pad', () => {
     });
     const row = q('[data-agent-job-row="done"]')!;
     expect(row.textContent).toContain('Opus 5.5 (latest)');
-    expect(row.textContent).toContain('2m 14s');
-    expect(q('[data-agent-job-detail]')!.textContent).toBe('1 important · 1 nit');
+    expect(row.textContent).toContain('2分 14秒');
+    expect(q('[data-agent-job-detail]')!.textContent).toBe('1 重要 · 1 小问题');
     await act(async () => row.click());
     expect(opened).toEqual(['i1']);
   });
@@ -215,8 +215,8 @@ describe.if(hasDom)('Agents tab launch pad', () => {
       onKillJob: (id) => killed.push(id),
       onLaunch: (p) => { launched.push(p); return null; },
     });
-    await act(async () => (q('[data-agent-job-row="running"] [aria-label="Cancel"]')!).click());
-    await act(async () => (q('[data-agent-job-row="done"] [aria-label="Run again"]')!).click());
+    await act(async () => (q('[data-agent-job-row="running"] [aria-label="取消"]')!).click());
+    await act(async () => (q('[data-agent-job-row="done"] [aria-label="再次运行"]')!).click());
     expect(killed).toEqual(['run']);
     expect(launched).toEqual([{ provider: 'claude', label: 'Code Review', model: 'opus', effort: 'high', reviewProfileId: 'skill:security' }]);
   });
@@ -229,7 +229,7 @@ describe.if(hasDom)('Agents tab launch pad', () => {
     expect(engines[0]).not.toBe(engines[1]);
     expect(engines.every((text) => text!.startsWith('Claude'))).toBe(true);
     expect(rows.every((row) => !row.querySelector('[data-agent-job-engine]')!.className.includes('truncate'))).toBe(true);
-    expect(rows[0].getAttribute('title')).toContain('started');
+    expect(rows[0].getAttribute('title')).toContain('开始于');
     expect(rows.map((row) => row.querySelector('[data-agent-job-label]')!.textContent)).toEqual(expect.arrayContaining(['Review: money rounding', 'Code Review: Security']));
   });
 });

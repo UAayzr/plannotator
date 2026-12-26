@@ -33,13 +33,13 @@ describe('Settings Reviews tab: analysis layers', () => {
     });
 
     const analysisTab = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => button.textContent?.trim() === 'Reviews');
+      .find((button) => button.textContent?.trim() === '审阅');
     await act(async () => analysisTab?.click());
 
     const switches = Array.from(document.querySelectorAll('[role="switch"]'));
     expect(switches.length).toBeGreaterThanOrEqual(2);
     // Deliberate label locks: these two layer names are maintainer-frozen.
-    expect(document.body.textContent).toContain('Semantic changes');
-    expect(document.body.textContent).toContain('Call flow');
+    expect(document.body.textContent).toContain('语义更改');
+    expect(document.body.textContent).toContain('调用流');
   });
 });

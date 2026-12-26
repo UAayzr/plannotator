@@ -140,7 +140,7 @@ describe.if(hasDom)('contentless binary card presentation (DOM)', () => {
     const el = await render(STUB_PATCH, 'src/Panel.tsx');
     const notice = el.querySelector(NOTICE_SELECTOR);
     expect(notice).not.toBeNull();
-    expect(notice!.textContent).toContain('content not shown');
+    expect(notice!.textContent).toContain('未显示内容');
   });
 
   test('a genuine binary file explains its empty body too', async () => {

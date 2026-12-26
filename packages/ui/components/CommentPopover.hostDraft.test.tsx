@@ -80,7 +80,7 @@ describe.if(hasDom)('the comment card keeps its draft with the host', () => {
     const { host } = memoryHost({ text: 'Keep the log with it', images: [{ path: 'upl_1/debug.log', name: 'debug.log', kind: 'file' }] });
     await open(host);
     expect(field()!.value).toBe('Keep the log with it');
-    expect(box()!.querySelector('[aria-label="Attachments"]')?.textContent).toContain('1');
+    expect(box()!.querySelector('[aria-label="附件"]')?.textContent).toContain('1');
   });
 
   test('words typed are saved, and a change from another window is offered, never written over', async () => {
@@ -94,7 +94,7 @@ describe.if(hasDom)('the comment card keeps its draft with the host', () => {
     await settle(450);
     expect(memory.writes.length).toBe(1);
     expect(box()!.querySelector('[data-comment-draft-conflict]')).not.toBeNull();
-    await act(async () => button('Use that one')!.click());
+    await act(async () => button('使用那个版本')!.click());
     expect(field()!.value).toBe('From the other window');
   });
 
@@ -102,7 +102,7 @@ describe.if(hasDom)('the comment card keeps its draft with the host', () => {
     const memory = memoryHost({ text: 'Ready', images: [] });
     let sent = '';
     await open(memory.host, undefined, (text) => { sent = text; });
-    await act(async () => button('Comment')!.click());
+    await act(async () => button('评论')!.click());
     await settle();
     expect([sent, memory.writes.at(-1)]).toEqual(['Ready', null]);
   });
@@ -111,7 +111,7 @@ describe.if(hasDom)('the comment card keeps its draft with the host', () => {
     const memory = memoryHost(null);
     const upload: UploadTransport = { files: true, upload: async (file) => ({ path: `upl_9/${file.name}`, originalName: file.name }) };
     await open(memory.host, upload);
-    await act(async () => button('Attachments')!.click());
+    await act(async () => button('附件')!.click());
     const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
     expect(input.hasAttribute('accept')).toBe(false);
     Object.defineProperty(input, 'files', { configurable: true, value: [new File(['500'], 'debug.log', { type: 'text/plain' })] });

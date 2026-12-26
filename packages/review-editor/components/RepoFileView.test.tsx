@@ -64,11 +64,11 @@ describe.skipIf(!hasDom)('RepoFileView: a file the review does not change', () =
   test('says it is not in the review and at which revision; reads it once per snapshot and path', async () => {
     answer({ path: 'packages/ui/utils/diffFileTree.ts', revision: { kind: 'commit', label: 'a1b2c3d' }, content: 'export const x = 1;\n' });
     const el = await mount(view());
-    expect(el.querySelector('[data-not-in-review]')?.textContent).toBe('Not in this review');
-    expect(el.querySelector('[data-repo-file-revision]')?.textContent).toBe('at a1b2c3d');
+    expect(el.querySelector('[data-not-in-review]')?.textContent).toBe('不在本次审阅中');
+    expect(el.querySelector('[data-repo-file-revision]')?.textContent).toBe('位于 a1b2c3d');
     expect(el.textContent).toContain('packages/ui/utils/');
     expect(el.textContent).toContain('diffFileTree.ts');
-    expect(el.querySelector('[data-preview-hint]')?.textContent).toBe('Double-click the tab to keep it');
+    expect(el.querySelector('[data-preview-hint]')?.textContent).toBe('双击标签页以保持打开');
     const fetchMock = globalThis.fetch as unknown as { mock: { calls: unknown[][] } };
     expect(fetchMock.mock.calls).toHaveLength(1);
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/repo-file?snapshot=snap-1&path=packages%2Fui%2Futils%2FdiffFileTree.ts');
@@ -78,25 +78,25 @@ describe.skipIf(!hasDom)('RepoFileView: a file the review does not change', () =
     answer({ path: 'a.ts', revision: { kind: 'worktree', label: 'working tree' }, content: 'a\n' });
     const el = await mount(view({ filePath: 'a.ts', preview: false }));
     expect(el.querySelector('[data-preview-hint]')).toBeNull();
-    expect(el.querySelector('[data-repo-file-revision]')?.textContent).toBe('at working tree');
+    expect(el.querySelector('[data-repo-file-revision]')?.textContent).toBe('位于 working tree');
   });
 
   test('says why a file has no text', async () => {
     answer({ path: 'big.bin', revision: { kind: 'worktree', label: 'working tree' }, content: null, reason: 'too-large', size: 7 * 1024 * 1024 });
     const el = await mount(view({ filePath: 'big.bin' }));
-    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('Too large to show (7.0 MB; the limit is 5 MB).');
+    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('文件太大，无法显示（7.0 MB；限制为 5 MB）。');
   });
 
   test('a binary file', async () => {
     answer({ path: 'logo.png', revision: { kind: 'worktree', label: 'working tree' }, content: null, reason: 'binary' });
     const el = await mount(view({ filePath: 'logo.png' }));
-    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('A binary file: nothing to show as text.');
+    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('二进制文件：没有可显示的文本。');
   });
 
   test('a snapshot that moved on asks for Refresh', async () => {
     answer({ error: 'stale', reason: 'stale' }, 409);
     const el = await mount(view({ filePath: 'old.ts' }));
-    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('The diff changed since this tab opened. Refresh to read the file again.');
+    expect(el.querySelector('[data-repo-file-state]')?.textContent).toBe('此标签页打开后差异已更改。请刷新以重新读取文件。');
   });
 });
 
@@ -108,7 +108,7 @@ describe.skipIf(!hasDom)('RepoFileView: moving to the next file', () => {
     globalThis.fetch = mock(() => new Promise<Response>(() => {})) as unknown as typeof fetch;
     await act(async () => root?.render(view({ filePath: 'b.ts' })));
     expect(el.querySelector('[data-stale-file]')?.getAttribute('data-stale-file')).toBe('a.ts');
-    expect(el.textContent).not.toContain('Reading the file');
+    expect(el.textContent).not.toContain('正在读取文件');
   });
 });
 

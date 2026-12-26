@@ -52,9 +52,9 @@ test.skipIf(!hasDom)('a part whose chunk fails shows its fallback and Reload; th
     await flush();
     expect(host!.querySelector('[data-testid="comment"]')?.textContent).toContain('ledger rollout');
     const fallback = host!.querySelector('[data-testid="fallback"]');
-    expect(fallback?.textContent).toContain("Couldn't load this view.");
+    expect(fallback?.textContent).toContain("无法加载此视图。");
     expect(fallback?.querySelector('pre')?.textContent).toBe('# Harbor plan');
-    expect([...host!.querySelectorAll('button')].map((b) => b.textContent)).toContain('Reload');
+    expect([...host!.querySelectorAll('button')].map((b) => b.textContent)).toContain('重新加载');
   } finally {
     console.error = errors;
   }

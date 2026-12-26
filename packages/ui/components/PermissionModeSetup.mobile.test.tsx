@@ -43,7 +43,7 @@ describe.if(hasDom)('PermissionModeSetup shell', () => {
     // The confirm control stays inside the card, below the scrolling region,
     // so it can never be pushed past the viewport edge.
     const confirm = Array.from(card.querySelectorAll('button'))
-      .find((button) => button.textContent?.trim() === 'Continue');
+      .find((button) => button.textContent?.trim() === '继续');
     expect(confirm).not.toBeUndefined();
   });
 });

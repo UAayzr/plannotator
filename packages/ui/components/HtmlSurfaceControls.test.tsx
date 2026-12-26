@@ -178,17 +178,17 @@ describe.if(hasDom)('HtmlSurfaceControls', () => {
     expect(eye(armed)!.title).toBe('');
     expect(refresh(armed)!.title).toBe('');
     expect(pen(armed)!.getAttribute('aria-label')).toBe(DEFAULT_HTML_SURFACE_CONTROL_LABELS.annotateTitle);
-    expect(eye(armed)!.querySelector('.sr-only')!.textContent).toBe('Hide tools');
-    expect(refresh(armed)!.getAttribute('aria-label')).toBe('Refresh document');
-    expect(refresh(armed)!.textContent).toContain('Refresh');
+    expect(eye(armed)!.querySelector('.sr-only')!.textContent).toBe('隐藏工具');
+    expect(refresh(armed)!.getAttribute('aria-label')).toBe('刷新文档');
+    expect(refresh(armed)!.textContent).toContain('刷新');
 
     act(() => root?.unmount());
     const interact = render({ armed: false, toolsHidden: true, isRefreshing: true });
-    expect(pen(interact)!.getAttribute('aria-label')).toBe('Interact mode: clicks reach the page (text selection still comments). Click to annotate');
-    expect(eye(interact)!.querySelector('.sr-only')!.textContent).toBe('Show tools');
-    expect(refresh(interact)!.getAttribute('aria-label')).toBe('Refreshing document');
-    expect(refresh(interact)!.textContent).toContain('Refreshing');
-    expect(DEFAULT_HTML_SURFACE_CONTROL_LABELS.refreshTitle).toBe('Refresh document');
+    expect(pen(interact)!.getAttribute('aria-label')).toBe('交互模式：点击会直达页面（选择文本仍可评论）。点击切换到批注模式');
+    expect(eye(interact)!.querySelector('.sr-only')!.textContent).toBe('显示工具');
+    expect(refresh(interact)!.getAttribute('aria-label')).toBe('正在刷新文档');
+    expect(refresh(interact)!.textContent).toContain('正在刷新');
+    expect(DEFAULT_HTML_SURFACE_CONTROL_LABELS.refreshTitle).toBe('刷新文档');
   });
 
   test('a label override applies to its key only, and reaches the tooltip and the accessible name', async () => {
@@ -215,7 +215,7 @@ describe.if(hasDom)('HtmlSurfaceControls', () => {
     expect(openTooltipText()).toBeNull();
     await hover(eye(el)!);
     const hovered = openTooltipText();
-    expect(hovered).toContain('Show tools');
+    expect(hovered).toContain('显示工具');
     for (const cap of caps) expect(hovered!).toContain(cap);
 
     // Keyboard reaches it too (the whole point of not using `title` alone).
@@ -223,7 +223,7 @@ describe.if(hasDom)('HtmlSurfaceControls', () => {
     const focusEl = render({ toolsHidden: false });
     await focusTrigger(eye(focusEl)!);
     const focused = openTooltipText();
-    expect(focused).toContain('Hide tools');
+    expect(focused).toContain('隐藏工具');
     for (const cap of caps) expect(focused!).toContain(cap);
   });
 
@@ -234,7 +234,7 @@ describe.if(hasDom)('HtmlSurfaceControls', () => {
 
     await hover(pen(el)!);
     const penTip = openTooltipText();
-    expect(penTip).toContain('Click to annotate');
+    expect(penTip).toContain('点击切换到批注模式');
     for (const cap of annotateCaps) expect(penTip!).toContain(cap);
     // The shortcut is announced, not only drawn.
     const describedBy = pen(el)!.getAttribute('aria-describedby');

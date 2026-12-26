@@ -236,7 +236,7 @@ describe.if(hasDom)('HtmlViewer Vim HUD bridge', () => {
     expect(document.querySelector('[data-vim-hud-phase]')?.textContent)
       .toBe('BLOCK / PINPOINT');
     expect(document.querySelector('[data-vim-hud-command]')?.textContent)
-      .toBe('Next block');
+      .toBe('下一个块');
 
     const mapToggle = document.querySelector<HTMLButtonElement>(
       '[data-vim-key-map-toggle]',

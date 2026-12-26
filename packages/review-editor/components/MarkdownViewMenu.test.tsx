@@ -75,9 +75,9 @@ afterEach(async () => {
 describe.if(hasDom)('MarkdownViewMenu', () => {
   test('the button names the view; the menu offers Source, Changes and Read with the current one checked', async () => {
     await mount({ view: 'changes' });
-    expect(trigger().textContent).toContain('Changes');
+    expect(trigger().textContent).toContain('更改');
     expect(trigger().getAttribute('aria-haspopup')).toBe('menu');
-    expect(trigger().getAttribute('aria-label')).toBe('Changes view of getting-started.md');
+    expect(trigger().getAttribute('aria-label')).toBe('更改 view of getting-started.md');
 
     await open();
     expect(menu()).not.toBeNull();
@@ -93,7 +93,7 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
     await settle();
     expect(chosen).toEqual(['read']);
     expect(menu()).toBeNull();
-    expect(trigger().textContent).toContain('Read');
+    expect(trigger().textContent).toContain('阅读');
     expect(trigger().getAttribute('data-markdown-view')).toBe('read');
   });
 
@@ -111,7 +111,7 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
     expect(highlighted()).toBe('read');
     await key(document.activeElement!, 'Home');
     expect(highlighted()).toBe('source');
-    await key(document.activeElement!, 'r');
+    await key(document.activeElement!, '阅');
     expect(highlighted()).toBe('read');
 
     await key(document.activeElement!, 'Escape');
@@ -124,7 +124,7 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
     await mount({ views: ['source', 'read'], status: 'deleted' });
     await open();
     expect(names()).toEqual(['source', 'read']);
-    expect(items()[1].textContent).toContain('The deleted version, rendered');
+    expect(items()[1].textContent).toContain('已删除的版本（已渲染）');
   });
 
   test('while the file holds the edit session the button is disabled, says why, and opens nothing', async () => {
@@ -141,19 +141,19 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
       const popup = document.querySelector('[data-markdown-view-popup]')!;
       return {
         title: trigger().getAttribute('title') ?? '',
-        select: /select to comment/i.test(popup.textContent ?? ''),
+        select: /选择文本以评论/.test(popup.textContent ?? ''),
         key: popup.querySelector('kbd') !== null,
       };
     };
     await mount({ view: 'changes', withoutCommentAndKeyHints: true });
     await open();
     const quiet = promises();
-    expect(quiet.title.startsWith('Showing Changes.')).toBe(true);
-    expect(quiet.title).not.toMatch(/select text|P:/i);
+    expect(quiet.title.startsWith('正在显示更改。')).toBe(true);
+    expect(quiet.title).not.toMatch(/选择文本|P：/);
     expect([quiet.select, quiet.key]).toEqual([false, false]);
     // The views and their own names stay.
     expect(names()).toEqual(['source', 'changes', 'read']);
-    expect(items()[1].textContent).toContain('Rendered, changes marked');
+    expect(items()[1].textContent).toContain('已渲染，标记了更改');
 
     await act(async () => root!.unmount());
     host?.remove();
@@ -161,7 +161,7 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
     await mount({ view: 'changes' });
     await open();
     const production = promises();
-    expect(production.title).toMatch(/Select text to comment\. P: next view/);
+    expect(production.title).toMatch(/选择文本以评论。P：下一个视图/);
     expect([production.select, production.key]).toEqual([true, true]);
   });
 
@@ -170,8 +170,8 @@ describe.if(hasDom)('MarkdownViewMenu', () => {
     await open();
     const sheet = document.querySelector('[data-markdown-view-popup]');
     expect(sheet?.getAttribute('data-markdown-view-popup')).toBe('sheet');
-    expect(sheet?.textContent).toContain('Show getting-started.md as');
-    expect(items().map((item) => item.querySelector('span > span')?.textContent)).toEqual(['Source', 'Changes', 'Read']);
+    expect(sheet?.textContent).toContain('将 getting-started.md 显示为');
+    expect(items().map((item) => item.querySelector('span > span')?.textContent)).toEqual(['源码', '更改', '阅读']);
     await act(async () => items()[0].click());
     await settle();
     expect(chosen).toEqual(['source']);

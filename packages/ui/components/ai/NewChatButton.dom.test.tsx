@@ -85,7 +85,7 @@ describe.if(hasDom)('Ask AI "New chat"', () => {
     act(() => root?.unmount());
 
     const busy = render({ messages: [entry('a', true)], isStreaming: true, onNewChat: () => { calls += 1; } });
-    expectBlocked(busy!, /stop it/);
+    expectBlocked(busy!, /停止回答/);
     act(() => busy!.click());
     expect(calls).toBe(1);
   });
@@ -99,7 +99,7 @@ describe.if(hasDom)('Ask AI "New chat"', () => {
       onNewChat: () => { calls += 1; },
     });
     expect(document.querySelector('[data-session-ask-actions="busy"]')).not.toBeNull();
-    expectBlocked(button!, /Ask when it finishes/);
+    expectBlocked(button!, /完成后询问/);
     act(() => button!.click());
     expect(calls).toBe(0);
   });
@@ -112,7 +112,7 @@ describe.if(hasDom)('Ask AI "New chat"', () => {
     const bridge = buttonModule!.newChatLabels(true);
     expect(button!.textContent).toContain(bridge.label);
     expect(button!.title).toBe(bridge.title);
-    expect(bridge.title).toContain('still remembers');
+    expect(bridge.title).toContain('仍记得');
     expect(bridge.label).not.toBe(buttonModule!.newChatLabels(false).label);
   });
 });

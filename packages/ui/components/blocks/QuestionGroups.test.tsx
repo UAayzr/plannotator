@@ -91,8 +91,8 @@ describe.skipIf(!hasDom)('the grouped question card', () => {
     // no new node or attribute may appear, and the parts keep their order.
     const el = mount(PLAIN);
     for (const attr of NEW_PARTS) expect([attr, el.innerHTML.includes(attr)]).toEqual([attr, false]);
-    expect(el.textContent).not.toContain('Your options');
-    expect(el.textContent).not.toContain('Based on');
+    expect(el.textContent).not.toContain('你的选项');
+    expect(el.textContent).not.toContain('基于');
     expect(parts(el)).toEqual(['prompt', 'context', 'choice', 'choice']);
     expect(el.querySelector('[role="radiogroup"]')!.className).toContain('mt-2.5');
   });
@@ -104,10 +104,10 @@ describe.skipIf(!hasDom)('the grouped question card', () => {
     const rides = context.nextElementSibling!;
     expect(rides.getAttribute('data-question-group')).toBe('rides-on');
     expect([...rides.querySelectorAll('[data-question-row]')].map((r) => r.getAttribute('data-question-row'))).toEqual(['stakes']);
-    expect(rides.querySelector('[data-question-badge]')!.textContent).toBe('Stakes');
+    expect(rides.querySelector('[data-question-badge]')!.textContent).toBe('代价');
     // With no previews and no Details, nothing at the bottom: no "Based on" caption or group.
     const captions = [...el.querySelectorAll('[data-question-group-caption]')].map((c) => c.textContent);
-    expect(captions).toEqual(['Your options']);
+    expect(captions).toEqual(['你的选项']);
     expect(el.querySelector('[data-question-group="based-on"]')).toBeNull();
     expect(el.querySelectorAll('[data-question-part="context"]')).toHaveLength(1);
     // The card is still described by the Stakes words and the context, as before.
@@ -143,9 +143,9 @@ describe.skipIf(!hasDom)('the grouped question card', () => {
     expect(rides.getAttribute('data-question-group')).toBe('rides-on');
     expect([...rides.querySelectorAll('[data-question-row]')].map((r) => r.getAttribute('data-question-row'))).toEqual(['goal', 'stakes', 'holds-up']);
     expect([...rides.querySelectorAll('[data-question-badge]')].map((b) => [b.textContent, b.getAttribute('data-question-badge')])).toEqual([
-      ['Goal', 'primary'],
-      ['Stakes', 'neutral'],
-      ['Holds up', 'warning'],
+      ['目标', 'primary'],
+      ['代价', 'neutral'],
+      ['仍成立', 'warning'],
     ]);
     // Can't be undone ends the Stakes line; the eyebrow keeps only the status.
     expect(el.querySelectorAll('[data-question-irreversible]')).toHaveLength(1);
@@ -246,7 +246,7 @@ describe.skipIf(!hasDom)('the grouped question card', () => {
     ].join('\n'));
     expect(el.querySelector('[data-question-reasoning]')).toBeNull();
     const why = el.querySelector('[data-question-part="why"]')!;
-    expect(why.textContent).toBe('Why Compact: it keeps the line items above the fold.');
+    expect(why.textContent).toBe('原因 Compact： it keeps the line items above the fold.');
     expect(why.querySelector('[data-question-icon="Bulb"]')).not.toBeNull();
     // Not the plain card's bold label: the quiet weight the other grouped lines use.
     expect(why.querySelector('.font-semibold')).toBeNull();

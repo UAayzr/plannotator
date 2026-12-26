@@ -81,7 +81,7 @@ async function select(scope: HTMLElement, phrase: string) {
 
 const toolbarNames = () => [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')].map((b) => b.getAttribute('aria-label') ?? b.title);
 const cancelToolbar = async () => {
-  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="Cancel"], .annotation-toolbar button[title="Cancel"]')?.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="取消"], .annotation-toolbar button[title="取消"]')?.click());
   await settle();
 };
 
@@ -112,7 +112,7 @@ test.skipIf(!hasDom)("with it: the prompt, its context and a choice's label and 
   expect(card.closest('.annotation-exclude')).toBeNull();
   for (const words of ['Which rounding', 'decides the totals', 'Half even', 'the old rule']) {
     await select(card, words);
-    expect(toolbarNames()).toContain('Comment');
+    expect(toolbarNames()).toContain('评论');
     await cancelToolbar();
   }
   // The card's own chrome stays out: its eyebrow and footer are not text to comment on.

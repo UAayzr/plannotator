@@ -249,12 +249,12 @@ describe.if(hasDom)('StickyHeaderLane host seams', () => {
     expect(laneBar().classList.contains('opacity-100')).toBe(true);
     expect(laneBar().classList.contains('pointer-events-auto')).toBe(true);
     expectNoChrome(laneBar());
-    expect(buttonFor('Label')).toBeNull();
+    expect(buttonFor('快捷标签')).toBeNull();
 
-    const pinpoint = buttonFor('Pinpoint');
+    const pinpoint = buttonFor('定位');
     if (!pinpoint) throw new Error('Expected Pinpoint button to render');
     await act(async () => pinpoint.click());
-    expect(buttonFor('Pinpoint')?.getAttribute('aria-pressed')).toBe('true');
+    expect(buttonFor('定位')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   test('always adds chrome only for the sticky intersection state', async () => {
@@ -304,17 +304,17 @@ describe.if(hasDom)('StickyHeaderLane host seams', () => {
       FakeResizeObserver.emitWidth(actions, 300);
     });
     expect(laneBar().style.maxWidth).toBe('572px');
-    expect(labelFor('Markup').style.opacity).toBe('1');
+    expect(labelFor('批注').style.opacity).toBe('1');
     expect(laneWrapper().classList.contains('top-3')).toBe(true);
 
     await act(async () => FakeResizeObserver.emitWidth(laneWrapper(), 720));
     expect(laneBar().style.maxWidth).toBe('396px');
-    expect(labelFor('Markup').style.opacity).toBe('0');
+    expect(labelFor('批注').style.opacity).toBe('0');
     expect(laneWrapper().classList.contains('top-3')).toBe(true);
 
     await act(async () => FakeResizeObserver.emitWidth(laneWrapper(), 560));
     expect(laneBar().style.maxWidth).toBe('calc(100% - 24px)');
-    expect(labelFor('Markup').style.opacity).toBe('0');
+    expect(labelFor('批注').style.opacity).toBe('0');
     expect(laneWrapper().classList.contains('top-[52px]')).toBe(true);
     expect(laneWrapper().classList.contains('md:top-[60px]')).toBe(true);
   });

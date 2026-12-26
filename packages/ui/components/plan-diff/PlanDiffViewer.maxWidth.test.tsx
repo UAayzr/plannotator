@@ -46,7 +46,7 @@ test('hideExperimentalBadge leaves the badge off the Rendered tab', () => {
   const badge = (hide?: boolean) =>
     renderToStaticMarkup(
       <PlanDiffViewer diffBlocks={blocks} diffStats={stats} diffMode="clean" onDiffModeChange={() => {}} onPlanDiffToggle={() => {}} hideExperimentalBadge={hide} />,
-    ).includes('>exp<');
+    ).includes('>实验<');
   expect(badge()).toBe(true);
   expect(badge(true)).toBe(false);
 });
@@ -56,9 +56,9 @@ test('hideExit drops the Exit Diff button and makes the counts a label', () => {
     renderToStaticMarkup(
       <PlanDiffViewer diffBlocks={blocks} diffStats={stats} diffMode="clean" onDiffModeChange={() => {}} onPlanDiffToggle={() => {}} hideExit={hideExit} />,
     );
-  expect(html()).toContain('Exit Diff');
-  expect(html()).toContain('title="Exit plan diff view"');
-  expect(html(true)).not.toContain('Exit Diff');
-  expect(html(true)).not.toContain('Exit plan diff view');
+  expect(html()).toContain('退出差异');
+  expect(html()).toContain('title="退出计划差异视图"');
+  expect(html(true)).not.toContain('退出差异');
+  expect(html(true)).not.toContain('退出计划差异视图');
   expect(html(true)).toMatch(/<span class="px-1\.5[^"]*">.*?\+1/);
 });

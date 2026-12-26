@@ -162,9 +162,9 @@ describe('useQuestionAnswers: undo history', () => {
     await clickRow(rowText(cards()[0], 'Local only'), 0);
     await clickRow(rowText(cards()[0], 'Server-side'), 100);
     await act(async () => {
-      Array.from(cards()[0].querySelectorAll('button')).find((b) => b.textContent === 'Add note')!.click();
+      Array.from(cards()[0].querySelectorAll('button')).find((b) => b.textContent === '添加备注')!.click();
     });
-    await type(cards()[0].querySelector<HTMLTextAreaElement>('textarea[placeholder="Context for the agent…"]')!, 'Per user', 200);
+    await type(cards()[0].querySelector<HTMLTextAreaElement>('textarea[placeholder="给 Agent 的上下文…"]')!, 'Per user', 200);
     expect(answerAt(0)).toMatchObject({ selected: ['Server-side'], note: 'Per user' });
     await undo();
     expect(answerAt(0)).toMatchObject({ selected: ['Server-side'] });

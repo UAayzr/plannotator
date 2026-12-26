@@ -153,7 +153,7 @@ describe.if(hasDom)("the all-files view's file comment box keeps its attachments
     const commentButton = header.querySelector<HTMLButtonElement>('button[aria-label="Comment on this file"]');
     expect(commentButton).not.toBeNull();
     await act(async () => commentButton!.click());
-    const save = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Save' && !b.disabled);
+    const save = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === '保存' && !b.disabled);
     expect(save).toBeDefined();
     await act(async () => save!.click());
 

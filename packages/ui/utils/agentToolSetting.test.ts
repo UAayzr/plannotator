@@ -45,7 +45,7 @@ describe('saveAgentToolSetting', () => {
       .rejects.toThrow('config.json');
     await expect(saveAgentToolSetting(true, answer(new Response('nope', { status: 403 })))).rejects.toThrow('403');
     await expect(saveAgentToolSetting(true, (async () => { throw new TypeError('fetch failed'); }) as unknown as typeof fetch))
-      .rejects.toThrow('Nothing was changed');
+      .rejects.toThrow('未做任何更改');
   });
 });
 

@@ -144,7 +144,7 @@ async function typeInto(field: HTMLTextAreaElement, words: string): Promise<void
 
 async function closeBox(): Promise<void> {
   const chevron = popover()!.querySelector<HTMLButtonElement>('[data-comment-card-close]')
-    ?? popover()!.querySelector<HTMLButtonElement>('button[title="Close"]');
+    ?? popover()!.querySelector<HTMLButtonElement>('button[title="关闭"]');
   await act(async () => chevron!.click());
   await settle();
 }

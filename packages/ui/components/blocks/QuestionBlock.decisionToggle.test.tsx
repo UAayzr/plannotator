@@ -195,7 +195,7 @@ describe('QuestionBlock decision recording toggle', () => {
     const flagged = cards(el)[0];
     expect(toggle(flagged) === null).toBe(true);
     expect(flagged.querySelector('button') === null).toBe(true);
-    const tag = tagWith(flagged, 'Records a decision')!;
+    const tag = tagWith(flagged, '记录为决策')!;
     expect(tag.tagName).toBe('SPAN');
     expect(tag.style.outlineStyle).toBe('dotted');
     expect(decisionRow(flagged) === null).toBe(true);
@@ -205,7 +205,7 @@ describe('QuestionBlock decision recording toggle', () => {
     const el = await mount(<Cards extra={{ questionDecisionRecording: false }} />);
     const flagged = cards(el)[0];
     expect(toggle(flagged) === null).toBe(true);
-    expect(tagWith(flagged, 'Records a decision')!.style.outlineStyle).toBe('dotted');
+    expect(tagWith(flagged, '记录为决策')!.style.outlineStyle).toBe('dotted');
     expect(decisionRow(flagged) === null).toBe(true);
     expect(flagged.dataset.questionDecisionRecording).toBe('off');
   });
@@ -227,7 +227,7 @@ describe('QuestionBlock decision recording toggle', () => {
     // recording attribute and the flagged row shows.
     const flagged = cards(plainEl)[0];
     expect(toggle(flagged) === null).toBe(true);
-    expect(tagWith(flagged, 'Records a decision')!.getAttribute('style') === null).toBe(true);
+    expect(tagWith(flagged, '记录为决策')!.getAttribute('style') === null).toBe(true);
     expect(flagged.hasAttribute('data-question-decision-recording')).toBe(false);
     expect(decisionRow(flagged) !== null).toBe(true);
   });
@@ -238,15 +238,15 @@ describe('QuestionBlock statusTag', () => {
     const el = await mount(<Cards extra={{ questionStatusTag: 'none' }} />);
     const [flagged, linked, plain] = cards(el);
     for (const card of [flagged, linked, plain]) {
-      expect(tagWith(card, 'Open') === null).toBe(true);
+      expect(tagWith(card, '待回答') === null).toBe(true);
     }
-    expect(tagWith(flagged, 'Records a decision') !== null).toBe(true);
-    expect(tagWith(linked, 'Decision') !== null).toBe(true);
+    expect(tagWith(flagged, '记录为决策') !== null).toBe(true);
+    expect(tagWith(linked, '决策') !== null).toBe(true);
     // The status itself is still on the card for the host to read.
     expect(plain.dataset.questionStatus).toBe('open');
 
     const shown = await mount(<Cards />);
-    expect(tagWith(cards(shown)[2], 'Open') !== null).toBe(true);
+    expect(tagWith(cards(shown)[2], '待回答') !== null).toBe(true);
   });
 });
 
@@ -283,7 +283,7 @@ describe('Viewer question host props', () => {
     const flagged = cards(el)[0];
     expect(asked).toContain(flagged.dataset.questionKey!);
     expect(decisionRow(flagged) === null).toBe(true);
-    expect(tagWith(cards(el)[2], 'Open') === null).toBe(true);
+    expect(tagWith(cards(el)[2], '待回答') === null).toBe(true);
     await click(toggle(flagged)!);
     expect(toggles).toEqual([[flagged.dataset.questionKey!, true]]);
 

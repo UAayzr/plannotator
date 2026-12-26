@@ -176,7 +176,7 @@ describe.if(hasDom)('picture comments a reader may see but not make', () => {
   test('imageRegionCreate={false}: comments on words still work, are marked, and Copy stays; the picture view has no Region tool', async () => {
     const added = await mount({ imageRegionCreate: false });
     const article = document.querySelector<HTMLElement>('article')!;
-    expect(document.querySelector('button[title="Copy plan"]')).not.toBeNull();
+    expect(document.querySelector('button[title="复制计划"]')).not.toBeNull();
 
     await selectPhrase();
     const field = document.querySelector<HTMLTextAreaElement>('[data-comment-popover] textarea')!;

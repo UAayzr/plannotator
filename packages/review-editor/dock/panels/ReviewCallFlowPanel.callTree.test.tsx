@@ -87,17 +87,17 @@ describe('ReviewCallFlowPanel Call tree view', () => {
   test.skipIf(!hasDom)('the tab opens on the Call tree; Paths and Raw are one click away; rows open through the review', async () => {
     const opened: string[] = [];
     await render(state({ openCallTreeNode: (node) => opened.push(node.key) }));
-    expect(viewButton('Call tree').getAttribute('aria-pressed')).toBe('true');
+    expect(viewButton('调用树').getAttribute('aria-pressed')).toBe('true');
     expect(host!.querySelector('[role="tree"]')).not.toBeNull();
     const layout = [...host!.querySelectorAll<HTMLElement>('[role="treeitem"]')].find((r) => r.textContent?.includes('parley.layout'))!;
     await act(async () => layout.click());
     expect(opened).toEqual(['layout']);
 
-    await act(async () => viewButton('Paths').click());
+    await act(async () => viewButton('路径').click());
     expect(host!.querySelector('.call-flow-trees')).not.toBeNull();
-    await act(async () => viewButton('Raw').click());
+    await act(async () => viewButton('原始').click());
     expect(host!.querySelector('[role="tree"]')).toBeNull();
-    await act(async () => viewButton('Call tree').click());
+    await act(async () => viewButton('调用树').click());
     expect(host!.querySelector('[role="tree"]')).not.toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe('ReviewCallFlowPanel Call tree view', () => {
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', metaKey: true }));
     });
-    const input = host!.querySelector<HTMLInputElement>('input[placeholder="Find calls or files"]')!;
+    const input = host!.querySelector<HTMLInputElement>('input[placeholder="查找调用或文件"]')!;
     expectFocusOn(input, 'the find field');
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -156,9 +156,9 @@ describe('ReviewCallFlowPanel Call tree view', () => {
       returnFromCallTree: () => { backs += 1; },
       clearCallTreeRequest: () => { cleared += 1; },
     }));
-    expect(viewButton('Call tree').getAttribute('aria-pressed')).toBe('true');
+    expect(viewButton('调用树').getAttribute('aria-pressed')).toBe('true');
     expect(host!.querySelector('.call-tree-title')?.textContent).toBe('measure');
-    expect(host!.querySelector('.call-tree-trail')?.textContent).toBe('from main');
+    expect(host!.querySelector('.call-tree-trail')?.textContent).toBe('来自 main');
     const treeElement = host!.querySelector<HTMLElement>('[role="tree"]')!;
     expectFocusOn(treeElement, 'the call tree');
 
@@ -169,7 +169,7 @@ describe('ReviewCallFlowPanel Call tree view', () => {
 
     // The hunk's tree has the same search.
     await act(async () => host!.querySelector<HTMLButtonElement>('button[aria-label="Search call paths"]')!.click());
-    const input = host!.querySelector<HTMLInputElement>('input[placeholder="Find calls or files"]')!;
+    const input = host!.querySelector<HTMLInputElement>('input[placeholder="查找调用或文件"]')!;
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
       setter?.call(input, 'parley');

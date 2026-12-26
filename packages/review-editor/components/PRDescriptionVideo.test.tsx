@@ -111,7 +111,7 @@ describe.if(hasDom)('PR description attachment videos', () => {
       await new Promise(resolve => setTimeout(resolve, 10));
     });
     await act(async () => { host!.querySelector('video')!.dispatchEvent(new Event('loadedmetadata')); });
-    const button = [...host.querySelectorAll('button')].find((el) => el.textContent?.includes('Open in Artifacts'));
+    const button = [...host.querySelectorAll('button')].find((el) => el.textContent?.includes('在产物中打开'));
     await act(async () => { button!.click(); });
     expect(opened).toEqual([clip.id]);
   });

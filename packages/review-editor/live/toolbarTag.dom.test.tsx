@@ -67,7 +67,7 @@ describe.skipIf(!hasDom)('the comment box with the Inbox running', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     await act(async () => root!.render(<Harness onSubmit={onSubmit} />));
-    const box = document.querySelector<HTMLTextAreaElement>('textarea[placeholder="Leave feedback, or @ an agent to send it now"]')!;
+    const box = document.querySelector<HTMLTextAreaElement>('textarea[placeholder="留下反馈，或 @ 一个 Agent 立即发送"]')!;
     expect(box).not.toBeNull();
     await type(box, 'Why 5? @');
     expect(document.querySelector('[data-mention-picker]')?.textContent).toContain('Pi');
@@ -84,6 +84,6 @@ describe.skipIf(!hasDom)('the comment box with the Inbox running', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     await act(async () => root!.render(<Harness onSubmit={() => {}} />));
-    expect(document.querySelector('textarea[placeholder="Leave feedback..."]')).not.toBeNull();
+    expect(document.querySelector('textarea[placeholder="留下反馈…"]')).not.toBeNull();
   });
 });

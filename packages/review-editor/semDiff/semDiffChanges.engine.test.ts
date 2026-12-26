@@ -317,8 +317,8 @@ describe('rows from the engine', () => {
       dispose: () => {},
     };
     const answer = (await computeReviewSemanticDiff([{ path: 'src/a.ts', status: 'modified', patch: '@@ -1 +1 @@' }], client, async () => ({ oldContent: before, newContent: after }), new AbortController().signal)) as SemanticDiffOkResponse;
-    expect(answer.changes.map((c) => `${c.entityType} ${c.entityName} ${statusWord(c.changeType)}`)).toEqual(['function alpha moved, edited']);
-    expect(formatSummary(answer)).toBe('Summary: 0 added, 0 modified, 0 deleted, 1 moved & edited across 1 files');
+    expect(answer.changes.map((c) => `${c.entityType} ${c.entityName} ${statusWord(c.changeType)}`)).toEqual(['function alpha 移动并编辑']);
+    expect(formatSummary(answer)).toBe('摘要：新增 0，修改 0，删除 0，移动并编辑 1，共 1 个文件');
   });
 
   test('TypeScript and Python: a function moved and renamed, up or down, is one row, old -> new, never also a deleted or added one', async () => {

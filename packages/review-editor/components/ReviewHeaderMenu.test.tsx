@@ -44,13 +44,13 @@ describe('ReviewHeaderMenu Options button', () => {
   test.skipIf(!hasDom)('desktop: the ☰ alone, named "Options" with no visible word', async () => {
     const trigger = await renderMenu(false);
     expect(trigger).not.toBeNull();
-    expect(trigger!.getAttribute('title')).toBe('Options');
+    expect(trigger!.getAttribute('title')).toBe('选项');
     expect(trigger!.textContent?.trim()).toBe('');
     expect(trigger!.querySelector('svg')).not.toBeNull();
   });
 
   test.skipIf(!hasDom)('compact touch keeps its word', async () => {
     const trigger = await renderMenu(true);
-    expect(trigger!.textContent).toContain('Options');
+    expect(trigger!.textContent).toContain('选项');
   });
 });

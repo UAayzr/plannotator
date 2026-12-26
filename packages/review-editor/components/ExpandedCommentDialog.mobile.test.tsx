@@ -62,7 +62,7 @@ describe('ExpandedCommentDialog mobile composition', () => {
     expect(document.querySelector('button[aria-label="Collapse expanded comment"]')).toBeNull();
     expectFocusNotOn(textarea, 'the comment box');
     const suggestButton = Array.from(document.querySelectorAll('button'))
-      .find(button => button.textContent?.trim() === 'Suggest code');
+      .find(button => button.textContent?.trim() === '建议代码');
     expect(suggestButton).not.toBeNull();
     await act(async () => suggestButton?.click());
     expect(suggestionOpens).toBe(1);

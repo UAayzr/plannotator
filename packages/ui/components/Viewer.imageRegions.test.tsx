@@ -213,7 +213,7 @@ test.skipIf(!hasDom)('draw a box with the Comment tool, write the comment, save:
   const card = document.querySelector<HTMLElement>(`[data-test-panel] [data-annotation-id="${saved.id}"]`)!;
   expect(card.querySelector('[data-annotation-region]')).not.toBeNull();
   expect(card.textContent).toContain('status-colors.png');
-  expect(card.textContent).toContain('400 × 200 px · line 6');
+  expect(card.textContent).toContain('400 × 200 px · 第 6 行');
   expect(card.textContent).not.toContain('"figures/status-colors.png"');
 
   // Its box is drawn, the tool stays on to draw another, and the count says 1.
@@ -256,7 +256,7 @@ test.skipIf(!hasDom)('the count opens the drawer; a card zooms to its box; delet
   expect(count.getAttribute('aria-controls')).toBe(drawer.id);
   const card = drawer.querySelector<HTMLElement>('[data-annotation-id="r1"]')!;
   expect(card.textContent).toContain('retry goes back to Failed');
-  expect(card.textContent).toContain('100 × 50 px · line 6');
+  expect(card.textContent).toContain('100 × 50 px · 第 6 行');
 
   // Picking the card zooms to the box (it fills half the stage's tighter axis) and rings it.
   await act(async () => card.click());
@@ -271,7 +271,7 @@ test.skipIf(!hasDom)('the count opens the drawer; a card zooms to its box; delet
   expectFocusOn(count, 'the region count');
 
   await act(async () => count.click());
-  const remove = viewer.querySelector<HTMLButtonElement>('[data-region-drawer] [data-annotation-id="r1"] button[aria-label="Delete annotation"], [data-region-drawer] [data-annotation-id="r1"] button[title="Delete annotation"]')
+  const remove = viewer.querySelector<HTMLButtonElement>('[data-region-drawer] [data-annotation-id="r1"] button[aria-label="删除批注"], [data-region-drawer] [data-annotation-id="r1"] button[title="删除批注"]')
     ?? [...viewer.querySelectorAll<HTMLButtonElement>('[data-region-drawer] [data-annotation-id="r1"] button')].at(-1)!;
   await act(async () => remove.click());
   expect(state.annotations).toHaveLength(0);
@@ -386,10 +386,10 @@ test.skipIf(!hasDom)('a box waiting for its comment keeps the viewer on its imag
   const textarea = document.querySelector<HTMLTextAreaElement>('[data-comment-popover] textarea')!;
   await typeInto(textarea, 'half written');
   const viewer = document.querySelector<HTMLElement>('[data-image-lightbox]')!;
-  expect(viewer.querySelector('[data-lightbox-count]')!.textContent).toBe('1 of 2');
+  expect(viewer.querySelector('[data-lightbox-count]')!.textContent).toBe('1 / 2');
   await act(async () => viewer.querySelector<HTMLButtonElement>('[data-lightbox-next]')!.click());
-  expect(viewer.querySelector('[data-lightbox-count]')!.textContent).toBe('1 of 2');
-  expect(viewer.querySelector('[data-lightbox-end-note]')!.textContent).toBe('Save or close the comment first');
+  expect(viewer.querySelector('[data-lightbox-count]')!.textContent).toBe('1 / 2');
+  expect(viewer.querySelector('[data-lightbox-end-note]')!.textContent).toBe('请先保存或关闭评论');
   expect(document.querySelector<HTMLTextAreaElement>('[data-comment-popover] textarea')!.value).toBe('half written');
 });
 

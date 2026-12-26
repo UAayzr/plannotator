@@ -175,12 +175,12 @@ describe.if(hasDom)('the zoomable drawing area', () => {
     // The plain preview's canvas is not there: the zoomable area is.
     expect(host.querySelector('[data-pn-image-annotator-area]')).not.toBeNull();
     await loadPicture(2400, 576);
-    const undo = host.querySelector<HTMLButtonElement>('button[title="Undo (Cmd+Z)"]')!;
+    const undo = host.querySelector<HTMLButtonElement>('button[title="撤销 (Cmd+Z)"]')!;
     expect(undo.disabled).toBe(true);
     await pointer('pointerdown', 1, AREA.left + 100, AREA.top + 320, 1000);
     await pointer('pointermove', 1, AREA.left + 180, AREA.top + 320, 1300);
     await pointer('pointerup', 1, AREA.left + 180, AREA.top + 320, 1400);
-    expect(host.querySelector<HTMLButtonElement>('button[title="Undo (Cmd+Z)"]')!.disabled).toBe(false);
+    expect(host.querySelector<HTMLButtonElement>('button[title="撤销 (Cmd+Z)"]')!.disabled).toBe(false);
   });
 
   test('without zoomable the drawing screen is the plain preview, as before', async () => {

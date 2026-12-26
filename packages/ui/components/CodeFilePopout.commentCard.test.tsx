@@ -89,7 +89,7 @@ describe.if(hasDom)('CodeFileView saved comment card', () => {
     expect(words(el).className).not.toContain('pl-2');
     expect(labelRow(el).className).not.toContain('uppercase');
     expect(labelRow(el).className).not.toContain('tracking');
-    expect(labelRow(el).textContent).toContain('Comment');
+    expect(labelRow(el).textContent).toContain('评论');
     expect(labelRow(el).textContent).toContain('line 42');
   });
 });

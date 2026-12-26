@@ -206,7 +206,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     expect(article.dataset.vimPhase).toBe('block');
     expect(host.querySelector('[data-pinpoint-overlay]')).not.toBeNull();
     expect(host.querySelector<HTMLElement>('[data-pinpoint-label]')?.dataset.pinpointLabel)
-      .toContain('heading');
+      .toContain('标题');
 
     act(() => { keydown(article, 'j'); });
     expect(host.querySelector<HTMLElement>('[data-pinpoint-label]')?.dataset.pinpointLabel)
@@ -258,7 +258,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     const pointerLabel = host
       .querySelector<HTMLElement>('[data-pinpoint-label]')
       ?.dataset.pinpointLabel;
-    expect(pointerLabel).toContain('bold');
+    expect(pointerLabel).toContain('粗体');
 
     act(() => article.focus());
     act(() => { keydown(article, 'l'); });
@@ -270,7 +270,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     expect(article.dataset.vimTargetKey).toContain(':block');
     expect(
       host.querySelector<HTMLElement>('[data-pinpoint-label]')?.dataset.pinpointLabel,
-    ).toContain('paragraph');
+    ).toContain('段落');
 
     act(() => root.unmount());
     host.remove();
@@ -316,7 +316,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     const reticle = host.querySelector<HTMLElement>('[data-vim-target-reticle]');
     expect(hud).not.toBeNull();
     expect(reticle).not.toBeNull();
-    expect(reticle?.dataset.vimTargetLabel).toBe('BLOCK · PARAGRAPH');
+    expect(reticle?.dataset.vimTargetLabel).toBe('BLOCK · 段落');
     expect(host.querySelectorAll('[data-vim-target-corner]')).toHaveLength(4);
     expect(host.querySelector('[data-vim-target-fill]')).not.toBeNull();
     expect(host.querySelector('[data-pinpoint-overlay]')).toBeNull();
@@ -330,7 +330,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     expect(document.querySelector('[data-vim-hud-phase]')?.textContent)
       .toBe('BLOCK / PINPOINT');
     expect(document.querySelector('[data-vim-hud-command]')?.textContent)
-      .toBe('Next block');
+      .toBe('下一个块');
 
     act(() => { keydown(article, 'k'); });
     act(() => { keydown(article, 'j'); });
@@ -358,10 +358,10 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     )).not.toBeNull();
     expect(document.querySelector(
       '[data-vim-key-map-action="wordForward"]',
-    )?.textContent).toContain('Move to next word');
+    )?.textContent).toContain('移到下一个词');
     expect(document.querySelector(
       '[data-vim-key-map-action="comment"]',
-    )?.textContent).toContain('Comment selection or target');
+    )?.textContent).toContain('评论所选内容或目标');
 
     act(() => { keydown(article, '?'); });
     expect(document.querySelector('[data-vim-key-map]')).toBeNull();
@@ -373,7 +373,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     const hideButton = document.querySelector<HTMLButtonElement>(
       '[data-vim-key-panel-hide]',
     );
-    expect(hideButton?.getAttribute('title')).toContain('keep target reticle');
+    expect(hideButton?.getAttribute('title')).toContain('保留目标准星');
     act(() => { hideButton?.click(); });
     expect(keyPanelEnabled).toBe(false);
     expect(document.querySelector('[data-vim-key-map]')).toBeNull();
@@ -469,7 +469,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     let reticle = host.querySelector<HTMLElement>('[data-vim-target-reticle]');
     expect(article.dataset.vimPhase).toBe('text');
     expect(reticle?.dataset.vimTargetPhase).toBe('text');
-    expect(reticle?.dataset.vimTargetLabel).toBe('CURSOR · INLINE TEXT');
+    expect(reticle?.dataset.vimTargetLabel).toBe('光标 · 行内文本');
     expect(host.querySelector('[data-vim-cursor]')).not.toBeNull();
 
     act(() => { keydown(article, 'v'); });
@@ -477,7 +477,7 @@ describe.if(hasDom)('Viewer Vim mode with repository fixtures', () => {
     reticle = host.querySelector<HTMLElement>('[data-vim-target-reticle]');
     expect(article.dataset.vimPhase).toBe('visual');
     expect(reticle?.dataset.vimTargetPhase).toBe('visual');
-    expect(reticle?.dataset.vimTargetLabel).toBe('VISUAL · EXACT TOKEN');
+    expect(reticle?.dataset.vimTargetLabel).toBe('VISUAL · 精确词元');
 
     act(() => root.unmount());
     host.remove();

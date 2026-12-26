@@ -83,8 +83,8 @@ describe.if(hasDom)('FileHeader edit affordance (DOM)', () => {
     const buttons = Array.from(el.querySelectorAll('button'));
     // Viewed and Comment precede Edit; only the OpenInApp file-actions
     // dropdown may follow it (Edit sits adjacent to the dropdown/chevron).
-    const viewedBtn = buttons.find((b) => b.title.includes('viewed'));
-    const commentBtn = buttons.find((b) => b.title === 'Add file-scoped comment');
+    const viewedBtn = buttons.find((b) => b.title.includes('查看'));
+    const commentBtn = buttons.find((b) => b.title === '添加文件级评论');
     expect(viewedBtn).not.toBeUndefined();
     expect(commentBtn).not.toBeUndefined();
     for (const btn of [viewedBtn!, commentBtn!]) {
@@ -160,7 +160,7 @@ describe.if(hasDom)('FileHeader edit affordance (DOM)', () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
     const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((item) => item.textContent?.trim());
-    expect(items).toEqual(expect.arrayContaining(['Comment on this file', 'Stage this file (git add)', 'Edit to suggest a change', 'Copy path', 'Copy file diff']));
+    expect(items).toEqual(expect.arrayContaining(['评论此文件', '暂存此文件（git add）', '编辑以建议修改', '复制路径', '复制文件差异']));
   });
 });
 
@@ -193,13 +193,13 @@ describe.if(hasDom)('EditSessionHud (DOM)', () => {
     expect(el.querySelector('[data-testid="edit-session-hud"]')).not.toBeNull();
     expect(el.querySelector('[data-history-owner="edit-session"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="edit-session-badge"]')).not.toBeNull();
-    expect(el.textContent).toContain('Experimental');
-    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('No changes yet');
+    expect(el.textContent).toContain('实验性');
+    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('尚无更改');
 
     await act(async () => set(1));
-    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('1 change');
+    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('1 处更改');
     await act(async () => set(3));
-    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('3 changes');
+    expect(el.querySelector('[data-testid="edit-session-dirty"]')!.textContent).toBe('3 处更改');
 
     const complete = el.querySelector<HTMLButtonElement>('[data-testid="edit-session-complete"]');
     const cancel = el.querySelector<HTMLButtonElement>('[data-testid="edit-session-cancel"]');

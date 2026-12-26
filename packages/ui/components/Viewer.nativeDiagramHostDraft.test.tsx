@@ -126,7 +126,7 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
     const el = await mount({ nativeDiagramNotes: 'host', onNativeDiagramHostDraft: (d) => drafts.push(d) }, added);
 
     const card = await openPart(el, 'panel Server');
-    await act(async () => buttonNamed(card, 'Comment')!.click());
+    await act(async () => buttonNamed(card, '评论')!.click());
     await settle();
     expect(drafts).toHaveLength(1);
     const draft = drafts[0]!;
@@ -139,7 +139,7 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
     await act(async () => draft.cancel());
 
     await select('waits in the queue');
-    expect(toolbarNames()).toContain('Comment');
+    expect(toolbarNames()).toContain('评论');
     // The page's own comment box: nothing more went to the host.
     expect(drafts).toHaveLength(1);
     expect(added).toEqual([]);
@@ -150,7 +150,7 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
     const scoped: (HostDraft | null)[] = [];
     const el = await mount({ nativeDiagramNotes: 'host', onHostDraft: (d) => page.push(d), onNativeDiagramHostDraft: (d) => scoped.push(d) });
     const card = await openPart(el, 'panel Server');
-    await act(async () => buttonNamed(card, 'Comment')!.click());
+    await act(async () => buttonNamed(card, '评论')!.click());
     await settle();
     expect(page.filter((d) => d !== null)).toHaveLength(1);
     expect(scoped).toEqual([]);
@@ -160,7 +160,7 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
     const drafts: (HostDraft | null)[] = [];
     const el = await mount({ nativeDiagramNotes: 'host', commentsReadOnly: true, onNativeDiagramHostDraft: (d) => drafts.push(d) });
     const card = await openPart(el, 'panel Server');
-    expect(buttonNamed(card, 'Comment')).toBeNull();
+    expect(buttonNamed(card, '评论')).toBeNull();
     expect(drafts).toEqual([]);
   });
 
@@ -168,7 +168,7 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
     const drafts: (HostDraft | null)[] = [];
     const el = await mount({ onNativeDiagramHostDraft: (d) => drafts.push(d) });
     const card = await openPart(el, 'panel Server');
-    await act(async () => buttonNamed(card, 'Comment')!.click());
+    await act(async () => buttonNamed(card, '评论')!.click());
     await settle();
     expect(el.querySelector('.ndr-card textarea')).not.toBeNull();
     expect(drafts).toEqual([]);
@@ -177,9 +177,9 @@ describe.if(hasDom)('Viewer onNativeDiagramHostDraft', () => {
   test('absent: host notes offer no Comment on a part, and a text selection gets the Viewer’s own comment box', async () => {
     const el = await mount({ nativeDiagramNotes: 'host' });
     const card = await openPart(el, 'panel Server');
-    expect(buttonNamed(card, 'Comment')).toBeNull();
+    expect(buttonNamed(card, '评论')).toBeNull();
     await closeCard(card);
     await select('waits in the queue');
-    expect(toolbarNames()).toContain('Comment');
+    expect(toolbarNames()).toContain('评论');
   });
 });

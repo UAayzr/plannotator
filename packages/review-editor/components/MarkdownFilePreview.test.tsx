@@ -227,7 +227,7 @@ describe.if(hasDom)('commenting in a Markdown preview', () => {
     await settle(60);
     expect(marksText(el)).toBe('');
     const note = el.querySelector('[data-markdown-preview-unanchored]');
-    expect(note?.textContent).toContain('1 comment on this file is not in this view');
+    expect(note?.textContent).toContain('此文件有 1 条评论不在当前视图中');
 
     // Its action shows the view the comment is in.
     await act(async () => note!.querySelector<HTMLButtonElement>('[data-markdown-preview-show-view]')!.click());
@@ -297,7 +297,7 @@ describe.if(hasDom)('commenting in a Markdown preview', () => {
     // Nothing remote is in the page; the repository image still loads through the review route.
     expect(imgSrcs(el)).toEqual(['/api/review-markdown-image?doc=docs%2Fguide.md&side=new&src=img%2Fa.png&snapshot=snap-1']);
     const notice = el.querySelector('[data-markdown-preview-remote-images]');
-    expect(notice?.textContent).toContain('2 remote images are not loaded');
+    expect(notice?.textContent).toContain('有 2 张远程图片尚未加载');
 
     // A click on a placeholder loads them.
     const placeholder = el.querySelector('[data-image-unavailable]') as HTMLElement;
@@ -329,7 +329,7 @@ describe.if(hasDom)('commenting in a Markdown preview', () => {
     const el = await mountAdded(doc, { prMetadata: { url: 'https://github.com/o/r/pull/1' } });
     await settle(30);
     expect(imgSrcs(el)).toEqual(['/api/review-markdown-image?doc=docs%2Fguide.md&side=new&src=img%2Fa.png&snapshot=snap-1']);
-    expect(el.querySelector('[data-markdown-preview-remote-images]')?.textContent).toContain('4 remote images are not loaded');
+    expect(el.querySelector('[data-markdown-preview-remote-images]')?.textContent).toContain('有 4 张远程图片尚未加载');
   });
 
   test('the notice button loads held remote images too', async () => {
@@ -496,9 +496,9 @@ describe('MarkdownFilePreview: held remote pictures in a question block', () => 
     await settle();
     const held = Array.from(el.querySelectorAll('fieldset [data-image-unavailable]'));
     expect(held.length).toBe(2);
-    for (const placeholder of held) expect(placeholder.getAttribute('title')).toMatch(/^Remote image, not loaded/);
-    expect(el.textContent).toContain('2 remote images are not loaded');
-    const load = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Load remote images'))!;
+    for (const placeholder of held) expect(placeholder.getAttribute('title')).toMatch(/^远程图片，未加载/);
+    expect(el.textContent).toContain('有 2 张远程图片尚未加载');
+    const load = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('加载远程图片'))!;
     await act(async () => { load.click(); });
     await settle();
     const pictures = Array.from(el.querySelectorAll<HTMLImageElement>('fieldset img[data-question-picture]'));

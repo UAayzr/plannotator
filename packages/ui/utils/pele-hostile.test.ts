@@ -275,7 +275,7 @@ describe.if(hasDom)('hostile sources drawn by Pele', () => {
       const result = await renderDiagram('mermaid', id(), 'flowchart LR\n  A["$$a$$ $$b$$"]', theme);
       expect(result.ok).toBe(false);
       if (result.ok === true) return;
-      expect(result.message).toContain('character limit');
+      expect(result.message).toContain('字符的限制');
     } finally {
       setMathRenderer(katex, 'host');
       setPeleInBuildForTests(true);

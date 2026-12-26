@@ -74,7 +74,7 @@ test.skipIf(!hasDom)('the Semantic diff tab mounts a bounded number of rows acro
   // a.ts whole, b.ts in part, c.ts not yet.
   expect(host!.querySelectorAll('.semantic-diff-file')).toHaveLength(2);
   // The summary still counts every row.
-  expect(host!.querySelector('.semantic-diff-summary')!.textContent).toContain(`${changes.length} added`);
+  expect(host!.querySelector('.semantic-diff-summary')!.textContent).toContain(`新增 ${changes.length}`);
   await act(async () => watching.at(-1)!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
   expect(mounted()).toBe(200);
 });

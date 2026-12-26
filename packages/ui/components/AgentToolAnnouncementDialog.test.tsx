@@ -50,7 +50,7 @@ describe('AgentToolAnnouncementDialog', () => {
   test.skipIf(!hasDom)('"Not now" holds focus; Escape and the backdrop dismiss', async () => {
     let dismissed = 0;
     await mount(async () => {}, () => { dismissed += 1; });
-    expectFocusOn(button('No, I’ll just use slash commands'));
+    expectFocusOn(button('不用，我只用斜杠命令'));
 
     await act(async () => press('Escape'));
     expect(dismissed).toBe(1);
@@ -67,13 +67,13 @@ describe('AgentToolAnnouncementDialog', () => {
     let finish: () => void = () => {};
     await mount(() => new Promise<void>((resolve) => { finish = resolve; }), () => { dismissed += 1; });
 
-    await act(async () => button('Yes, turn it on').click());
-    expect(button('Turning on…').disabled).toBe(true);
+    await act(async () => button('开启').click());
+    expect(button('正在开启…').disabled).toBe(true);
     await act(async () => press('Escape'));
     expect(dismissed).toBe(0);
 
     await act(async () => finish());
     expect(document.querySelector(`${DIALOG} [data-agent-tool-status="saved"]`)).not.toBeNull();
-    expectFocusOn(button('Done'));
+    expectFocusOn(button('完成'));
   });
 });

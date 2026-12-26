@@ -164,6 +164,9 @@ describe.skipIf(!hasDom)('right-to-left text in rendered markdown', () => {
       .replace(/ dir="(auto|ltr)"/g, '')
       .replace(/ class="([^"]*)"/g, (_, cls: string) => ` class="${cls.split(' ').filter((c) => !added.has(c)).map((c) => asMain[c] ?? c).join(' ')}"`)
       .replace(/margin-inline-start:/g, 'margin-left:')
+      // UI labels are localized (code copy button, alert type word); the fixture holds main's English copy.
+      .replace(/title="复制代码"/g, 'title="Copy code"')
+      .replace(/<span>备注<\/span>/g, '<span>Note</span>')
       .replace(/ data-table-line-offset="\d+"/g, ''); // Where a row stands in the source, for feedback; not drawn.
     // The fixture holds main's markup, so a rewrite stores the normalized form.
     if (WRITE) {

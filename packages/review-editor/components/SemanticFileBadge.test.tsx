@@ -75,8 +75,8 @@ describe('SemanticFileBadge', () => {
 
   test.skipIf(!hasDom)('switched off, the title names what is not shown as the label does, and the count stays the file\'s', async () => {
     const chip = await draw({ status: 'off', summary: movedOne }, seven);
-    expect(chip.textContent).toBe('sem7');
-    expect([chip.title.includes('1 moved'), chip.getAttribute('aria-label')!.includes('1 moved')]).toEqual([true, true]);
+    expect(chip.textContent).toBe('语义7');
+    expect([chip.title.includes('1 项移动'), chip.getAttribute('aria-label')!.includes('1 项移动')]).toEqual([true, true]);
   });
 
   test.skipIf(!hasDom)('a file the diff draws nothing for still counts its listed rows on the chip and opens exactly those rows', async () => {
@@ -97,7 +97,7 @@ describe('SemanticFileBadge', () => {
     expect(chip.querySelector('[data-semantic-drawn]')).not.toBeNull();
     await act(async () => chip.click());
     const row = popover()!.querySelector('.semantic-diff-row')!;
-    expect([...row.children].map((cell) => cell.textContent)).toEqual(['', 'method', 'Greeter.greet', 'modified']);
+    expect([...row.children].map((cell) => cell.textContent)).toEqual(['', 'method', 'Greeter.greet', '修改']);
   });
 
   test.skipIf(!hasDom)('a new file with 5,000 declarations mounts a bounded number of rows, and more when the end of the list scrolls into view', async () => {
@@ -140,7 +140,7 @@ describe('SemanticFileBadge', () => {
 
   test.skipIf(!hasDom)('a file with fewer listed changes than noted kinds names both, so the count on the chip is explained', async () => {
     const chip = await draw({ status: 'semantic', summary: { counts: { moved: 3 } } as never }, [change('b', 'moved')]);
-    expect(chip.textContent).toBe('sem1');
-    expect(chip.getAttribute('aria-label')).toContain('1 semantic change; 3 moved');
+    expect(chip.textContent).toBe('语义1');
+    expect(chip.getAttribute('aria-label')).toContain('1 项语义更改；3 项移动');
   });
 });

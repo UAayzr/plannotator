@@ -60,9 +60,9 @@ describe('ServerSessionReplacedBanner', () => {
     const banner = document.querySelector<HTMLElement>(BANNER);
     expect(banner).not.toBeNull();
     expect(banner?.getAttribute('role')).toBe('alert');
-    expect(banner?.textContent).toContain('This review was replaced');
+    expect(banner?.textContent).toContain('此审阅已被替换');
 
-    const reload = Array.from(banner?.querySelectorAll('button') ?? []).find((b) => b.textContent?.trim() === 'Reload');
+    const reload = Array.from(banner?.querySelectorAll('button') ?? []).find((b) => b.textContent?.trim() === '重新加载');
     await act(async () => reload?.click());
     expect(reloads).toBe(1);
   });

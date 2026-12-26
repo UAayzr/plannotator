@@ -20,7 +20,7 @@ test('renders a validated code-file link immediately after an HTML comment', () 
   const html = renderToStaticMarkup(createElement(CodePathValidationContext.Provider, {
     value: { ready: true, validated },
   }, createElement(InlineMarkdown, { text, onOpenCodeFile: () => {} })));
-  expect(html).toContain('title="View: src/real.ts"');
+  expect(html).toContain('title="查看：src/real.ts"');
 });
 
 describe('trimUrlTail', () => {
@@ -133,7 +133,7 @@ describe('InlineMarkdown link and image titles', () => {
     }));
 
     expect(html).toContain('href="./plan.md"');
-    expect(html).toContain('title="Open: ./plan.md"');
+    expect(html).toContain('title="打开：./plan.md"');
   });
 
   test('an angle-bracket destination drops its brackets', () => {

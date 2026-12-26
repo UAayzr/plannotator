@@ -149,8 +149,8 @@ async function mount({ markdown = MARKDOWN, mode = 'selection', ...props }: Moun
 
 const article = () => document.querySelector<HTMLElement>('article')!;
 const toolbarNames = () => [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')].map((b) => b.getAttribute('aria-label') ?? b.title);
-const globalCommentButton = () => document.querySelector('button[title="Add global comment"]');
-const attachmentsButton = () => document.querySelector('button[title="Attachments"]');
+const globalCommentButton = () => document.querySelector('button[title="添加全局评论"]');
+const attachmentsButton = () => document.querySelector('button[title="附件"]');
 const composer = () => document.querySelector('[data-comment-popover]');
 const markOf = (id: string) => `[data-bind-id="${id}"], [data-highlight-id="${id}"]`;
 const marked = (id: string) => [...article().querySelectorAll<HTMLElement>(markOf(id))].map((m) => m.textContent).join('');
@@ -205,7 +205,7 @@ describe.if(hasDom)('commentsReadOnly: a reader who may not comment', () => {
     const { added } = await mount({ commentsReadOnly: true, mode: 'comment' });
     await select('keep their slot');
     expect(composer()).toBeNull();
-    expect(toolbarNames()).toEqual(['Copy', 'Cancel']);
+    expect(toolbarNames()).toEqual(['复制', '取消']);
 
     await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true })); });
     await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: '1', code: 'Digit1', altKey: true, bubbles: true, cancelable: true })); });
@@ -218,7 +218,7 @@ describe.if(hasDom)('commentsReadOnly: a reader who may not comment', () => {
     const { added } = await mount({ commentsReadOnly: true, mode: 'redline' });
     await select('keep their slot');
     expect(added).toEqual([]);
-    expect(toolbarNames()).toEqual(['Copy', 'Cancel']);
+    expect(toolbarNames()).toEqual(['复制', '取消']);
   });
 
   test('an existing comment keeps its mark and a click on it picks it; nothing opens to edit it, even when the host asks', async () => {
@@ -241,7 +241,7 @@ describe.if(hasDom)('commentsReadOnly: a reader who may not comment', () => {
     await mount({ commentsReadOnly: true });
     expect(globalCommentButton()).toBeNull();
     expect(attachmentsButton()).toBeNull();
-    expect(document.querySelector('button[title="Copy plan"]')).not.toBeNull();
+    expect(document.querySelector('button[title="复制计划"]')).not.toBeNull();
   });
 
   test('the picture opens large with its comment boxes and list, no Region tool, and its card has no Edit or Delete', async () => {
@@ -256,8 +256,8 @@ describe.if(hasDom)('commentsReadOnly: a reader who may not comment', () => {
     }
     const card = viewer.querySelector<HTMLElement>('[data-region-drawer] [data-annotation-id="r1"]')!;
     expect(card).not.toBeNull();
-    expect(named(card, 'Edit annotation')).toBeNull();
-    expect(named(card, 'Delete annotation')).toBeNull();
+    expect(named(card, '编辑批注')).toBeNull();
+    expect(named(card, '删除批注')).toBeNull();
     await act(async () => card.click());
     await settle();
     expect(viewer.querySelector('[data-region-box="r1"]')!.hasAttribute('data-region-selected')).toBe(true);
@@ -392,7 +392,7 @@ describe.if(hasDom)('commentsReadOnly absent: every host as before', () => {
     await mount();
     expect(globalCommentButton()).not.toBeNull();
     await select('keep their slot');
-    expect(toolbarNames()).toContain('Comment');
-    expect(toolbarNames()).not.toContain('Copy');
+    expect(toolbarNames()).toContain('评论');
+    expect(toolbarNames()).not.toContain('复制');
   });
 });

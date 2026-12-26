@@ -170,9 +170,9 @@ function dockTabs(): string[] {
 
 // The every-change dock tab is titled "All changes" (approved design record
 // "review-sidebar-header"), so it never reads like the All files scope.
-const allFilesShown = () => dockTabs().some((title) => title.includes("All changes"))
+const allFilesShown = () => dockTabs().some((title) => title.includes("所有更改"))
   || !!document.querySelector('[data-pane-panel="review-all-files"]');
-const noChangesShown = () => document.body.textContent?.includes("No changes") ?? false;
+const noChangesShown = () => document.body.textContent?.includes("没有更改") ?? false;
 
 function panelSegment(label: string): HTMLButtonElement | undefined {
   const group = document.querySelector<HTMLElement>('[role="tablist"][aria-label="Panel view"]');
@@ -185,7 +185,7 @@ async function pickDiffType(label: string): Promise<void> {
   const before = switchRequests.length;
   const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
     .find((el) => el.getAttribute("aria-haspopup") === "menu"
-      && /^(All changes|Uncommitted changes|Committed changes)/.test(el.textContent?.trim() ?? ""));
+      && /^(自 .* 以来的所有更改|所有更改|All changes|Uncommitted changes|Committed changes)/.test(el.textContent?.trim() ?? ""));
   if (!trigger) throw new Error("diff type picker not found");
   await act(async () => trigger.click());
   await waitFor(() => document.querySelectorAll('[role="menuitem"]').length > 0, "the diff type menu");
@@ -221,7 +221,7 @@ async function mount(initialDiffType: string): Promise<void> {
   await act(async () => {
     root?.render(<App />);
   });
-  await waitFor(() => !!panelSegment("Tree"), "the panel view toggle");
+  await waitFor(() => !!panelSegment("树"), "the panel view toggle");
 }
 
 afterEach(async () => {
@@ -266,11 +266,11 @@ describe.if(hasDom)("switching through an empty diff", () => {
     await mount("since-base");
     await waitFor(allFilesShown, "the initial All files panel");
 
-    await act(async () => panelSegment("Commits")!.click());
+    await act(async () => panelSegment("提交记录")!.click());
     await waitFor(() => switchRequests.includes(`commit:${HEAD_SHA}`), "the commit switch");
     await waitFor(noChangesShown, "the empty commit");
 
-    await act(async () => panelSegment("Tree")!.click());
+    await act(async () => panelSegment("树")!.click());
     await waitFor(() => switchRequests.length >= 2, "the restore switch");
     await waitFor(allFilesShown, "the All files panel after the empty commit");
   });

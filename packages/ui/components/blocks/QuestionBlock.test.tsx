@@ -120,7 +120,7 @@ afterEach(async () => {
 });
 
 /** The note field (the card's Other field is a textarea too). */
-const NOTE = 'textarea[placeholder="Context for the agent…"]';
+const NOTE = 'textarea[placeholder="给 Agent 的上下文…"]';
 const cards = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLFieldSetElement>('fieldset[data-question-key]'));
 const answerOf = (n: number): QuestionAnswer | undefined => {
   const key = cards(host!)[n].dataset.questionKey!;
@@ -149,7 +149,7 @@ describe('QuestionBlock', () => {
   test.skipIf(!hasDom)('renders every parseable question as a numbered card and an unparseable one as the callout', async () => {
     const el = await mount(<Harness markdown={DOC} />);
     expect(cards(el).map((c) => c.getAttribute('data-question-status'))).toEqual(['open', 'open', 'open', 'settled']);
-    expect(cards(el)[0].textContent).toContain('Question 1 of 4');
+    expect(cards(el)[0].textContent).toContain('问题 1 / 4');
     // The block with no prompt keeps today's directive rendering.
     const callout = el.querySelector('[data-directive-kind="question"]:not(fieldset)');
     expect(callout).not.toBeNull();
@@ -212,14 +212,14 @@ describe('QuestionBlock', () => {
 
   test.skipIf(!hasDom)('Accept recommended fills the recommended choices, or the suggested text, and then goes away', async () => {
     const el = await mount(<Harness markdown={DOC} />);
-    await click(button(cards(el)[1], 'Accept recommended')!);
+    await click(button(cards(el)[1], '接受推荐')!);
     expect(answerOf(1)?.selected).toEqual(['Dot', 'Banner']);
-    expect(button(cards(el)[1], 'Accept recommended')).toBeUndefined();
+    expect(button(cards(el)[1], '接受推荐')).toBeUndefined();
 
-    await click(button(cards(el)[2], 'Accept recommended')!);
+    await click(button(cards(el)[2], '接受推荐')!);
     expect(answerOf(2)?.text).toBe('Two phones, one offline.');
     // A settled question has no Accept recommended.
-    expect(button(cards(el)[3], 'Accept recommended')).toBeUndefined();
+    expect(button(cards(el)[3], '接受推荐')).toBeUndefined();
   });
 
   // The owner's 2026-10-27 report: an agent wrote `(recommended)` into a
@@ -230,8 +230,8 @@ describe('QuestionBlock', () => {
     const el = await mount(<Harness markdown={md} />);
     const card = cards(el)[0];
     expect(card.textContent).not.toContain('(Recommended)');
-    expect(card.textContent).toContain('Recommended');
-    await click(button(card, 'Accept recommended')!);
+    expect(card.textContent).toContain('推荐');
+    await click(button(card, '接受推荐')!);
     expect(answerOf(0)?.selected).toEqual(['Only block on ours']);
   });
 
@@ -247,22 +247,22 @@ describe('QuestionBlock', () => {
       const card = () => cards(el)[1];
       await click(rowText(card(), 'Toasts'));
       expect(answerOf(1)?.selected).toEqual(['Toasts']);
-      expect(button(card(), 'Accept recommended')).toBeDefined();
+      expect(button(card(), '接受推荐')).toBeDefined();
       await click(rowText(card(), 'Dot'));
-      expect(button(card(), 'Accept recommended')).toBeDefined();
-      await click(button(card(), 'Add note')!);
+      expect(button(card(), '接受推荐')).toBeDefined();
+      await click(button(card(), '添加备注')!);
       await type(card().querySelector<HTMLTextAreaElement>(NOTE)!, 'banner can wait');
       await type(card().querySelector<HTMLTextAreaElement>('textarea[aria-label^="Other answer"]')!, 'A sound');
 
       // Accept sets exactly the recommendation: extra ticks and Other go, the note stays.
-      await click(button(card(), 'Accept recommended')!);
+      await click(button(card(), '接受推荐')!);
       expect(answerOf(1)).toMatchObject({ selected: ['Dot', 'Banner'], note: 'banner can wait' });
       expect(answerOf(1)?.other).toBeUndefined();
-      expect(button(card(), 'Accept recommended')).toBeUndefined();
+      expect(button(card(), '接受推荐')).toBeUndefined();
 
       // Unticking one brings it back.
       await click(rowText(card(), 'Banner'));
-      expect(button(card(), 'Accept recommended')).toBeDefined();
+      expect(button(card(), '接受推荐')).toBeDefined();
     });
   }
 
@@ -271,15 +271,15 @@ describe('QuestionBlock', () => {
     // row of its own the reviewer can tick beside them.
     const el = await mount(<Harness markdown={`:::question-multi\nWhich indicators ship?\n\n- [ ] Dot\n- [ ] Banner\n\nRecommended: a sound, nothing visual\n:::\n`} />);
     const card = () => cards(el)[0];
-    expect(button(card(), 'Accept recommended')).toBeDefined();
+    expect(button(card(), '接受推荐')).toBeDefined();
     await click(rowText(card(), 'Dot'));
     expect(answerOf(0)?.selected).toEqual(['Dot']);
-    expect(button(card(), 'Accept recommended')).toBeUndefined();
+    expect(button(card(), '接受推荐')).toBeUndefined();
   });
 
   test.skipIf(!hasDom)('after Accept recommended focus moves to the first checked choice, or the field it filled', async () => {
     const el = await mount(<Harness markdown={DOC} />);
-    const accept = button(cards(el)[1], 'Accept recommended')!;
+    const accept = button(cards(el)[1], '接受推荐')!;
     accept.focus();
     await click(accept);
     const first = cards(el)[1].querySelector<HTMLInputElement>('input:checked')!;
@@ -289,7 +289,7 @@ describe('QuestionBlock', () => {
     host!.remove();
 
     const suggested = await mount(<Harness markdown={`:::question\nPick\n\n- [ ] A\n- [ ] B\n\nRecommended: something else entirely\n:::\n`} />);
-    const use = button(cards(suggested)[0], 'Accept recommended')!;
+    const use = button(cards(suggested)[0], '接受推荐')!;
     use.focus();
     await click(use);
     // The agent's own answer is a row of the list: its control takes focus.
@@ -301,7 +301,7 @@ describe('QuestionBlock', () => {
   test.skipIf(!hasDom)('single: a pick of another choice still hides Accept recommended', async () => {
     const el = await mount(<Harness markdown={DOC} />);
     await click(rowText(cards(el)[0], 'Nowhere'));
-    expect(button(cards(el)[0], 'Accept recommended')).toBeUndefined();
+    expect(button(cards(el)[0], '接受推荐')).toBeUndefined();
   });
 
   test.skipIf(!hasDom)('multi: a read-only card offers no Accept recommended, whatever its answer', async () => {
@@ -312,19 +312,19 @@ describe('QuestionBlock', () => {
     host!.remove();
     const ro = await mount(<Harness markdown={DOC} readOnly initial={saved} />);
     expect(cards(ro)[1].getAttribute('data-question-status')).toBe('answered');
-    expect(button(cards(ro)[1], 'Accept recommended')).toBeUndefined();
+    expect(button(cards(ro)[1], '接受推荐')).toBeUndefined();
   });
 
   test.skipIf(!hasDom)('Skip clears the answer but keeps a note; Unskip restores an open question', async () => {
     const el = await mount(<Harness markdown={DOC} />);
     const card = () => cards(el)[0];
     await click(rowText(card(), 'Nowhere'));
-    await click(button(card(), 'Add note')!);
+    await click(button(card(), '添加备注')!);
     await type(card().querySelector<HTMLTextAreaElement>(NOTE)!, 'not sure yet');
-    await click(button(card(), 'Skip')!);
+    await click(button(card(), '跳过')!);
     expect(answerOf(0)).toMatchObject({ selected: [], skipped: true, note: 'not sure yet' });
     expect(card().getAttribute('data-question-status')).toBe('skipped');
-    await click(button(card(), 'Unskip')!);
+    await click(button(card(), '取消跳过')!);
     expect(answerOf(0)).toMatchObject({ selected: [], note: 'not sure yet' });
     expect(answerOf(0)?.skipped).toBeUndefined();
   });
@@ -350,7 +350,7 @@ describe('QuestionBlock', () => {
   test.skipIf(!hasDom)('a note on a settled question keeps the settled choice drawn', async () => {
     const el = await mount(<Harness markdown={DOC} />);
     const card = () => cards(el)[3];
-    await click(button(card(), 'Add note')!);
+    await click(button(card(), '添加备注')!);
     await type(card().querySelector<HTMLTextAreaElement>(NOTE)!, 'fine as is');
     expect(answerOf(3)?.note).toBe('fine as is');
     expect(card().dataset.questionStatus).toBe('settled');
@@ -430,7 +430,7 @@ describe('QuestionBlock', () => {
     const controls = card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
     expect(controls.length).toBeGreaterThan(0);
     for (const control of controls) expect(control.disabled).toBe(true);
-    expect(button(card, 'Skip')).toBeUndefined();
+    expect(button(card, '跳过')).toBeUndefined();
     expect(card.querySelector<HTMLInputElement>('input:checked')!.closest('label')!.textContent).toContain('Nowhere');
     expect(card.querySelector('textarea')!.value).toBe('keep it simple');
   });
@@ -542,7 +542,7 @@ describe('QuestionBlock', () => {
     const card = cards(el)[0];
     expect(card.textContent).not.toContain('Suggested');
     const rows = Array.from(card.querySelectorAll<HTMLLabelElement>('label[data-question-option]'));
-    expect(rows.map((r) => r.textContent)).toEqual(['Redis', 'Memcached', 'SQLite on the box Recommended']);
+    expect(rows.map((r) => r.textContent)).toEqual(['Redis', 'Memcached', 'SQLite on the box 推荐']);
     const row = rows[2];
     expect(row.hasAttribute('data-question-suggested')).toBe(true);
     // The same control as the choices: a radio in the same group, named by
@@ -559,7 +559,7 @@ describe('QuestionBlock', () => {
     // Not a describedby line any more.
     expect(card.getAttribute('aria-describedby')).toBeNull();
     // One button for it: Accept recommended.
-    expect(Array.from(card.querySelectorAll('button')).map((b) => b.textContent)).toEqual(['Add note', 'Skip', 'Accept recommended']);
+    expect(Array.from(card.querySelectorAll('button')).map((b) => b.textContent)).toEqual(['添加备注', '跳过', '接受推荐']);
   });
 
   test.skipIf(!hasDom)('picking the recommended row stores the Other answer Accept recommended stores; the row stays', async () => {
@@ -572,7 +572,7 @@ describe('QuestionBlock', () => {
     expect(row().querySelector('input')!.checked).toBe(true);
     // The text is on the row, not repeated in the Other field.
     expect(otherField().value).toBe('');
-    expect(button(card(), 'Accept recommended')).toBeUndefined();
+    expect(button(card(), '接受推荐')).toBeUndefined();
     // A choice replaces it, and the row is still there to pick again.
     await click(rowText(card(), 'Redis'));
     expect(answerOf(0)).toMatchObject({ selected: ['Redis'] });
@@ -584,7 +584,7 @@ describe('QuestionBlock', () => {
     await act(async () => root!.unmount());
     host!.remove();
     const again = await mount(<Harness markdown={UNMATCHED} />);
-    await click(button(cards(again)[0], 'Accept recommended')!);
+    await click(button(cards(again)[0], '接受推荐')!);
     expect(answerOf(0)).toEqual(viaRow);
     // Typing in Other replaces the recommended answer.
     await type(cards(again)[0].querySelector<HTMLTextAreaElement>('textarea[aria-label^="Other answer"]')!, 'Postgres');
@@ -668,8 +668,8 @@ describe('QuestionBlock', () => {
     const otherField = () => card().querySelector<HTMLTextAreaElement>('textarea[aria-label^="Other answer"]')!;
     await type(otherField(), 'Mine');
     await click(row().querySelector('span')!);
-    await click(button(card(), 'Skip')!);
-    await click(button(card(), 'Unskip')!);
+    await click(button(card(), '跳过')!);
+    await click(button(card(), '取消跳过')!);
     await click(row().querySelector('span')!);
     await click(row().querySelector('span')!);
     expect(answerOf(0)?.other).toBeUndefined();
@@ -690,7 +690,7 @@ describe('QuestionBlock', () => {
     const el = await mount(<Harness markdown={DOC} />);
     const card = cards(el)[2];
     const line = card.querySelector<HTMLElement>('[data-question-suggested]')!;
-    expect(line.textContent).toContain('Recommended');
+    expect(line.textContent).toContain('推荐');
     expect(line.textContent).toContain('Two phones, one offline.');
     expect(card.textContent).not.toContain('Suggested');
     expect(card.getAttribute('aria-describedby')?.split(' ')).toContain(line.id);
@@ -709,12 +709,12 @@ describe('QuestionBlock', () => {
     const el = await mount(<Harness markdown={owners} />);
     const card = cards(el)[0];
     expect(card.querySelector('[data-question-suggested]')).toBeNull();
-    expect(Array.from(card.querySelectorAll('button')).map((b) => b.textContent)).toEqual(['Add note', 'Skip', 'Accept recommended']);
+    expect(Array.from(card.querySelectorAll('button')).map((b) => b.textContent)).toEqual(['添加备注', '跳过', '接受推荐']);
     const options = Array.from(card.querySelectorAll('[data-question-part="choice"]')).map((o) => o.textContent);
-    expect(options[0]).toContain('Recommended');
+    expect(options[0]).toContain('推荐');
     expect(options[1]).toBe('Keep it pinned');
     expect(card.textContent).toContain('Context: an archived thread gets nothing new');
-    await click(button(card, 'Accept recommended')!);
+    await click(button(card, '接受推荐')!);
     expect(answerOf(0)?.selected).toEqual(['Unpin it: the toast says "Archived · Unpinned", and Undo restores both']);
   });
 
@@ -749,8 +749,8 @@ describe('QuestionBlock', () => {
     await click(rowText(cards(el)[0], 'Nowhere'));
     await click(rowText(cards(el)[1], 'Dot'));
     expect(cards(el)[0].textContent).toContain('host-label-sentinel');
-    expect(cards(el)[0].textContent).not.toContain('Answered');
-    expect(cards(el)[1].textContent).toContain('Answered');
+    expect(cards(el)[0].textContent).not.toContain('已回答');
+    expect(cards(el)[1].textContent).toContain('已回答');
   });
 });
 

@@ -70,8 +70,8 @@ describe.skipIf(!hasDom)('the jump history float', () => {
     await act(async () => { api!.addPanel({ id: 'review-file:src/b.ts', component: 'review-file', title: 'b.ts', params: { filePath: 'src/b.ts' } }); });
     await render({ path: 'src/a.ts', line: 42 });
     expect(float().length).toBe(1);
-    expect(backButton().getAttribute('aria-label')).toBe('Back to a.ts:42 · Go to Definition');
-    expect(backButton().title.startsWith('Back to a.ts:42 · Go to Definition (')).toBe(true);
+    expect(backButton().getAttribute('aria-label')).toBe('返回到 a.ts:42 · 转到定义');
+    expect(backButton().title.startsWith('返回到 a.ts:42 · 转到定义 (')).toBe(true);
     await act(async () => backButton().click());
     expect(back).toHaveBeenCalledTimes(1);
     expect(forwardButton().getAttribute('aria-disabled')).toBe('true');
@@ -86,7 +86,7 @@ describe.skipIf(!hasDom)('the jump history float', () => {
     expect(host!.querySelectorAll('[data-pane]').length).toBe(2);
     expect(float().length).toBe(1);
     expect(float()[0].closest('[data-pane]')!.getAttribute('data-pane')).toBe('1');
-    expect(backButton().getAttribute('aria-label')).toBe('Back to All changes · Go to Definition');
+    expect(backButton().getAttribute('aria-label')).toBe('返回到 所有更改 · 转到定义');
     await act(async () => { api!.getPanel('review-all-files')!.api.setActive(); });
     expect(float().length).toBe(1);
     expect(float()[0].closest('[data-pane]')!.getAttribute('data-pane')).toBe('0');

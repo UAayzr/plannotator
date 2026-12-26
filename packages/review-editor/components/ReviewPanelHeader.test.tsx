@@ -105,12 +105,12 @@ async function press(target: Element, key: string, init: KeyboardEventInit = {})
 
 describe('the sentence words', () => {
   test('a base diff reads "<noun> <connector>" and leaves the base to its own word', () => {
-    expect(diffWords(model())).toEqual({ noun: 'All changes', connector: 'since' });
-    expect(diffWords(model({ diff: { ...model().diff!, active: 'merge-base' } }))).toEqual({ noun: 'Committed changes', connector: 'since' });
+    expect(diffWords(model())).toEqual({ noun: '所有更改', connector: '自' });
+    expect(diffWords(model({ diff: { ...model().diff!, active: 'merge-base' } }))).toEqual({ noun: '已提交的更改', connector: '自' });
   });
 
   test('without a base word the option says everything itself', () => {
-    expect(diffWords(model({ base: undefined }))).toEqual({ noun: 'All changes since main', connector: null });
+    expect(diffWords(model({ base: undefined }))).toEqual({ noun: '自 main 以来的所有更改', connector: null });
     expect(diffWords(model({ base: undefined, diff: { ...model().diff!, active: 'uncommitted' } }))).toEqual({ noun: 'Uncommitted changes', connector: null });
   });
 
@@ -175,12 +175,12 @@ describe.skipIf(!hasDom)('ReviewPanelHeader', () => {
     const el = await mount(<ReviewPanelHeader model={model()} width={256} />);
     const tablist = el.querySelector('[role="tablist"][aria-label="Panel view"]')!;
     const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    expect(tabs.map((t) => t.textContent)).toEqual(['Tree', 'Commits']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['树', '提交记录']);
     expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false']);
     for (const tab of tabs) expect(tab.getAttribute('aria-controls')).toBe(REVIEW_PANEL_BODY_ID);
     // The tab panel names itself by the chosen tab's id.
     expect(tabs[0].id).toBe(reviewPanelBodyProps(model())['aria-labelledby']!);
-    expect(sentence(el).textContent).toBe('All changessincemain');
+    expect(sentence(el).textContent).toBe('所有更改自main');
     expect(el.querySelector('[data-go-to-file-button]')).not.toBeNull();
     const row = el.querySelector('[data-panel-tabs-row]')!;
     expect(row.contains(el.querySelector('[data-go-to-file-button]'))).toBe(true);
@@ -195,7 +195,7 @@ describe.skipIf(!hasDom)('ReviewPanelHeader', () => {
     expect(tabStops.map((b) => b.getAttribute('data-panel-view') ?? b.getAttribute('aria-label'))).toEqual([
       'tree',
       'Go to File…',
-      'Changes shown: All changes',
+      'Changes shown: 所有更改',
       'Review base: main',
     ]);
     for (const button of buttons) {
@@ -272,9 +272,9 @@ describe.skipIf(!hasDom)('ReviewPanelHeader', () => {
     await act(async () => diffTrigger(el).click());
     const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     expect(items.map((item) => item.textContent?.trim())).toEqual([
-      'All changes since main',
+      '自 main 以来的所有更改',
       'Uncommitted changes',
-      'Committed changes (PR view)',
+      '已提交的更改（PR 视图）',
     ]);
     await act(async () => items[1].click());
     expect(onSelect).toHaveBeenCalledWith('uncommitted');
@@ -309,7 +309,7 @@ describe.skipIf(!hasDom)('ReviewPanelHeader', () => {
   test('narrow: icon tabs that keep their names', async () => {
     const el = await mount(<ReviewPanelHeader model={model()} width={160} />);
     expect(viewTab(el, 'commits').textContent).toBe('');
-    expect(viewTab(el, 'commits').getAttribute('aria-label')).toBe('Commits');
+    expect(viewTab(el, 'commits').getAttribute('aria-label')).toBe('提交记录');
     expect(el.querySelector('[data-go-to-file-button]')).not.toBeNull();
   });
 
@@ -323,7 +323,7 @@ describe.skipIf(!hasDom)('ReviewPanelHeader', () => {
     const el = await mount(<ReviewPanelHeader model={model({ showCommits: false })} width={256} />);
     expect(el.querySelector('[role="tablist"]')).toBeNull();
     expect(el.querySelector('[data-panel-view]')).toBeNull();
-    expect(el.textContent).toContain('Files');
+    expect(el.textContent).toContain('文件');
   });
 
   test('Go to File names its keys for assistive tech, not the drawn keycaps', async () => {
@@ -356,36 +356,36 @@ describe.skipIf(!hasDom)('ScopeSwitch (Changes | All files)', () => {
   test('both scopes with their counts, the chosen one pressed', async () => {
     const el = await mount(<ScopeSwitch model={model()} width={256} />);
     expect(el.querySelector('[role="group"][aria-label="Files shown in the tree"]')).not.toBeNull();
-    expect(el.querySelector('[data-tree-scope="changes"]')?.textContent).toBe('Changes4');
-    expect(el.querySelector('[data-tree-scope="all"]')?.textContent).toBe('All files8');
+    expect(el.querySelector('[data-tree-scope="changes"]')?.textContent).toBe('更改4');
+    expect(el.querySelector('[data-tree-scope="all"]')?.textContent).toBe('全部 files8');
     expect(el.querySelector('[data-tree-scope="changes"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(el.querySelector('[data-tree-scope="all"]')?.getAttribute('aria-pressed')).toBe('false');
     // All files' count is in its name and tooltip, so the row keeps one line.
-    expect(el.querySelector('[data-tree-scope="all"]')?.getAttribute('title')).toContain('(8 files)');
+    expect(el.querySelector('[data-tree-scope="all"]')?.getAttribute('title')).toContain('（8 个文件）');
   });
 
   test('the Changes pill carries the review progress; staged files are named in its title and to assistive tech', async () => {
     const el = await mount(<ScopeSwitch model={model()} width={256} progress={{ viewed: 1, total: 4, staged: 2, showViewed: true }} />);
     const changes = el.querySelector('[data-tree-scope="changes"]')!;
     expect(changes.querySelector('[data-panel-viewed-controls]')?.textContent).toBe('1/4');
-    expect(changes.getAttribute('title')).toContain('1 of 4 viewed · 2 staged');
+    expect(changes.getAttribute('title')).toContain('已查看 1/4 · 已暂存 2 个');
     expect(changes.querySelector('[data-panel-staged-count]')?.textContent).toBe('2 staged');
     await act(async () => root?.render(<ScopeSwitch model={model()} width={256} progress={{ viewed: 4, total: 4, staged: 0, showViewed: true }} />));
-    expect(el.querySelector('[data-tree-scope="changes"]')?.getAttribute('title')).toContain('All 4 viewed');
+    expect(el.querySelector('[data-tree-scope="changes"]')?.getAttribute('title')).toContain('已查看全部 4 个');
     expect(el.querySelector('[data-panel-staged-count]')).toBeNull();
     await act(async () => root?.render(<ScopeSwitch model={model()} width={256} progress={{ viewed: 1, total: 4, staged: 0, showViewed: false }} />));
-    expect(el.querySelector('[data-tree-scope="changes"]')?.textContent).toBe('Changes4');
+    expect(el.querySelector('[data-tree-scope="changes"]')?.textContent).toBe('更改4');
   });
 
   test('without a scope, the progress still shows in words', async () => {
     const el = await mount(<ScopeSwitch model={model({ view: 'commits' })} width={256} progress={{ viewed: 1, total: 4, staged: 2, showViewed: true }} />);
-    expect(el.querySelector('[data-review-progress-caption]')?.textContent).toBe('1 of 4 viewed · 2 staged');
+    expect(el.querySelector('[data-review-progress-caption]')?.textContent).toBe('已查看 1/4 · 已暂存 2 个');
   });
 
   test('narrow: All files reads "All", and its name stays "All files"', async () => {
     const el = await mount(<ScopeSwitch model={model()} width={160} />);
-    expect(el.querySelector('[data-tree-scope-label]')?.firstChild?.textContent).toBe('All');
-    expect(el.querySelector('[data-tree-scope="all"]')?.textContent).toBe('All files8');
+    expect(el.querySelector('[data-tree-scope-label]')?.firstChild?.textContent).toBe('全部');
+    expect(el.querySelector('[data-tree-scope="all"]')?.textContent).toBe('全部 files8');
   });
 
   test('a scope reaches the app', async () => {
@@ -421,11 +421,11 @@ describe.skipIf(!hasDom)('ScopeSwitch (Changes | All files)', () => {
     );
     const all = el.querySelector<HTMLButtonElement>('[data-tree-scope="all"]')!;
     // The button is named by its words and count alone; the dot is decoration.
-    expect(all.textContent).toBe('All files8');
+    expect(all.textContent).toBe('全部 files8');
     expect(all.querySelector('[data-repo-listing-dot="live"]')?.getAttribute('aria-hidden')).toBe('true');
     const status = el.querySelector('[role="status"][data-repo-listing-status="live"]')!;
     expect(status.getAttribute('aria-live')).toBe('polite');
-    expect(status.textContent).toBe('All files is live: 1 added, 1 edited on disk since the diff.');
+    expect(status.textContent).toBe('All files is live: 1 个新增，1 个已编辑 on disk since the diff.');
     // No age in the announced words: they do not change on the 15 s tick.
     expect(status.textContent).not.toContain('ago');
   });
@@ -437,7 +437,7 @@ describe.skipIf(!hasDom)('ScopeSwitch (Changes | All files)', () => {
         width={256}
       />,
     );
-    expect(el.querySelector('[data-repo-listing-status="partial"]')?.textContent).toBe('Part of the repository is listed (the platform stopped early).');
+    expect(el.querySelector('[data-repo-listing-status="partial"]')?.textContent).toBe('仓库仅列出部分内容（平台提前停止）。');
   });
 
   test('the All pill tooltip explains its mark, and says something different for a live and a partial listing', async () => {
@@ -472,13 +472,13 @@ describe.skipIf(!hasDom)('ScopeSwitch (Changes | All files)', () => {
       return result;
     };
     const wide = await at(400);
-    expect(wide.all).toBe('All files');
+    expect(wide.all).toBe('所有文件');
     const standard = await at(256);
-    expect(standard.all).toBe('All');
+    expect(standard.all).toBe('全部');
     expect(standard.changes).toContain('10/27');
     expect(standard.cut).toBe(false);
     expect(standard.shrinks).toBe(false);
-    expect(standard.name).toContain('All files');
+    expect(standard.name).toContain('全部 files');
     const minimum = await at(160);
     expect(minimum.changes).toBe('10/27');
     expect(minimum.cut).toBe(false);

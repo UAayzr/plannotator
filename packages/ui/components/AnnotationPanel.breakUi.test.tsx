@@ -104,7 +104,7 @@ describe('AnnotationPanel worst-case cards', () => {
     };
     const el = await mount([], [code]);
     const text = card(el, 'win').textContent ?? '';
-    expect(text).toContain('a.ts · lines 1-2');
+    expect(text).toContain('a.ts · 第 1-2 行');
     expect(text).not.toContain('C:\\repo');
   });
 
@@ -132,9 +132,9 @@ describe('AnnotationPanel worst-case cards', () => {
     expect(author.getAttribute('title')).toBe(LONG_NAME);
     expect(time.className).toContain('shrink-0');
     expect(author.contains(time)).toBe(false);
-    expect(time.textContent).toBe('6m');
+    expect(time.textContent).toBe('6 分钟前');
     // The line still reads as it did.
-    expect(c.querySelector('[data-annotation-byline]')!.textContent).toBe(`${LONG_NAME} · 6m`);
+    expect(c.querySelector('[data-annotation-byline]')!.textContent).toBe(`${LONG_NAME} · 6 分钟前`);
   });
 
   test.skipIf(!hasDom)('"(me)" sits outside the truncating name, so the ellipsis cannot hide it', async () => {
@@ -144,10 +144,10 @@ describe('AnnotationPanel worst-case cards', () => {
       const c = card(el, 'mine');
       const author = c.querySelector<HTMLElement>('[data-annotation-author]')!;
       const me = c.querySelector<HTMLElement>('[data-annotation-me]')!;
-      expect(me.textContent).toBe(' (me)');
+      expect(me.textContent).toBe('（我）');
       expect(me.className).toContain('shrink-0');
       expect(author.contains(me)).toBe(false);
-      expect(c.querySelector('[data-annotation-byline]')!.textContent).toBe(`${LONG_NAME} (me) · 6m`);
+      expect(c.querySelector('[data-annotation-byline]')!.textContent).toBe(`${LONG_NAME}（我） · 6 分钟前`);
     } finally {
       resetIdentityProvider();
     }

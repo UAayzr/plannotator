@@ -37,7 +37,7 @@ async function mount(mode: 'plan' | 'annotate', show = true) {
   root = createRoot(host);
   await act(async () => root?.render(<AppHarness mode={mode} show={show} />));
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('nav.hidden button'))
-    .find((b) => b.textContent?.trim() === 'Display');
+    .find((b) => b.textContent?.trim() === '显示');
   if (!tab) throw new Error('Display tab did not render');
   await act(async () => tab.click());
 }
@@ -88,7 +88,7 @@ describe.if(hasDom)('Settings → Display → Document font', () => {
     await mount('annotate');
     const codeFontBefore = configStore.get('diffFontFamily');
     await choose('__custom__');
-    const input = row()?.querySelector<HTMLInputElement>('input[aria-label="Custom document font name"]');
+    const input = row()?.querySelector<HTMLInputElement>('input[aria-label="自定义文档字体名称"]');
     expect(input).toBeTruthy();
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, ' Iowan Old Style ');
@@ -120,9 +120,9 @@ describe.if(hasDom)('Settings → Display → Document font', () => {
     await mount('plan');
     await choose('__custom__');
     const select = row()!.querySelector('select');
-    const input = row()!.querySelector('input[aria-label="Custom document font name"]');
+    const input = row()!.querySelector('input[aria-label="自定义文档字体名称"]');
     const status = row()!.querySelector('[aria-live="polite"]');
-    const preview = Array.from(row()!.querySelectorAll('div')).find((d) => d.textContent === 'Preview: The quick brown fox jumps over the lazy dog.');
+    const preview = Array.from(row()!.querySelectorAll('div')).find((d) => d.textContent === '预览：敏捷的棕色狐狸跃过懒狗。');
 
     expect(classes(select)).toEqual(expected('w-full px-3 py-1.5 text-sm rounded-md bg-muted/50 border border-border text-foreground'));
     expect(input?.getAttribute('type')).toBe('text');

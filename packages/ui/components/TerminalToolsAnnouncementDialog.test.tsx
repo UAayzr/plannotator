@@ -51,7 +51,7 @@ async function mountHarness(onDismiss: () => void) {
 
 function gotItButton(): HTMLButtonElement {
   const match = Array.from(document.querySelectorAll<HTMLButtonElement>(`${DIALOG} button`))
-    .find((button) => button.textContent?.trim() === 'Got it');
+    .find((button) => button.textContent?.trim() === '知道了');
   if (!match) throw new Error('Dismiss action did not render');
   return match;
 }
@@ -91,7 +91,7 @@ describe('TerminalToolsAnnouncementDialog', () => {
 
     // One primary way out, so the announcement can never read as a choice.
     const completions = Array.from(document.querySelectorAll<HTMLButtonElement>(`${DIALOG} button`))
-      .filter((button) => button.textContent?.trim() === 'Got it');
+      .filter((button) => button.textContent?.trim() === '知道了');
     expect(completions).toHaveLength(1);
     expectFocusOn(completions[0], 'Got it');
   });
@@ -151,18 +151,18 @@ describe('TerminalToolsAnnouncementDialog', () => {
     expect(video().getAttribute('data-terminal-tools-demo')).toBe('full');
     const watchLink = () =>
       Array.from(document.querySelectorAll<HTMLAnchorElement>(`${DIALOG} a[href]`))
-        .find((link) => link.textContent?.trim() === 'Watch on X');
+        .find((link) => link.textContent?.trim() === '在 X 上观看');
     expect(watchLink()?.getAttribute('href')).toBe(full.watchUrl);
-    expect(tab('Full').getAttribute('aria-selected')).toBe('true');
+    expect(tab('完整').getAttribute('aria-selected')).toBe('true');
 
-    await act(async () => tab('Lite').click());
+    await act(async () => tab('轻量').click());
 
     // The X link has to follow the footage: "Watch on X" under the Lite demo
     // pointing at the Full post would be a lie.
     expect(video().getAttribute('data-terminal-tools-demo')).toBe('lite');
     expect(watchLink()?.getAttribute('href')).toBe(lite.watchUrl);
-    expect(tab('Lite').getAttribute('aria-selected')).toBe('true');
-    expect(tab('Full').getAttribute('aria-selected')).toBe('false');
+    expect(tab('轻量').getAttribute('aria-selected')).toBe('true');
+    expect(tab('完整').getAttribute('aria-selected')).toBe('false');
   });
 
   test.skipIf(!hasDom)('sends every outbound link to a new tab with an isolated opener', async () => {

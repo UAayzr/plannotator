@@ -75,15 +75,15 @@ describe.if(hasDom)('AnnotationToolbar Side', () => {
   test('absent without onSide: the toolbar is as before, one divider before ×', async () => {
     const row = await mount({});
     expect(document.querySelectorAll('[data-annotation-side]')).toHaveLength(0);
-    expect([...row.querySelectorAll('button')].some((b) => b.textContent?.includes('Side'))).toBe(false);
-    expect(rowOrder(row).slice(-3)).toEqual(['Looks good', '|', 'Cancel']);
+    expect([...row.querySelectorAll('button')].some((b) => b.textContent?.includes('侧边会话'))).toBe(false);
+    expect(rowOrder(row).slice(-3)).toEqual(['Looks good', '|', '取消']);
   });
 
   test('with onSide: Copy · Delete · Comment · 👍 | Side | ×, the word and the two bubbles on it', async () => {
     const row = await mount({ onSide: () => {} });
-    expect(rowOrder(row)).toEqual(['Copy', '|', 'Delete', 'Comment', 'Looks good', '|', 'Side', '|', 'Cancel']);
+    expect(rowOrder(row)).toEqual(['复制', '|', '删除', '评论', 'Looks good', '|', '侧边会话', '|', '取消']);
     const side = sideButton()!;
-    expect(side.textContent?.trim()).toBe('Side');
+    expect(side.textContent?.trim()).toBe('侧边会话');
     expect(side.querySelectorAll('svg path')).toHaveLength(2);
     // theme.css grows a marked control to 44px on a touch toolbar; its word is no span (sized there as a glyph).
     expect(side.getAttribute('data-pn-touch-target')).toBe('true');
@@ -92,7 +92,7 @@ describe.if(hasDom)('AnnotationToolbar Side', () => {
 
   test('sideButton: icon-only in the same place, the host\'s glyph on it, named by the host\'s label', async () => {
     const row = await mount({ onSide: () => {}, sideButton: { icon: <svg data-host-mark="" />, label: 'Side chat with Claude' } });
-    expect(rowOrder(row)).toEqual(['Copy', '|', 'Delete', 'Comment', 'Looks good', '|', 'Side chat with Claude', '|', 'Cancel']);
+    expect(rowOrder(row)).toEqual(['复制', '|', '删除', '评论', 'Looks good', '|', 'Side chat with Claude', '|', '取消']);
     const side = sideButton()!;
     // Named as its neighbours are (HostTitle: a native title here, an aria-label and ui's tooltip in the Inbox).
     expect(nameOf(side)).toBe('Side chat with Claude');
@@ -100,7 +100,7 @@ describe.if(hasDom)('AnnotationToolbar Side', () => {
     expect(side.querySelectorAll('[data-host-mark]')).toHaveLength(1);
     expect(side.querySelectorAll('svg')).toHaveLength(1);
     // Sized as its neighbours are: the same classes as Comment's box, and both touch markers (44 by 44 on a touch bar).
-    const comment = [...row.querySelectorAll('button')].find((b) => nameOf(b) === 'Comment')!;
+    const comment = [...row.querySelectorAll('button')].find((b) => nameOf(b) === '评论')!;
     const box = (b: HTMLElement) => b.className.split(/\s+/).filter((c) => /^(p-|h-|w-|rounded|flex|gap-|pl-|pr-)/.test(c)).sort();
     expect(box(side)).toEqual(box(comment));
     expect(side.getAttribute('data-pn-touch-target')).toBe('true');
@@ -109,7 +109,7 @@ describe.if(hasDom)('AnnotationToolbar Side', () => {
 
   test('sideButton with no icon: the two bubbles, icon-only, named by the label', async () => {
     const row = await mount({ onSide: () => {}, sideButton: { label: 'Side chat' } });
-    expect(rowOrder(row).slice(-4)).toEqual(['|', 'Side chat', '|', 'Cancel']);
+    expect(rowOrder(row).slice(-4)).toEqual(['|', 'Side chat', '|', '取消']);
     const side = sideButton()!;
     expect(nameOf(side)).toBe('Side chat');
     expect(side.textContent).toBe('');
@@ -119,7 +119,7 @@ describe.if(hasDom)('AnnotationToolbar Side', () => {
   test('sideButton without onSide: no button', async () => {
     const row = await mount({ sideButton: { label: 'Side chat' } });
     expect(document.querySelectorAll('[data-annotation-side]')).toHaveLength(0);
-    expect(rowOrder(row).slice(-3)).toEqual(['Looks good', '|', 'Cancel']);
+    expect(rowOrder(row).slice(-3)).toEqual(['Looks good', '|', '取消']);
   });
 
   test('a sideButton press hands the host the selected words and closes the toolbar, as the word does', async () => {

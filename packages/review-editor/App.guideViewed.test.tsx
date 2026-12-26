@@ -262,7 +262,7 @@ async function openLiveGuide(): Promise<void> {
 /** The Guide button opens the launch panel while no guide is open; open the saved guide from its list. */
 async function openSavedGuide(): Promise<void> {
   const guideButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-    .find((b) => b.title === "Open guided review");
+    .find((b) => b.title === "打开引导式审阅");
   if (!guideButton) throw new Error("Guide button did not render");
   await act(async () => guideButton.click());
   let entry: HTMLButtonElement | undefined;
@@ -296,7 +296,7 @@ function sectionTicks(): boolean[] {
 
 async function toggleFileViewed(path: string, section?: number): Promise<void> {
   const scope = section === undefined ? "" : `[data-guide-section="${section}"] `;
-  const selector = `${scope}[data-file-header-path="${path}"] button[title^="Mark as "][title*="viewed"]`;
+  const selector = `${scope}[data-file-header-path="${path}"] button[title^="标记为"][title*="查看"]`;
   await waitFor(() => !!document.querySelector(selector), `the Viewed control for ${path}`);
   await act(async () => document.querySelector<HTMLButtonElement>(selector)!.click());
   await settle(5);
@@ -429,10 +429,10 @@ describe.if(hasDom)("Guided Review: viewed files mark their sections reviewed", 
 describe.if(hasDom)("the Guide button with a guide written for this diff", () => {
   test("with no guide for this diff, opens the launch panel over the centre, not the Agents tab", async () => {
     await mount(false);
-    const guideButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.title === "Open guided review");
+    const guideButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.title === "打开引导式审阅");
     if (!guideButton) throw new Error("Guide button did not render");
     await act(async () => guideButton.click());
-    await waitFor(() => !!Array.from(document.querySelectorAll("h1")).find((h) => h.textContent === "Start a guided review?"), "the launch panel");
+    await waitFor(() => !!Array.from(document.querySelectorAll("h1")).find((h) => h.textContent === "开始引导式审阅？"), "the launch panel");
     expect(document.querySelector("[data-launch-pad]")).toBeNull();
   });
 
@@ -440,10 +440,10 @@ describe.if(hasDom)("the Guide button with a guide written for this diff", () =>
     guidesWhere = "diff";
     try {
       await mount(false);
-      const guideButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.title === "Open guided review");
+      const guideButton = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.title === "打开引导式审阅");
       if (!guideButton) throw new Error("Guide button did not render");
       await act(async () => guideButton.click());
-      await waitFor(() => !!Array.from(document.querySelectorAll("h1")).find((h) => h.textContent === "Start a guided review?"), "the launch panel");
+      await waitFor(() => !!Array.from(document.querySelectorAll("h1")).find((h) => h.textContent === "开始引导式审阅？"), "the launch panel");
       let entry: HTMLButtonElement | undefined;
       await waitFor(() => {
         entry = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))

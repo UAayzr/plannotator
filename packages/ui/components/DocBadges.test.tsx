@@ -158,7 +158,7 @@ describe('DocBadges open-in placement', () => {
       .find((button) => button.textContent?.includes('+3'));
     if (!badge) throw new Error('Expected the diff badge to render');
     expect(badge.textContent).toBe('+3/-1');
-    expect(badge.title).toBe('Show what changed from previous version');
+    expect(badge.title).toBe('显示与上一版本相比的更改');
   });
 
   test.skipIf(!hasDom)('keeps folder-file selectors after the active filename', async () => {

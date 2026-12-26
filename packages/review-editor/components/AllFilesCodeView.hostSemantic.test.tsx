@@ -234,7 +234,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
     expect(reads.sort()).toEqual(['a.ts', 'b.ts']);
     expect(asked.sort()).toEqual(['a.ts', 'b.ts']);
     expect([...items.values()].every((item) => item.fileDiff.isPartial === false)).toBe(true);
-    expect((await headerOf('a.ts')).querySelector('[data-semantic-note="semantic"]')?.getAttribute('aria-label')).toContain('1 moved');
+    expect((await headerOf('a.ts')).querySelector('[data-semantic-note="semantic"]')?.getAttribute('aria-label')).toContain('1 项移动');
   });
 
   test.skipIf(!hasDom)('nothing to say, an unsupported file or texts that do not fit the patch: no note, the plain diff', async () => {
@@ -292,7 +292,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
     expect(asked).toEqual(['a.ts']);
     expect([...items.values()][0]!.fileDiff.semanticOperations).toBeUndefined();
     const header = await headerOf('a.ts');
-    expect(header.querySelector('[data-semantic-note="off"]')?.getAttribute('aria-label')).toContain('1 moved');
+    expect(header.querySelector('[data-semantic-note="off"]')?.getAttribute('aria-label')).toContain('1 项移动');
     await flip(header);
     expect(([...items.values()][0]!.fileDiff.semanticOperations as unknown[] | undefined)?.length).toBe(1);
   });
@@ -343,7 +343,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
     });
     const header = await headerOf('a.ts');
     const offered = header.querySelector<HTMLButtonElement>('[data-semantic-note]');
-    expect([offered?.dataset.semanticNote, offered?.getAttribute('aria-label')?.includes('1 moved')]).toEqual(['off', true]);
+    expect([offered?.dataset.semanticNote, offered?.getAttribute('aria-label')?.includes('1 项移动')]).toEqual(['off', true]);
     await flip(header);
     expect(([...items.values()][0]!.fileDiff.semanticOperations as unknown[] | undefined)?.length).toBe(1);
   });
@@ -370,7 +370,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
       await new Promise((resolve) => setTimeout(resolve, 400));
     });
     const note = (await headerOf('a.ts')).querySelector<HTMLElement>('[data-semantic-note]');
-    expect([note?.dataset.semanticNote === 'working', note?.getAttribute('aria-label')?.includes('1 moved')]).toEqual([false, true]);
+    expect([note?.dataset.semanticNote === 'working', note?.getAttribute('aria-label')?.includes('1 项移动')]).toEqual([false, true]);
   });
 
   for (const [when, engineMs, settleMs] of [['before the engine answers', 400, 40], ['while its answer waits to be drawn', 20, 80]] as const) {
@@ -394,7 +394,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
       });
       const header = await headerOf('a.ts');
       const offered = header.querySelector<HTMLButtonElement>('[data-semantic-note]');
-      expect([offered?.dataset.semanticNote, offered?.getAttribute('aria-label')?.includes('1 moved')]).toEqual(['off', true]);
+      expect([offered?.dataset.semanticNote, offered?.getAttribute('aria-label')?.includes('1 项移动')]).toEqual(['off', true]);
       await flip(header);
       expect(([...items.values()][0]!.fileDiff.semanticOperations as unknown[] | undefined)?.length).toBe(1);
     });
@@ -625,7 +625,7 @@ describe('AllFilesCodeView semantic diffs through a host reader', () => {
     expect(opinionAsks).toEqual(['a.ts']);
     expect(host.querySelector('[data-power-up-status]')?.getAttribute('data-power-up-status')).toBe('unavailable');
     refuse = false;
-    const retryButton = [...host.querySelectorAll('button')].find((button) => button.textContent === 'Retry')!;
+    const retryButton = [...host.querySelectorAll('button')].find((button) => button.textContent === '重试')!;
     await act(async () => {
       retryButton.click();
       await new Promise((resolve) => setTimeout(resolve, 260));
@@ -811,12 +811,12 @@ describe('AllFilesCodeView semantic notes that land after the person started rea
     expect([engaged.swapped('a.ts'), engaged.swapped('b.ts')]).toEqual([false, true]);
     const header = await headerOf('a.ts');
     const offered = header.querySelector<HTMLButtonElement>('[data-semantic-note="off"]');
-    expect([offered?.textContent, offered?.dataset.semanticNote, !!header.querySelector('.line-through')]).toEqual(['sem1', 'off', false]);
+    expect([offered?.textContent, offered?.dataset.semanticNote, !!header.querySelector('.line-through')]).toEqual(['语义1', 'off', false]);
     await flip(header);
     expect(engaged.swapped('a.ts')).toBe(true);
     expect(document.querySelector('[data-semantic-file-popover] [role="switch"]')?.isConnected).toBe(true);
     const shown = (await headerOf('a.ts')).querySelector('[data-semantic-note]');
-    expect([shown?.getAttribute('data-semantic-note'), shown?.getAttribute('aria-label')]).toEqual(['semantic', 'Semantic changes for a.ts: 1 moved']);
+    expect([shown?.getAttribute('data-semantic-note'), shown?.getAttribute('aria-label')]).toEqual(['semantic', 'Semantic changes for a.ts: 1 项移动']);
   });
 
   test.skipIf(!hasDom)('a view hidden after the person started reading it keeps its notes as offers, so nothing has moved when it is shown again', async () => {
@@ -996,7 +996,7 @@ describe('AllFilesCodeView semantic notes that land after the person started rea
     await page.rerender({ powerUp: { active: true, rejected: ['c1'], provider: 'jev', settingsRevision: 0, retry: 0 } as never });
     await page.land();
     expect(page.drawnKey('a.ts')).toContain(':c2');
-    expect((await headerOf('a.ts')).querySelector('[data-semantic-note]')?.getAttribute('aria-label')).toBe('Semantic changes for a.ts: 2 moved');
+    expect((await headerOf('a.ts')).querySelector('[data-semantic-note]')?.getAttribute('aria-label')).toBe('Semantic changes for a.ts: 2 项移动');
   });
 
   test.skipIf(!hasDom)('turning Power Up off after the switch was turned on by hand offers the answer without it, and leaves the drawn file alone', async () => {

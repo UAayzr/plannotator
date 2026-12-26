@@ -172,7 +172,7 @@ describe.if(hasDom)('code review Ask AI: the session or a separate provider', ()
   test('picking a provider shows its model and effort, holds for this review, and is never saved as the default', () => {
     render(<Review providers={[BRIDGE, CLAUDE, CODEX]} pickKey="k1" />);
     choose('Codex');
-    expect(triggers()).toEqual(['Codex', 'GPT A', 'Auto']);
+    expect(triggers()).toEqual(['Codex', 'GPT A', '自动']);
     expect(savedDefaultProvider()).toEqual({ providerId: null, byOrigin: {} });
 
     // A model pick is remembered for that provider, as any model pick is, but
@@ -436,8 +436,8 @@ describe.if(hasDom)('code review Ask AI: the session or a separate provider', ()
 
       // Settled quietly: no Wait / Interrupt, nothing sent to the host.
       expect(busyActions()).toHaveLength(0);
-      expect(host!.textContent).toContain('Not sent to the session');
-      expect(host!.textContent).not.toContain('Ask when it finishes');
+      expect(host!.textContent).toContain('未发送到会话');
+      expect(host!.textContent).not.toContain('完成后询问');
       expect(server.aborts).toEqual([]);
       expect(newChat().getAttribute('aria-disabled')).toBeNull();
 

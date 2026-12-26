@@ -200,7 +200,7 @@ describe.if(hasDom)("code review's explicit forge links follow on a plain click,
         </ReviewStateProvider>
       </Region>,
     );
-    await expectFollows(linkByText(container!.querySelector('[data-region]')!, 'Open PR'));
+    await expectFollows(linkByText(container!.querySelector('[data-region]')!, '打开 PR'));
   });
 
   test('"View #12 on GitHub" in the stack dropdown', async () => {
@@ -230,10 +230,10 @@ describe.if(hasDom)("code review's explicit forge links follow on a plain click,
         />
       </Region>,
     );
-    const trigger = container!.querySelector<HTMLButtonElement>('button[title^="Stack:"]')!;
+    const trigger = container!.querySelector<HTMLButtonElement>('button[title^="堆叠："]')!;
     await act(async () => trigger.click());
     await settle(10);
-    const view = linkByText(document.body, 'View #12 on GitHub');
+    const view = linkByText(document.body, '在 GitHub 上查看 #12');
     expect(view).not.toBeNull();
     await expectFollows(view);
   });

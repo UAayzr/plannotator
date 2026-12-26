@@ -97,7 +97,7 @@ describe('PackageChangesCard', () => {
     expect(allow.textContent).toContain(String(REVIEW_TOTAL));
     expect(allow.getAttribute('aria-label')).toContain(`${REVIEW_TOTAL} package names`);
     expect(calls.some((c) => c.url.includes('/lookup'))).toBe(false);
-    expect(document.body.textContent).not.toContain('Downloads');
+    expect(document.body.textContent).not.toContain('下载量');
   });
 
   test.skipIf(!hasDom)('columns read old then new; a section move has no previous version', async () => {
@@ -114,7 +114,7 @@ describe('PackageChangesCard', () => {
     adoptPackageChangesConfig({ packageChanges: { card: true, lookup: false } });
     await render();
     const heads = Array.from(document.querySelectorAll('thead th')).map((th) => th.textContent?.replace('▼', '').trim());
-    expect(heads.slice(0, 3)).toEqual(['Package', 'Previous', 'Version']);
+    expect(heads.slice(0, 3)).toEqual(['包', '原版本', '版本']);
     const row = (name: string) => Array.from(document.querySelectorAll('[data-package-row]')).find((r) => r.querySelector('.truncate.font-mono')?.textContent === name)!;
     const pg = row('pg').querySelectorAll('td');
     expect([pg[0].textContent, pg[1].textContent]).toEqual(['8.13.1', '8.16.3']);
@@ -141,9 +141,9 @@ describe('PackageChangesCard', () => {
     await render();
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(document.querySelector('[data-package-lookup-state="failed"]')).not.toBeNull();
-    expect(button('Retry')).toBeDefined();
+    expect(button('重试')).toBeDefined();
     const heads = Array.from(document.querySelectorAll('thead th')).map((th) => th.textContent?.replace('▼', '').trim());
-    expect(heads).toEqual(['Package', 'Previous', 'Version']);
+    expect(heads).toEqual(['包', '原版本', '版本']);
   });
 
   test.skipIf(!hasDom)('one click saves the consent to config, then looks up this card', async () => {
@@ -160,7 +160,7 @@ describe('PackageChangesCard', () => {
     expect(lookup).toBeGreaterThan(config);
     expect(calls[lookup].body).toEqual({ snapshot: 's1', path: 'package.json' });
     expect(document.body.textContent).toContain('MIT');
-    expect(document.body.textContent).toContain('43.2M');
+    expect(document.body.textContent).toContain('4320万');
   });
 
   test.skipIf(!hasDom)('PLANNOTATOR_PACKAGE_LOOKUP=0 offers no lookup; the card switch off fetches nothing at all', async () => {

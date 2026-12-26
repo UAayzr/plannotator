@@ -87,7 +87,7 @@ function Toolbar({ onSubmit, onDismiss = () => {}, showSuggestedCode = false }: 
   );
 }
 
-const COMMENT_FIELD = '.review-toolbar textarea[placeholder="Leave feedback..."]';
+const COMMENT_FIELD = '.review-toolbar textarea[placeholder="留下反馈…"]';
 
 describeCommentSubmitKeys('review line comment toolbar', async (text) => {
   let saves = 0;
@@ -177,7 +177,7 @@ describeCommentSubmitKeys('review file comment edit', async (text) => {
       onDelete={() => {}}
     />,
   );
-  await act(async () => must<HTMLButtonElement>('[data-annotation-id="f1"] button[title="Edit"]').click());
+  await act(async () => must<HTMLButtonElement>('[data-annotation-id="f1"] button[title="编辑"]').click());
   await typeInto(must<HTMLTextAreaElement>('[data-annotation-id="f1"] textarea'), text);
   return { field: () => must('[data-annotation-id="f1"] textarea'), saves: () => edits.length };
 }, { skip });
@@ -236,7 +236,7 @@ describeCommentSubmitKeys('review sidebar outdated comment edit', async (text) =
     />,
   );
   const card = [...document.querySelectorAll<HTMLElement>('div.group')].find((d) => d.textContent?.includes('stale remark'));
-  await act(async () => card!.querySelector<HTMLButtonElement>('button[title="Edit"]')!.click());
+  await act(async () => card!.querySelector<HTMLButtonElement>('button[title="编辑"]')!.click());
   const field = 'textarea[aria-label="Edit comment"]';
   await typeInto(must<HTMLTextAreaElement>(field), text);
   return { field: () => must(field), saves: () => edits.length };

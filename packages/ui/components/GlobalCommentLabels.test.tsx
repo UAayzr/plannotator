@@ -112,7 +112,7 @@ function popover(props: Record<string, unknown> = {}): React.ReactElement {
 const textarea = () => document.querySelector<HTMLTextAreaElement>('[data-comment-popover] textarea, [data-comment-card] textarea')!;
 
 async function expandToDialog(): Promise<void> {
-  const expand = document.querySelector<HTMLButtonElement>('button[title="Expand"]');
+  const expand = document.querySelector<HTMLButtonElement>('button[title="展开"]');
   if (!expand) throw new Error('Expand button missing');
   await act(async () => { expand.click(); });
 }
@@ -120,15 +120,15 @@ async function expandToDialog(): Promise<void> {
 describe.if(hasDom)('global comment labels: the comment box', () => {
   test('popover: heading and placeholder are the host’s; without it, today’s', async () => {
     await mount(popover());
-    expect(document.querySelector('[data-comment-popover]')!.textContent).toContain('Global Comment');
-    expect(textarea().placeholder).toBe('Add a global comment...');
+    expect(document.querySelector('[data-comment-popover]')!.textContent).toContain('全局评论');
+    expect(textarea().placeholder).toBe('添加全局评论…');
     await unmount();
 
     configure(HOST);
     await mount(popover());
     const box = document.querySelector('[data-comment-popover]')!;
     expect(box.textContent).toContain(HOST.label);
-    expect(box.textContent).not.toContain('Global Comment');
+    expect(box.textContent).not.toContain('全局评论');
     expect(textarea().placeholder).toBe(HOST.placeholder);
   });
 
@@ -136,9 +136,9 @@ describe.if(hasDom)('global comment labels: the comment box', () => {
     await mount(popover());
     await expandToDialog();
     let dialog = document.querySelector('[role="dialog"][aria-modal="true"]')!;
-    expect(dialog.getAttribute('aria-label')).toBe('Global comment');
-    expect(dialog.textContent).toContain('Global Comment');
-    expect(textarea().placeholder).toBe('Add a global comment...');
+    expect(dialog.getAttribute('aria-label')).toBe('全局评论');
+    expect(dialog.textContent).toContain('全局评论');
+    expect(textarea().placeholder).toBe('添加全局评论…');
     await unmount();
 
     configure(HOST);
@@ -147,7 +147,7 @@ describe.if(hasDom)('global comment labels: the comment box', () => {
     dialog = document.querySelector('[role="dialog"][aria-modal="true"]')!;
     expect(dialog.getAttribute('aria-label')).toBe(HOST.label);
     expect(dialog.textContent).toContain(HOST.label);
-    expect(dialog.textContent).not.toContain('Global Comment');
+    expect(dialog.textContent).not.toContain('全局评论');
     expect(textarea().placeholder).toBe(HOST.placeholder);
   });
 
@@ -155,9 +155,9 @@ describe.if(hasDom)('global comment labels: the comment box', () => {
     cardPolicyMod!.setCommentCardEnabled(true);
     await mount(popover());
     let card = document.querySelector<HTMLElement>('[data-comment-card]')!;
-    expect(card.getAttribute('aria-label')).toBe('Global comment');
-    expect(card.querySelector('.pn-cbox-quote')!.textContent).toBe('Global comment');
-    expect(textarea().placeholder).toBe('Add a global comment…');
+    expect(card.getAttribute('aria-label')).toBe('全局评论');
+    expect(card.querySelector('.pn-cbox-quote')!.textContent).toBe('全局评论');
+    expect(textarea().placeholder).toBe('添加全局评论…');
     await unmount();
 
     configure(HOST);
@@ -304,10 +304,10 @@ describe.if(hasDom)('global comment labels: the type word', () => {
     const panelToday = await htmlOf(panel);
     const cardToday = await htmlOf(plainCard);
     await mount(panel());
-    expect(chip(host!)).toBe('Global');
+    expect(chip(host!)).toBe('全局');
     await unmount();
     await mount(plainCard());
-    expect(chip(host!)).toBe('Global');
+    expect(chip(host!)).toBe('全局');
     await unmount();
 
     configure(HOST);
@@ -328,7 +328,7 @@ describe.if(hasDom)('global comment labels: the type word', () => {
     await rail.render([global()]);
     expect(railMark().getAttribute('aria-label')).toBe('Global: Looks right overall.');
     act(() => railMark().focus());
-    expect(railCardType()).toBe('Global');
+    expect(railCardType()).toBe('全局');
     await rail.dispose();
 
     configure(HOST);
@@ -393,14 +393,14 @@ const titled = (title: string) => document.querySelector<HTMLButtonElement>(`but
 describe.if(hasDom)('global comment labels: the toolbar buttons', () => {
   test('Viewer: the button’s title and words are the host’s, and it still hides in print', async () => {
     await mount(viewer());
-    let button = titled('Add global comment')!;
-    expect(button.textContent).toBe('Global comment');
+    let button = titled('添加全局评论')!;
+    expect(button.textContent).toBe('全局评论');
     expect(button.hasAttribute('data-print-hide')).toBe(false);
     await unmount();
 
     configure(HOST);
     await mount(viewer());
-    expect(titled('Add global comment')).toBeNull();
+    expect(titled('添加全局评论')).toBeNull();
     button = titled(HOST.addTitle)!;
     expect(button.textContent).toBe(HOST.label);
     // print.css hides the button by today's title; with a host's title it is the mark.
@@ -412,12 +412,12 @@ describe.if(hasDom)('global comment labels: the toolbar buttons', () => {
 
   test('HtmlViewer: the button’s title is the host’s, and it still hides in print', async () => {
     await mount(htmlViewer());
-    expect(titled('Add global comment')!.hasAttribute('data-print-hide')).toBe(false);
+    expect(titled('添加全局评论')!.hasAttribute('data-print-hide')).toBe(false);
     await unmount();
 
     configure(HOST);
     await mount(htmlViewer());
-    expect(titled('Add global comment')).toBeNull();
+    expect(titled('添加全局评论')).toBeNull();
     const button = titled(HOST.addTitle)!;
     expect(button.hasAttribute('data-print-hide')).toBe(true);
     await act(async () => { button.click(); });

@@ -236,7 +236,7 @@ describe.if(hasDom)('CommentPopover mention chips', () => {
   test('the expanded (dialog) composer chips through the same component', async () => {
     await mountPopover({ mentionSource: { people: PEOPLE } });
     const expand = Array.from(document.querySelectorAll('button')).find(
-      (b) => b.getAttribute('title') === 'Expand',
+      (b) => b.getAttribute('title') === '展开',
     );
     expect(expand).toBeTruthy();
     await act(async () => { expand!.click(); });

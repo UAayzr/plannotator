@@ -321,7 +321,7 @@ async function typeInto(field: HTMLTextAreaElement, comment: string): Promise<vo
 
 async function typeAndSave(field: HTMLTextAreaElement, comment: string): Promise<void> {
   await typeInto(field, comment);
-  const save = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-comment-popover] button")).find((b) => b.textContent?.trim() === "Save");
+  const save = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-comment-popover] button")).find((b) => b.textContent?.trim() === "保存");
   if (!save) throw new Error("the composer has no Save");
   await act(async () => save.click());
   await waitFor(() => !document.querySelector("[data-comment-popover]"), "the composer to close");
@@ -331,7 +331,7 @@ describe.if(hasDom)("Guided Review: a global comment", () => {
   test("the guide's Global comment flips Approve to Send Feedback and rides the posted body under Global comments", async () => {
     await mount(false);
     await openLiveGuide();
-    expect(primaryButton()!.textContent).toContain("Approve");
+    expect(primaryButton()!.textContent).toContain("批准");
     expect(document.querySelector("[data-guide-global-comments]")).toBeNull();
 
     const add = document.querySelector<HTMLButtonElement>("[data-guide-global-comment-add]");
@@ -345,14 +345,14 @@ describe.if(hasDom)("Guided Review: a global comment", () => {
       setter.call(field, "Split the parser rework into two PRs.");
       field.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const save = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent?.trim() === "Add");
+    const save = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent?.trim() === "添加");
     if (!save) throw new Error("the composer has no Add");
     await act(async () => save.click());
     await settle(3);
 
     // Listed in the guide, and the decision flips the way a line comment flips it.
     expect(document.querySelector("[data-guide-global-comments]")?.textContent).toContain("Split the parser rework into two PRs.");
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
 
     await act(async () => primaryButton()!.click());
     await settle(5);

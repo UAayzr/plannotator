@@ -141,7 +141,7 @@ const optionsMenu = () => document.querySelector(
   '[data-pn-options-menu]:not([aria-hidden="true"])',
 );
 const annotationSurface = (mode: Mode) => document.querySelector(
-  `[role="dialog"][aria-label="${mode === 'review' ? 'Review sidebar' : 'Annotations'}"]:not([aria-hidden="true"])`,
+  `[role="dialog"][aria-label="${mode === 'review' ? 'Review sidebar' : '批注'}"]:not([aria-hidden="true"])`,
 );
 
 afterEach(async () => {
@@ -193,7 +193,7 @@ describe.if(hasDom)('mobile panel closing and memory in real app shells', () => 
       await mount(mode);
       await openPanel(mode, 'right');
       const item = Array.from(optionsMenu()!.querySelectorAll<HTMLButtonElement>('button'))
-        .find(button => button.textContent?.trim() === (mode === 'review' ? 'Comments' : 'Annotations'))!;
+        .find(button => button.textContent?.trim() === (mode === 'review' ? '评论' : '批注'))!;
       expect(item).toBeDefined();
       await act(async () => item.click());
       expect(optionsMenu()).toBeNull();

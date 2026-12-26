@@ -152,7 +152,7 @@ async function mountWithTwoAnnotatedDocuments(): Promise<void> {
 function deleteButtonOf(id: string): HTMLButtonElement | undefined {
   const card = document.querySelector<HTMLElement>(`[data-annotation-id="${id}"]`);
   return Array.from(card?.querySelectorAll<HTMLButtonElement>('button') ?? [])
-    .find((b) => b.getAttribute('title') === 'Delete annotation');
+    .find((b) => b.getAttribute('title') === '删除批注');
 }
 
 describe.if(hasDom)('cross-file annotation mutations', () => {

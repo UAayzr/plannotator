@@ -170,7 +170,7 @@ describeCommentSubmitKeys('AnnotationPanel text comment edit', async (text) => {
       mentionSource={{ people: [{ id: 'u1', label: 'Marcus Chen', kind: 'user', detail: null, canOpen: true }] }}
     />,
   );
-  await act(async () => must<HTMLButtonElement>('button[title="Edit annotation"]').click());
+  await act(async () => must<HTMLButtonElement>('button[title="编辑批注"]').click());
   await typeInto(must<HTMLTextAreaElement>('[data-annotation-id] textarea'), text);
   return { field: () => must('[data-annotation-id] textarea'), saves: () => edits.length };
 }, { skip });
@@ -192,7 +192,7 @@ describe('AnnotationPanel edit box with the mention menu open', () => {
           mentionSource={{ people: [{ id: 'u1', label: 'Marcus Chen', kind: 'user', detail: null, canOpen: true }] }}
         />,
       );
-      await act(async () => must<HTMLButtonElement>('button[title="Edit annotation"]').click());
+      await act(async () => must<HTMLButtonElement>('button[title="编辑批注"]').click());
       const el = must<HTMLTextAreaElement>('[data-annotation-id] textarea');
       await typeInto(el, 'ping @mar');
       await pressKey(el, 'ArrowDown');
@@ -226,7 +226,7 @@ describe('AnnotationPanel edit box with the mention menu open and no row active'
           mentionSource={{ people: [{ id: 'u1', label: 'Marcus Chen', kind: 'user', detail: null, canOpen: true }] }}
         />,
       );
-      await act(async () => must<HTMLButtonElement>('button[title="Edit annotation"]').click());
+      await act(async () => must<HTMLButtonElement>('button[title="编辑批注"]').click());
       const el = must<HTMLTextAreaElement>('[data-annotation-id] textarea');
       await typeInto(el, 'ping @ma');
       expect(document.querySelector('[data-mention-picker]')).not.toBeNull();
@@ -264,7 +264,7 @@ describeCommentSubmitKeys('AnnotationPanel code comment edit', async (text) => {
       onEditCodeAnnotation={(_id, updates) => { edits.push(updates); }}
     />,
   );
-  await act(async () => must<HTMLButtonElement>('[data-annotation-id="c1"] button[title="Edit annotation"]').click());
+  await act(async () => must<HTMLButtonElement>('[data-annotation-id="c1"] button[title="编辑批注"]').click());
   await typeInto(must<HTMLTextAreaElement>('[data-annotation-id="c1"] textarea'), text);
   return { field: () => must('[data-annotation-id="c1"] textarea'), saves: () => edits.length };
 }, { skip });
@@ -384,7 +384,7 @@ describe('Settings → General → "Enter saves a comment"', () => {
           />,
         );
         const toggle = must<HTMLButtonElement>('[data-enter-saves-comment-setting] button[role="switch"]');
-        expect(toggle.getAttribute('aria-label')).toBe('Enter saves a comment');
+        expect(toggle.getAttribute('aria-label')).toBe('Enter 保存评论');
         expect(toggle.getAttribute('aria-checked')).toBe('false');
         await act(async () => toggle.click());
         expect(configStore.get('enterSavesComment')).toBe(true);

@@ -381,7 +381,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
   test("empty-state Approve posts the bare approval body (no LGTM placeholder)", async () => {
     await mountReview();
 
-    expect(primaryButton()!.title).toContain("Approve");
+    expect(primaryButton()!.title).toContain("批准");
     await act(async () => primaryButton()!.click());
     await settle();
 
@@ -402,7 +402,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
     await settle();
 
-    expect(primaryButton()!.title).toContain("Send");
+    expect(primaryButton()!.title).toContain("发送");
     await act(async () => primaryButton()!.click());
     await settle();
 
@@ -419,7 +419,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
   test("Request changes… delivers the note as a scope:'general' sentinel annotation and in the export", async () => {
     await mountReview();
 
-    await openComposer("Request changes");
+    await openComposer("请求修改");
     await typeNote("rebase on main before merging");
     await pressNoteKey("Enter", { metaKey: true });
 
@@ -447,14 +447,14 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
 
     await openMenu();
-    const discardItem = menuItem("discard 1 annotation");
+    const discardItem = menuItem("批准并丢弃1条批注");
     if (!discardItem) throw new Error("discard menu item not found");
     await act(async () => discardItem.click());
     await settle();
 
     // Frozen copy (maintainer-approved): 'Discard & approve' is the confirm.
     const confirm = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((el) => el.textContent === "Discard & approve");
+      .find((el) => el.textContent === "丢弃并批准");
     if (!confirm) throw new Error("discard confirm did not open");
     expect(submissions).toHaveLength(0); // nothing sent before the confirm
     await act(async () => confirm.click());
@@ -481,7 +481,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
 
     await openMenu();
-    const discardItem = menuItem("discard 1 annotation");
+    const discardItem = menuItem("批准并丢弃1条批注");
     if (!discardItem) throw new Error("discard menu item not found");
     await act(async () => discardItem.click());
     await settle();
@@ -509,7 +509,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     failFeedbackPosts = 1;
     await mountReview();
 
-    await openComposer("Request changes");
+    await openComposer("请求修改");
     await typeNote("hold the line");
     await pressNoteKey("Enter", { metaKey: true });
 
@@ -519,7 +519,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     expect((submissions[0]!.annotations ?? []).some((a) => a.scope === "general" && a.text === "hold the line")).toBe(true);
     const primary = primaryButton();
     expect(primary).not.toBeNull(); // still reviewable, not submitted
-    expect(primary!.title).toContain("Send"); // the note kept the feedback state
+    expect(primary!.title).toContain("发送"); // the note kept the feedback state
 
     // Retry via the primary: the same note-carrying body posts and succeeds.
     await act(async () => primary!.click());
@@ -551,7 +551,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
     await settle();
 
-    expect(primaryButton()!.title).toContain("Send");
+    expect(primaryButton()!.title).toContain("发送");
     expect(noteInput()).toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", metaKey: true, shiftKey: true, bubbles: true, cancelable: true }));
@@ -647,8 +647,8 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
 
     await openMenu();
-    expect(menuItem("Approve with notes")).toBeUndefined();
-    expect(menuItem("discard 1 annotation")).toBeDefined(); // the menu itself is live
+    expect(menuItem("批准并备注")).toBeUndefined();
+    expect(menuItem("批准并丢弃1条批注")).toBeDefined(); // the menu itself is live
     await act(async () => {
       document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     });
@@ -669,7 +669,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await settle();
 
     await openMenu();
-    const item = menuItem("Approve with notes");
+    const item = menuItem("批准并备注");
     if (!item) throw new Error("Approve with notes did not render under the advert");
     await act(async () => item.click());
     await settle();
@@ -685,8 +685,8 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
     await mountReview();
 
     await openMenu();
-    expect(menuItem("Approve with a note")).toBeUndefined();
-    expect(menuItem("Request changes")).toBeDefined();
+    expect(menuItem("批准并备注…")).toBeUndefined();
+    expect(menuItem("请求修改")).toBeDefined();
   });
 
   // Spec §3.3 / test 17 — the state-driven proof, wired end to end: the
@@ -696,7 +696,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
   // dropped from the sidebar mount, or the handler stamping PR context.
   test("a sidebar general comment flips the header to Send Feedback and rides the posted body", async () => {
     await mountReview();
-    expect(primaryButton()!.textContent).toContain("Approve");
+    expect(primaryButton()!.textContent).toContain("批准");
 
     await act(async () => {
       document.querySelector<HTMLButtonElement>('button[data-review-panel-toggle]')!.click();
@@ -723,7 +723,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
 
     // The control is state-driven: one durable comment flips the primary.
     // The label carries no count (maintainer ruling); the count lives in the menu copy only.
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
     expect(primaryButton()!.textContent).not.toMatch(/\d/);
 
     await act(async () => primaryButton()!.click());
@@ -744,7 +744,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
   });
 
   test("code review opens with no first-run announcement, even on a fresh profile", async () => {
-    await mount(() => document.body.textContent?.includes("Approve"), () => {});
+    await mount(() => document.body.textContent?.includes("批准"), () => {});
     for (let attempt = 0; attempt < 5; attempt += 1) await settle();
     expect(document.querySelector("[data-inbox-announcement-dialog], [data-ask-session-announcement-dialog], [data-terminal-tools-announcement-dialog], [data-agent-tool-announcement-dialog]")).toBeNull();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -773,7 +773,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
 
     // Frozen copy (maintainer-approved): the positive row is 'Approve'.
     const positive = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((el) => el.textContent?.trim() === "Approve");
+      .find((el) => el.textContent?.trim() === "批准");
     expect(positive).toBeDefined();
     await act(async () => positive!.click());
     await settle();
@@ -792,7 +792,7 @@ describe.if(hasDom)("review decision control (agent mode)", () => {
 // the self-approval mute regressing into a dead end or a live approve, and
 // Mod+Enter double-firing while the dialog is open.
 describe.if(hasDom)("review decision control (platform mode)", () => {
-  const submissionDialogOpen = (title: "Post Review Comments" | "Request Changes" | `Approve ${string}`) =>
+  const submissionDialogOpen = (title: "发布审阅评论" | "请求修改" | `批准 ${string}`) =>
     Array.from(document.querySelectorAll("h2")).some((el) => el.textContent === title);
 
   const eventRadio = (value: "comment" | "request_changes") =>
@@ -803,7 +803,7 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
       .find((el) => el.textContent?.trim() === label);
 
   async function typeGeneralComment(text: string): Promise<void> {
-    const input = document.querySelector<HTMLTextAreaElement>('textarea[placeholder="Leave a comment..."]');
+    const input = document.querySelector<HTMLTextAreaElement>('textarea[placeholder="留下评论…"]');
     if (!input) throw new Error("general comment field is not open");
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
@@ -827,11 +827,11 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await settle();
 
     // Frozen copy (maintainer-approved): 'Post Comments' is the platform primary.
-    expect(primaryButton()!.textContent).toContain("Post Comments");
+    expect(primaryButton()!.textContent).toContain("发布评论");
     await act(async () => primaryButton()!.click());
     await settle();
 
-    expect(submissionDialogOpen("Post Review Comments")).toBe(true);
+    expect(submissionDialogOpen("发布审阅评论")).toBe(true);
     // The dialog owns submission: opening it must post NOTHING.
     expect(submissions).toHaveLength(0);
     // #1611: the primary keeps the plain comment flow, no event choice.
@@ -848,7 +848,7 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await settle();
 
     await openMenu();
-    const thenItem = menuItem("Post comments, then");
+    const thenItem = menuItem("发布评论，然后");
     if (!thenItem) throw new Error("Post comments, then… did not render");
     await act(async () => thenItem.click());
     await settle();
@@ -859,9 +859,9 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     expect(requestChanges.disabled).toBe(false);
     await act(async () => requestChanges.click());
     await settle();
-    expect(submissionDialogOpen("Request Changes")).toBe(true);
+    expect(submissionDialogOpen("请求修改")).toBe(true);
 
-    const confirm = dialogConfirm("Request Changes");
+    const confirm = dialogConfirm("请求修改");
     if (!confirm) throw new Error("Request Changes confirm did not render");
     await act(async () => confirm.click());
     await settle();
@@ -885,7 +885,7 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
 
     await act(async () => primaryButton()!.click());
     await settle();
-    const confirm = dialogConfirm("Post Comments");
+    const confirm = dialogConfirm("发布评论");
     if (!confirm) throw new Error("Post Comments confirm did not render");
     await act(async () => confirm.click());
     await settle();
@@ -903,16 +903,16 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await mountReview();
 
     await openMenu();
-    const requestItem = menuItem("Request changes");
+    const requestItem = menuItem("请求修改");
     if (!requestItem) throw new Error("Request changes… did not render");
     expect(requestItem.disabled).toBe(false);
     await act(async () => requestItem.click());
     await settle();
 
-    expect(submissionDialogOpen("Request Changes")).toBe(true);
+    expect(submissionDialogOpen("请求修改")).toBe(true);
     expect(eventRadio("request_changes")?.checked).toBe(true);
     await typeGeneralComment("Please split the parser change.");
-    await act(async () => dialogConfirm("Request Changes")!.click());
+    await act(async () => dialogConfirm("请求修改")!.click());
     await settle();
     const posted = submissions.filter((s) => s.endpoint === "pr-action");
     expect(posted).toHaveLength(1);
@@ -928,13 +928,13 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await settle();
 
     await openMenu();
-    const item = menuItem("Approve with comments");
+    const item = menuItem("批准并附带评论");
     if (!item) throw new Error("Approve with comments… did not render");
     expect(item.disabled).toBe(false); // not self-authored
     await act(async () => item.click());
     await settle();
 
-    expect(submissionDialogOpen("Approve PR")).toBe(true);
+    expect(submissionDialogOpen("批准 PR")).toBe(true);
     expect(submissions).toHaveLength(0);
   });
 
@@ -949,18 +949,18 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     expect(primaryButton()!.getAttribute("aria-disabled")).toBeNull();
 
     await openMenu();
-    const approveItem = menuItem("Approve with comments");
+    const approveItem = menuItem("批准并附带评论");
     if (!approveItem) throw new Error("muted approve item must render, not disappear");
     expect(approveItem.disabled).toBe(true);
-    expect(approveItem.textContent).toContain("You can't approve your own PR");
+    expect(approveItem.textContent).toContain("你无法批准自己的 PR");
 
-    const thenItem = menuItem("Post comments, then");
+    const thenItem = menuItem("发布评论，然后");
     if (!thenItem) throw new Error("Post comments, then… did not render");
     expect(thenItem.disabled).toBe(false);
     await act(async () => thenItem.click());
     await settle();
 
-    expect(submissionDialogOpen("Post Review Comments")).toBe(true);
+    expect(submissionDialogOpen("发布审阅评论")).toBe(true);
     expect(submissions).toHaveLength(0);
   });
 
@@ -968,10 +968,10 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     seedPlatformSession();
     await mountReview();
 
-    expect(primaryButton()!.textContent).toContain("Approve");
+    expect(primaryButton()!.textContent).toContain("批准");
     await act(async () => primaryButton()!.click());
     await settle();
-    expect(submissionDialogOpen("Approve PR")).toBe(true);
+    expect(submissionDialogOpen("批准 PR")).toBe(true);
     expect(submissions).toHaveLength(0);
 
     // While the dialog is open, Mod+Enter belongs to the dialog: exactly one
@@ -998,24 +998,24 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await mountReview();
 
     const primary = primaryButton()!;
-    expect(primary.textContent).toContain("Approve");
+    expect(primary.textContent).toContain("批准");
     expect(primary.getAttribute("aria-disabled")).toBeNull();
     await act(async () => primary.click());
     await settle();
-    expect(submissionDialogOpen("Approve MR")).toBe(true);
+    expect(submissionDialogOpen("批准 MR")).toBe(true);
 
     await pressModEnter();
 
     expect(submissions.filter((s) => s.endpoint === "pr-action").map((s) => s.action)).toEqual(["approve"]);
-    expect(submissionDialogOpen("Approve MR")).toBe(true);
+    expect(submissionDialogOpen("批准 MR")).toBe(true);
     expect(document.body.textContent).toContain(refusal);
     expect(submissions.filter((s) => s.endpoint === "feedback")).toHaveLength(0);
 
     // Request changes is still there to choose.
-    await act(async () => Array.from(document.querySelectorAll("button")).find((b) => b.textContent === "Cancel")?.click());
+    await act(async () => Array.from(document.querySelectorAll("button")).find((b) => b.textContent === "取消")?.click());
     await settle();
     await openMenu();
-    expect(menuItem("Request changes")?.disabled).toBe(false);
+    expect(menuItem("请求修改")?.disabled).toBe(false);
   });
 
   test("self-authored empty state: muted primary is a no-op (click and Mod+Enter); Request changes… mutes, Comment… stays live", async () => {
@@ -1030,26 +1030,26 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     const describedBy = primary.getAttribute("aria-describedby");
     expect(describedBy).toBeTruthy();
     expect(document.getElementById(describedBy!)?.textContent)
-      .toBe("You can't approve your own pull request on GitHub.");
+      .toBe("你无法在 GitHub 上批准自己的拉取请求。");
     expect(primary.title).toBe(""); // no native title doubling the tooltip
 
     await act(async () => primary.click());
     await settle();
     await pressModEnter();
-    expect(submissionDialogOpen("Approve PR")).toBe(false);
+    expect(submissionDialogOpen("批准 PR")).toBe(false);
     expect(submissions).toHaveLength(0);
 
     // GitHub refuses REQUEST_CHANGES on your own PR like APPROVE (#1611), so
     // Request changes… mutes with the reason; Comment… is the live path.
     await openMenu();
-    const approveItem = menuItem("Approve with a comment");
+    const approveItem = menuItem("批准并评论");
     if (!approveItem) throw new Error("muted approve item must render, not disappear");
     expect(approveItem.disabled).toBe(true);
-    const requestItem = menuItem("Request changes");
+    const requestItem = menuItem("请求修改");
     if (!requestItem) throw new Error("Request changes… must render muted, not disappear");
     expect(requestItem.disabled).toBe(true);
-    expect(requestItem.textContent).toContain("You can't request changes on your own PR");
-    const commentItem = menuItem("Comment…");
+    expect(requestItem.textContent).toContain("你无法请求修改自己的 PR");
+    const commentItem = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')).find((el) => el.textContent?.trim().startsWith("评论…"));
     if (!commentItem) throw new Error("Comment… did not render");
     expect(commentItem.disabled).toBe(false);
     // Roving focus skips the dead rows: initial focus lands on the first
@@ -1057,15 +1057,15 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     expectFocusOn(commentItem, "the Comment… row");
     await act(async () => requestItem.click());
     await settle();
-    expect(submissionDialogOpen("Request Changes")).toBe(false);
+    expect(submissionDialogOpen("请求修改")).toBe(false);
     await act(async () => commentItem.click());
     await settle();
-    expect(submissionDialogOpen("Post Review Comments")).toBe(true);
+    expect(submissionDialogOpen("发布审阅评论")).toBe(true);
     // The dialog's Request changes option is disabled with the reason.
     expect(eventRadio("comment")?.checked).toBe(true);
     expect(eventRadio("request_changes")?.disabled).toBe(true);
     expect(document.getElementById("review-request-changes-reason")?.textContent)
-      .toContain("own pull request");
+      .toContain("拉取请求");
     expect(submissions).toHaveLength(0);
   });
 
@@ -1076,7 +1076,7 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
     await settle();
     await settle();
 
-    expect(primaryButton()!.textContent).toContain("Post Comments");
+    expect(primaryButton()!.textContent).toContain("发布评论");
 
     // A tap is Alt going down and coming up alone (the registry's double-tap).
     const tapAlt = () => {
@@ -1093,10 +1093,10 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
 
     await doubleTapAlt();
     // Agent spec, same annotation count — the flip swaps the spec, never the state.
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
 
     await doubleTapAlt();
-    expect(primaryButton()!.textContent).toContain("Post Comments");
+    expect(primaryButton()!.textContent).toContain("发布评论");
     expect(submissions).toHaveLength(0);
 
     // ⌥F5 twice (Next change) and Alt+← twice (Back on Windows) hold Alt
@@ -1111,7 +1111,7 @@ describe.if(hasDom)("review decision control (platform mode)", () => {
         }
       });
       await settle();
-      expect(primaryButton()!.textContent).toContain("Post Comments");
+      expect(primaryButton()!.textContent).toContain("发布评论");
     }
   });
 });
@@ -1129,7 +1129,7 @@ describe.if(hasDom)("review: a send that does not reach Plannotator", () => {
     Array.from(document.querySelectorAll<HTMLElement>("[data-sonner-toast]"))
       // A dismissed toast stays in the DOM while it animates out.
       .filter((el) => el.getAttribute("data-removed") !== "true")
-      .find((el) => el.querySelector("[data-title]")?.textContent?.endsWith(" not sent"));
+      .find((el) => el.querySelector("[data-title]")?.textContent?.endsWith("未发送"));
   const toastButton = (label: string) =>
     Array.from(failureToast()?.querySelectorAll<HTMLButtonElement>("button") ?? []).find((b) => b.textContent === label);
   const completionState = () => document.querySelector("[data-completion-state]")?.getAttribute("data-completion-state") ?? null;
@@ -1152,21 +1152,21 @@ describe.if(hasDom)("review: a send that does not reach Plannotator", () => {
       await mountReview();
       await settle();
       await settle();
-      expect(primaryButton()!.title).toContain("Send");
+      expect(primaryButton()!.title).toContain("发送");
       await act(async () => primaryButton()!.click());
       await waitFor(failureToast, "the failure message");
 
       expect(completionState()).toBeNull();
       // Deliberate copy: the title says the feedback did not go out, and why.
-      expect(failureToast()!.textContent).toContain("Feedback not sent");
-      expect(failureToast()!.textContent).toContain("isn't running");
+      expect(failureToast()!.textContent).toContain("反馈未发送");
+      expect(failureToast()!.textContent).toContain("未运行或无法连接");
 
-      await act(async () => toastButton("Copy feedback")!.click());
+      await act(async () => toastButton("复制反馈")!.click());
       await waitFor(() => copied.length > 0, "the copy");
       // The same markdown the review's Copy feedback copies and the send carried.
       expect(copied[0]).toBe(submissions[0]!.feedback!);
 
-      await act(async () => toastButton("Retry")!.click());
+      await act(async () => toastButton("重试")!.click());
       await waitFor(() => completionState(), "the completion screen");
       expect(submissions).toHaveLength(2);
       expect(submissions[1]!.feedback).toContain("still drops null");
@@ -1182,9 +1182,9 @@ describe.if(hasDom)("review: a send that does not reach Plannotator", () => {
     await waitFor(failureToast, "the failure message");
 
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Approval not sent");
+    expect(failureToast()!.textContent).toContain("批准未发送");
     expect(failureToast()!.textContent).toContain("500");
-    expect(Boolean(toastButton("Copy feedback"))).toBe(false);
-    expect(primaryButton()!.title).toContain("Approve");
+    expect(Boolean(toastButton("复制反馈"))).toBe(false);
+    expect(primaryButton()!.title).toContain("批准");
   });
 });

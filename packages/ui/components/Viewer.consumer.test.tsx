@@ -96,7 +96,7 @@ async function waitForElement(parent: Element, selector: string) {
 }
 
 function globalCommentButton(): Element | null {
-  return document.querySelector('button[title="Add global comment"]');
+  return document.querySelector('button[title="添加全局评论"]');
 }
 
 describe('Viewer consumer props', () => {
@@ -109,7 +109,7 @@ describe('Viewer consumer props', () => {
       />,
     );
     expect(globalCommentButton()).not.toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).not.toBeNull();
+    expect(document.querySelector('button[title="附件"]')).not.toBeNull();
     expect(document.body.textContent).toContain('hello world');
   });
 
@@ -123,7 +123,7 @@ describe('Viewer consumer props', () => {
       />,
     );
     expect(globalCommentButton()).toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).toBeNull();
+    expect(document.querySelector('button[title="附件"]')).toBeNull();
     expect(document.body.textContent).toContain('hello world');
   });
 
@@ -231,7 +231,7 @@ describe('HtmlViewer consumer props', () => {
   test.skipIf(!hasDom)('default remains writable for raw-HTML annotate surfaces', async () => {
     await mount(<HtmlViewer {...htmlViewerProps} />);
     expect(globalCommentButton()).not.toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).not.toBeNull();
+    expect(document.querySelector('button[title="附件"]')).not.toBeNull();
 
     await act(async () => dispatchSelection());
     expect(document.querySelector('textarea')).not.toBeNull();
@@ -247,7 +247,7 @@ describe('HtmlViewer consumer props', () => {
       />,
     );
     expect(globalCommentButton()).toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).toBeNull();
+    expect(document.querySelector('button[title="附件"]')).toBeNull();
 
     await act(async () => dispatchSelection());
     expect(document.querySelector('textarea')).toBeNull();
@@ -272,12 +272,12 @@ describe('CommentPopover allowImages', () => {
 
   test.skipIf(!hasDom)('default shows the attach affordance', async () => {
     await mount(<CommentPopover {...popoverProps} anchorEl={makeAnchor()} />);
-    expect(document.querySelector('button[title="Attachments"]')).not.toBeNull();
+    expect(document.querySelector('button[title="附件"]')).not.toBeNull();
   });
 
   test.skipIf(!hasDom)('allowImages={false} hides the attach affordance', async () => {
     await mount(<CommentPopover {...popoverProps} anchorEl={makeAnchor()} allowImages={false} />);
-    expect(document.querySelector('button[title="Attachments"]')).toBeNull();
+    expect(document.querySelector('button[title="附件"]')).toBeNull();
   });
 
   test.skipIf(!hasDom)('submit with allowImages={false} never reports images', async () => {

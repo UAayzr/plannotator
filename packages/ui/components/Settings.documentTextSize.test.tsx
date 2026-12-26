@@ -40,7 +40,7 @@ async function mount(mode: 'plan' | 'annotate', show = true) {
   root = createRoot(host);
   await act(async () => root?.render(<AppHarness mode={mode} show={show} />));
   const tab = Array.from(document.querySelectorAll<HTMLButtonElement>('nav.hidden button'))
-    .find((b) => b.textContent?.trim() === 'Display');
+    .find((b) => b.textContent?.trim() === '显示');
   if (!tab) throw new Error('Display tab did not render');
   await act(async () => tab.click());
 }

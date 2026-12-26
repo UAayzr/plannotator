@@ -80,11 +80,11 @@ describe('Settings cookie switch', () => {
       expect(row()?.getAttribute('data-cookie-host-setting')).toBe('off');
       expect(toggle()?.getAttribute('aria-checked')).toBe('false');
       expect(row()?.textContent).toContain('plannotator.localhost');
-      expect(row()?.textContent).toContain('Keeps Plannotator\'s cookies away from your other localhost apps');
+      expect(row()?.textContent).toContain('让 Plannotator 的 Cookie 与其他 localhost 应用相互隔离');
       await act(async () => toggle()?.click());
       expect(bodies).toEqual([{ cookieHost: true }]);
       expect(toggle()?.getAttribute('aria-checked')).toBe('true');
-      expect(row()?.textContent).toContain('this browser\'s preferences start fresh once');
+      expect(row()?.textContent).toContain('此浏览器的偏好设置将重置一次');
     });
 
     test.skipIf(!hasDom)(`${mode}: no row without the server's advert (remote, --tailscale, an older server)`, async () => {

@@ -50,11 +50,11 @@ describe.if(hasDom)('Ask this session notices in the document chat panel', () =>
     const el = render({ messages: [entry({ error: 'busy', errorCode: 'agent_busy' })], onSessionAskAction,
       aiProviders: listenOnlyProviders, onAskGeneral: mock(() => {}), isStreaming: true, onStop });
     const choices = buttonsIn(el, '[data-session-ask-actions="busy"]');
-    expect(choices.map(button => button.textContent)).toEqual(['Ask when it finishes']);
+    expect(choices.map(button => button.textContent)).toEqual(['完成后询问']);
     act(() => choices[0].click());
     expect(onSessionAskAction.mock.calls).toEqual([['q1', 'wait']]);
     const stop = el.querySelector<HTMLButtonElement>('button[aria-label="Stop listening"]')!;
-    expect(stop.title).toContain('keeps running');
+    expect(stop.title).toContain('继续运行');
     act(() => stop.click());
     expect(onStop).toHaveBeenCalledTimes(1);
   });
@@ -64,7 +64,7 @@ describe.if(hasDom)('Ask this session notices in the document chat panel', () =>
     const { interruptible: _dropped, ...advert } = listenOnlyProviders[0].sessionBridge;
     const el = render({ messages: [entry({ error: 'busy', errorCode: 'agent_busy' })], onSessionAskAction: mock(() => {}),
       aiProviders: [{ ...listenOnlyProviders[0], sessionBridge: advert }], onAskGeneral: mock(() => {}), isStreaming: true, onStop: mock(() => {}) });
-    expect(buttonsIn(el, '[data-session-ask-actions="busy"]').map(button => button.textContent)).toEqual(['Ask when it finishes', 'Interrupt and ask now']);
+    expect(buttonsIn(el, '[data-session-ask-actions="busy"]').map(button => button.textContent)).toEqual(['完成后询问', '中断并立即询问']);
     expect(el.querySelector('button[aria-label="Stop generating"]')).not.toBeNull();
   });
 
@@ -76,7 +76,7 @@ describe.if(hasDom)('Ask this session notices in the document chat panel', () =>
     });
     const buttons = buttonsIn(el, '[data-session-ask-actions="busy"]');
     // Action labels are deliberate (owner decision 4), so they are pinned here.
-    expect(buttons.map((b) => b.textContent)).toEqual(['Ask when it finishes', 'Interrupt and ask now']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['完成后询问', '中断并立即询问']);
     act(() => buttons[0].click());
     act(() => buttons[1].click());
     expect(onSessionAskAction.mock.calls).toEqual([['q1', 'wait'], ['q1', 'interrupt']]);

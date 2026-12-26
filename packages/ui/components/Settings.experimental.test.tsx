@@ -41,7 +41,7 @@ async function openTab(label: string) {
   await act(async () => tab.click());
 }
 
-const editSwitch = () => document.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="Edit Code to Suggest"]');
+const editSwitch = () => document.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="编辑代码以提出建议"]');
 
 describe.if(hasDom)('Settings → Experimental', () => {
   beforeEach(() => {
@@ -62,17 +62,17 @@ describe.if(hasDom)('Settings → Experimental', () => {
 
   test('code review: Experimental is the last tab on desktop and on a phone, and holds Edit Code to Suggest', async () => {
     await mountSettings('review');
-    expect(sidebarTabs().at(-1)).toBe('Experimental');
-    expect(sidebarTabs().filter((t) => t === 'Experimental')).toHaveLength(1);
-    expect(phoneTabs().at(-1)).toBe('Experimental');
-    await openTab('Experimental');
+    expect(sidebarTabs().at(-1)).toBe('实验性');
+    expect(sidebarTabs().filter((t) => t === '实验性')).toHaveLength(1);
+    expect(phoneTabs().at(-1)).toBe('实验性');
+    await openTab('实验性');
     expect(document.querySelector('[data-settings-experimental]')).not.toBeNull();
     expect(editSwitch()).not.toBeNull();
   });
 
   test('the switch still toggles and persists under the same cookie, both ways', async () => {
     await mountSettings('review');
-    await openTab('Experimental');
+    await openTab('实验性');
     expect(editSwitch()!.getAttribute('aria-checked')).toBe('false');
     await act(async () => editSwitch()!.click());
     expect(editSwitch()!.getAttribute('aria-checked')).toBe('true');
@@ -85,8 +85,8 @@ describe.if(hasDom)('Settings → Experimental', () => {
 
   test('the Reviews tab (which took over Editor) does not hold it', async () => {
     await mountSettings('review');
-    await openTab('Reviews');
-    expect(document.body.textContent).toContain('Hover cards');
+    await openTab('审阅');
+    expect(document.body.textContent).toContain('悬停卡片');
     expect(editSwitch()).toBeNull();
     expect(document.querySelector('[data-settings-experimental]')).toBeNull();
   });
@@ -94,8 +94,8 @@ describe.if(hasDom)('Settings → Experimental', () => {
   test('plan review and annotate, which never showed it, have no Experimental tab', async () => {
     for (const mode of ['plan', 'annotate'] as const) {
       await mountSettings(mode);
-      expect(sidebarTabs()).not.toContain('Experimental');
-      expect(phoneTabs()).not.toContain('Experimental');
+      expect(sidebarTabs()).not.toContain('实验性');
+      expect(phoneTabs()).not.toContain('实验性');
       expect(editSwitch()).toBeNull();
       await act(async () => root?.unmount());
       root = null;

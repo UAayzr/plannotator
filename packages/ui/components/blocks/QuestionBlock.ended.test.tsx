@@ -78,8 +78,8 @@ test.skipIf(!hasDom)('a closed card says why, is described by it, and offers not
   expect(card.hasAttribute('data-question-ended')).toBe(true);
   expect(card.getAttribute('aria-describedby')!.split(' ')).toContain(why.id);
   expect(enabled(card)).toEqual([]);
-  expect(card.textContent).not.toContain('Recommended');
-  expect(card.textContent).not.toContain('Skip');
+  expect(card.textContent).not.toContain('推荐');
+  expect(card.textContent).not.toContain('跳过');
   await act(async () => {
     card.querySelector<HTMLElement>('[data-question-option]')!.click();
     card.querySelector<HTMLElement>('[data-question-option]')!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
@@ -101,7 +101,7 @@ test.skipIf(!hasDom)('a pick saved before the card closed stays marked, and the 
   expect(card.hasAttribute('data-question-ended')).toBe(false);
   expect(card.querySelector('[data-question-ended-reason]')).toBeNull();
   expect([...card.querySelectorAll<HTMLInputElement>('input[type="radio"]')].every((x) => !x.disabled)).toBe(true);
-  expect(card.textContent).toContain('Recommended');
+  expect(card.textContent).toContain('推荐');
 });
 
 test.skipIf(!hasDom)('words typed before a text question closed stay on the card; an empty one draws no field', async () => {

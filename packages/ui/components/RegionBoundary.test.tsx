@@ -142,10 +142,10 @@ describe('RegionBoundary', () => {
 
     const notice = el.querySelector('[data-region-failed="Diff"]');
     expect(notice).not.toBeNull();
-    expect(notice!.textContent).toContain("This part didn't load");
-    expect(notice!.textContent).toContain('Something went wrong drawing it.');
+    expect(notice!.textContent).toContain("此部分未能加载");
+    expect(notice!.textContent).toContain('绘制此部分时出了点问题。');
     // A region the host cannot close has no Back.
-    expect([...notice!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Try again', 'Reload', 'Copy error']);
+    expect([...notice!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['重试', '重新加载', '复制错误']);
     expect(el.querySelector('[data-testid="plus"]')).toBeNull();
 
     // The same nodes, the same words and state beside it, and they still answer.
@@ -169,7 +169,7 @@ describe('RegionBoundary', () => {
       </RegionBoundary>,
     );
     const buttons = [...el.querySelectorAll('[data-region-failed="Thread pane"] button')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['Try again', 'Reload', 'Copy error', 'Back to Inbox']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['重试', '重新加载', '复制错误', 'Back to Inbox']);
     // One wrapping row: the four share one parent.
     expect(new Set(buttons.map((b) => b.parentElement)).size).toBe(1);
     await click(el.querySelector('[data-region-close]'));
@@ -245,12 +245,12 @@ describe('RegionBoundary', () => {
     broken.on = true;
     const el = await mount(<Window />);
     const alert = el.querySelector('[data-region-failed] [role="alert"]')!;
-    expect(alert.textContent).toBe("This part didn't loadSomething went wrong drawing it.");
+    expect(alert.textContent).toBe("此部分未能加载绘制此部分时出了点问题。");
     // The buttons, and what Copy error says after a press, are not part of the alert.
     expect(alert.querySelector('button')).toBeNull();
     expect(alert.contains(el.querySelector('[data-region-copy]'))).toBe(false);
     const word = el.querySelector('[data-region-copy] [aria-live="polite"]');
-    expect(word?.textContent).toBe('Copy error');
+    expect(word?.textContent).toBe('复制错误');
   });
 
   test.skipIf(!hasDom)("one failure, one console line: an app root's onCaughtRenderError leaves React's copy out", async () => {
@@ -346,17 +346,17 @@ describe('RegionBoundary', () => {
     // The stack's frames, then where, the version and the browser, in that order.
     const [errorPart, tail] = text.split('\n\n');
     expect(errorPart!.split('\n').length).toBeGreaterThan(1);
-    expect(tail!.split('\n')).toEqual(['Where: Diff', 'Plannotator unknown', navigator.userAgent]);
-    expect(el.querySelector('[data-region-copy]')!.textContent).toBe('Copied');
+    expect(tail!.split('\n')).toEqual(['位置：Diff', 'Plannotator unknown', navigator.userAgent]);
+    expect(el.querySelector('[data-region-copy]')!.textContent).toBe('已复制');
   });
 
   test('the report keeps a stack without its header (Firefox, Safari) and a thrown non-Error', () => {
     const firefox = new TypeError('x is undefined');
     firefox.stack = 'Diff@http://localhost:19432/assets/review.js:10:5\nrender@http://localhost:19432/assets/review.js:20:3\n';
     expect(renderErrorReport(firefox, 'Diff', '0.29.3', 'Mozilla/5.0 Firefox/140.0')).toBe(
-      'TypeError: x is undefined\nDiff@http://localhost:19432/assets/review.js:10:5\nrender@http://localhost:19432/assets/review.js:20:3\n\nWhere: Diff\nPlannotator 0.29.3\nMozilla/5.0 Firefox/140.0',
+      'TypeError: x is undefined\nDiff@http://localhost:19432/assets/review.js:10:5\nrender@http://localhost:19432/assets/review.js:20:3\n\n位置：Diff\nPlannotator 0.29.3\nMozilla/5.0 Firefox/140.0',
     );
-    expect(renderErrorReport('a string', 'Thread pane', '0.29.3', 'UA')).toBe('a string\n\nWhere: Thread pane\nPlannotator 0.29.3\nUA');
+    expect(renderErrorReport('a string', 'Thread pane', '0.29.3', 'UA')).toBe('a string\n\n位置：Thread pane\nPlannotator 0.29.3\nUA');
   });
 
   test("the report keeps each address's origin, path and line:column, and drops its query and hash", () => {
@@ -375,7 +375,7 @@ describe('RegionBoundary', () => {
         '    at blob:http://127.0.0.1:19432/2f1e:3:9',
         '    at render (http://127.0.0.1:19432/assets/review.js:20:3)',
         '',
-        'Where: Diff',
+        '位置：Diff',
         'Plannotator 0.29.3',
         'UA',
       ].join('\n'),

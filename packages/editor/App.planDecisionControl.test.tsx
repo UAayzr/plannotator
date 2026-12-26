@@ -268,7 +268,7 @@ async function chooseComposer(labelPart: string, note: string): Promise<void> {
  *  the primary reads Send Feedback (the note is now a general comment) and a
  *  click posts the deny it names, never the approve. */
 async function expectPrimarySendsFeedback(note: string, before: number): Promise<void> {
-  await waitFor(() => primaryButton()?.textContent?.includes("Send Feedback"), "Send Feedback");
+  await waitFor(() => primaryButton()?.textContent?.includes("发送反馈"), "Send Feedback");
   await act(async () => primaryButton()!.click());
   await waitFor(() => decisions.length > before, "the deny");
   expect(decisions.slice(before).map((d) => d.endpoint)).toEqual(["deny"]);
@@ -290,7 +290,7 @@ const COMMENT = {
 async function mountWithComment(plan: Record<string, unknown>): Promise<void> {
   seededExternalAnnotations = [COMMENT];
   await mount(planPayload(plan));
-  await waitFor(() => primaryButton()?.textContent?.includes("Send Feedback"), "Send Feedback");
+  await waitFor(() => primaryButton()?.textContent?.includes("发送反馈"), "Send Feedback");
 }
 
 afterEach(async () => {
@@ -321,14 +321,14 @@ afterAll(() => {
 describe.if(hasDom)("plan review decision control", () => {
   test("Claude Code hook, nothing to send: Approve; the menu has Request changes and the permission line", async () => {
     await mount(planPayload());
-    expect(primaryButton()!.textContent).toContain("Approve");
-    expect(buttonWithText("Send Feedback")).toBeUndefined(); // one control, not two buttons
+    expect(primaryButton()!.textContent).toContain("批准");
+    expect(buttonWithText("发送反馈")).toBeUndefined(); // one control, not two buttons
 
     await openMenu();
-    expect(menuLabels()).toEqual(["Request changes…"]);
+    expect(menuLabels()).toEqual(["请求修改…"]);
     const line = document.querySelector("[data-permission-mode-line]");
     expect(line?.textContent).toContain("Claude Code");
-    expect(line?.textContent).toContain("Auto-accept Edits");
+    expect(line?.textContent).toContain("自动接受编辑");
 
     await act(async () => primaryButton()!.click());
     await waitFor(() => decisions.length > 0, "approve");
@@ -342,28 +342,28 @@ describe.if(hasDom)("plan review decision control", () => {
 
   test("Decide in Claude Code instead: a plain last row that closes without a decision; Approve stays one click", async () => {
     await mount(planPayload({ hostDialogApproval: true }));
-    expect(primaryButton()!.textContent).toContain("Approve");
+    expect(primaryButton()!.textContent).toContain("批准");
     await openMenu();
-    expect(menuLabels()).toEqual(["Request changes…", "Decide in Claude Code instead"]);
+    expect(menuLabels()).toEqual(["请求修改…", "改为在 Claude Code 中决定"]);
 
-    await act(async () => menuItem("Decide in Claude Code")!.click());
+    await act(async () => menuItem("改为在 Claude Code 中决定")!.click());
     await waitFor(() => decisions.length > 0, "hand over");
     expect(decisions.map((d) => d.endpoint)).toEqual(["host-dialog"]);
     expect(decisions[0]!.body.serverSession).toBe("sess-1");
-    await waitFor(() => document.body.textContent?.includes("Decide in Claude Code") === true, "closing screen");
+    await waitFor(() => document.body.textContent?.includes("在 Claude Code 中决定") === true, "closing screen");
     expect(document.querySelector('[data-completion-state="exited"]')).not.toBeNull();
-    expect(document.body.textContent).not.toContain("Approved");
-    expect(document.body.textContent).not.toContain("will proceed");
+    expect(document.body.textContent).not.toContain("已批准");
+    expect(document.body.textContent).not.toContain("将继续");
   });
 
   test("Decide in Claude Code instead with a comment: the close warning first, nothing sent until Close Anyway", async () => {
     await mountWithComment({ hostDialogApproval: true });
     await openMenu();
-    await act(async () => menuItem("Decide in Claude Code")!.click());
+    await act(async () => menuItem("改为在 Claude Code 中决定")!.click());
     await settle();
-    expect(document.body.textContent).toContain("Feedback Won't Be Sent");
+    expect(document.body.textContent).toContain("不会发送反馈");
     expect(decisions).toHaveLength(0);
-    await act(async () => buttonWithText("Close Anyway")!.click());
+    await act(async () => buttonWithText("仍然关闭")!.click());
     await waitFor(() => decisions.length > 0, "hand over");
     expect(decisions.map((d) => d.endpoint)).toEqual(["host-dialog"]);
     expect(decisions[0]!.body.feedback).toBeUndefined();
@@ -372,13 +372,13 @@ describe.if(hasDom)("plan review decision control", () => {
   test("an older server (no advert) or another host never offers it", async () => {
     await mount(planPayload());
     await openMenu();
-    expect(menuItem("Decide in")).toBeUndefined();
+    expect(menuItem("改为在")).toBeUndefined();
     await act(async () => root?.unmount());
     root = null;
     document.body.replaceChildren();
     await mount(planPayload({ origin: "opencode", hostDialogApproval: true }));
     await openMenu();
-    expect(menuItem("Decide in")).toBeUndefined();
+    expect(menuItem("改为在")).toBeUndefined();
   });
 
   test("Change on the permission line opens Settings at the permission mode", async () => {
@@ -388,12 +388,12 @@ describe.if(hasDom)("plan review decision control", () => {
     await act(async () => change.click());
     await settle();
     expect(document.querySelector('[data-decision-popover]')).toBeNull();
-    await waitFor(() => document.body.textContent?.includes("Automation level after plan approval"), "Settings");
+    await waitFor(() => document.body.textContent?.includes("批准计划后的自动化级别"), "Settings");
   });
 
   test("Request changes… posts the note as a GLOBAL_COMMENT on /api/deny", async () => {
     await mount(planPayload());
-    await chooseComposer("Request changes", "split the migration out");
+    await chooseComposer("请求修改", "split the migration out");
     expect(decisions).toHaveLength(1);
     expect(decisions[0]!.endpoint).toBe("deny");
     expect(decisions[0]!.body.feedback).toContain("split the migration out");
@@ -403,8 +403,8 @@ describe.if(hasDom)("plan review decision control", () => {
   test("Claude Code hook with a comment: Send Feedback; Mod+Enter posts the deny; no Approve with notes", async () => {
     await mountWithComment({});
     await openMenu();
-    expect(menuLabels()).toEqual(["Send with a note…", "Approve, discard 1 annotation…"]);
-    expect(menuItem("Approve, discard")!.textContent).toContain("Claude Code can't take notes on approval");
+    expect(menuLabels()).toEqual(["发送并备注…", "批准并丢弃1条批注…"]);
+    expect(menuItem("批准并丢弃")!.textContent).toContain("不接受批准时的备注");
     await act(async () => caretButton()!.click());
     await settle();
 
@@ -419,11 +419,11 @@ describe.if(hasDom)("plan review decision control", () => {
   test("the discard confirm names the agent and posts a bare approval", async () => {
     await mountWithComment({});
     await openMenu();
-    await act(async () => menuItem("Approve, discard")!.click());
+    await act(async () => menuItem("批准并丢弃")!.click());
     await settle();
-    expect(document.body.textContent).toContain("Claude Code doesn't take feedback on approval");
+    expect(document.body.textContent).toContain("不接受批准时的反馈");
     expect(decisions).toHaveLength(0);
-    await act(async () => buttonWithText("Discard & approve")!.click());
+    await act(async () => buttonWithText("丢弃并批准")!.click());
     await waitFor(() => decisions.length > 0, "approve");
     expect(decisions[0]!.endpoint).toBe("approve");
     expect(decisions[0]!.body.feedback).toBeUndefined();
@@ -433,8 +433,8 @@ describe.if(hasDom)("plan review decision control", () => {
   test("a host that delivers notes: Approve with notes posts the comments as the approval's feedback", async () => {
     await mountWithComment({ origin: "pi", approvalNotesSupported: true });
     await openMenu();
-    expect(menuLabels()).toEqual(["Send with a note…", "Approve with notes", "Approve, discard 1 annotation…"]);
-    await act(async () => menuItem("Approve with notes")!.click());
+    expect(menuLabels()).toEqual(["发送并备注…", "批准并备注", "批准并丢弃1条批注…"]);
+    await act(async () => menuItem("批准并备注")!.click());
     await waitFor(() => decisions.length > 0, "approve");
     expect(decisions[0]!.endpoint).toBe("approve");
     expect(decisions[0]!.body.feedback).toContain("use libsecret on Linux");
@@ -443,7 +443,7 @@ describe.if(hasDom)("plan review decision control", () => {
 
   test("Approve with a note… rides the approval on a host that delivers notes", async () => {
     await mount(planPayload({ origin: "pi", approvalNotesSupported: true }));
-    await chooseComposer("Approve with a note", "ship it after the spike");
+    await chooseComposer("批准并备注", "ship it after the spike");
     expect(decisions[0]!.endpoint).toBe("approve");
     expect(decisions[0]!.body.feedback).toContain("ship it after the spike");
   });
@@ -454,10 +454,10 @@ describe.if(hasDom)("plan review decision control", () => {
     const label = Array.from(document.querySelectorAll("fieldset[data-question-key] label"))
       .find((el) => el.textContent?.includes("Nowhere"))!.querySelector("span")!;
     await act(async () => (label as HTMLElement).click());
-    await waitFor(() => primaryButton()?.textContent?.includes("Send answers"), "Send answers");
+    await waitFor(() => primaryButton()?.textContent?.includes("发送回答"), "Send answers");
 
     await openMenu();
-    expect(menuLabels()).toEqual(["Send answers with a note…", "Approve with notes", "Approve, discard 1 answer…"]);
+    expect(menuLabels()).toEqual(["发送回答并备注…", "批准并备注", "批准并丢弃1条回答…"]);
     await act(async () => caretButton()!.click());
     await settle();
 
@@ -470,18 +470,18 @@ describe.if(hasDom)("plan review decision control", () => {
   test("OpenCode: the agent picker is a menu section; a pick renames Approve and is what approval posts", async () => {
     agents = [{ id: "build", name: "build" }, { id: "plan", name: "plan" }];
     await mount(planPayload({ origin: "opencode", approvalNotesSupported: true }));
-    await waitFor(() => primaryButton()?.textContent?.includes("Approve → build"), "Approve → build");
+    await waitFor(() => primaryButton()?.textContent?.includes("批准 → build"), "Approve → build");
 
     await openMenu();
     const radios = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
-    expect(radios.map((el) => el.textContent?.trim())).toEqual(["build", "plan", "No switch"]);
+    expect(radios.map((el) => el.textContent?.trim())).toEqual(["build", "plan", "不切换"]);
     expect(radios[0]!.getAttribute("aria-checked")).toBe("true");
     await act(async () => radios[1]!.click());
     await settle();
     // A pick is not a decision: the menu stays open and nothing is posted.
     expect(document.querySelector('[data-decision-popover="menu"]')).not.toBeNull();
     expect(decisions).toHaveLength(0);
-    expect(primaryButton()!.textContent).toContain("Approve → plan");
+    expect(primaryButton()!.textContent).toContain("批准 → plan");
 
     await act(async () => primaryButton()!.click());
     await waitFor(() => decisions.length > 0, "approve");
@@ -501,18 +501,18 @@ describe.if(hasDom)("plan review decision control", () => {
     await mount(planPayload({ origin: "opencode", approvalNotesSupported: true }));
     await act(async () => configStore.set("agentSwitch", { switchTo: "ghost" }));
     await settle();
-    await writeNote("Approve with a note", "note sentinel foxtrot");
+    await writeNote("批准并备注", "note sentinel foxtrot");
     await waitFor(() => decisions.length > 0, "approve");
     expect(decisions[0]!.endpoint).toBe("approve");
     expect(JSON.stringify(decisions[0]!.body)).toContain("note sentinel foxtrot");
     expect(decisions[0]!.body.agentSwitch).toBe("ghost");
-    expect(document.body.textContent).not.toContain("Agent Not Found");
+    expect(document.body.textContent).not.toContain("未找到 Agent");
   });
 
   test("Approve with a note… whose POST fails: the primary then sends feedback", async () => {
     approveNetworkFailures = 1;
     await mount(planPayload({ origin: "pi", approvalNotesSupported: true }));
-    await chooseComposer("Approve with a note", "note sentinel golf");
+    await chooseComposer("批准并备注", "note sentinel golf");
     expect(decisions[0]!.endpoint).toBe("approve");
     await expectPrimarySendsFeedback("note sentinel golf", 1);
   });
@@ -523,9 +523,9 @@ describe.if(hasDom)("plan review decision control", () => {
     await act(async () => configStore.set("agentSwitch", { switchTo: "ghost" }));
     await settle();
     await openMenu();
-    await act(async () => menuItem("Approve, discard")!.click());
+    await act(async () => menuItem("批准并丢弃")!.click());
     await settle();
-    await act(async () => buttonWithText("Discard & approve")!.click());
+    await act(async () => buttonWithText("丢弃并批准")!.click());
     await waitFor(() => decisions.length > 0, "approve");
     expect(decisions).toHaveLength(1);
     expect(decisions[0]!.endpoint).toBe("approve");
@@ -557,12 +557,12 @@ describe.if(hasDom)("plan review decision control", () => {
 
     const rows = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-pn-compact-review-action]"));
     expect(rows.map((row) => row.getAttribute("data-pn-compact-review-action"))).toEqual(["feedback", "note", "discard-finish"]);
-    expect(rows[2]!.textContent).toContain("Approve, discard 1 annotation…");
+    expect(rows[2]!.textContent).toContain("批准并丢弃1条批注…");
 
     await act(async () => rows[2]!.click());
     await settle();
     expect(decisions).toHaveLength(0); // the discard row asks first
-    await act(async () => buttonWithText("Discard & approve")!.click());
+    await act(async () => buttonWithText("丢弃并批准")!.click());
     await waitFor(() => decisions.length > 0, "approve");
     expect(decisions[0]!.endpoint).toBe("approve");
     expect(decisions[0]!.body.feedback).toBeUndefined();
@@ -582,7 +582,7 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
     Array.from(document.querySelectorAll<HTMLElement>("[data-sonner-toast]"))
       // A dismissed toast stays in the DOM while it animates out.
       .filter((el) => el.getAttribute("data-removed") !== "true")
-      .find((el) => /( not sent|^Not handed to .+)$/.test(el.querySelector("[data-title]")?.textContent ?? ""));
+      .find((el) => /(未发送|^未转交给 .+)$/.test(el.querySelector("[data-title]")?.textContent ?? ""));
   const toastButton = (label: string) =>
     Array.from(failureToast()?.querySelectorAll<HTMLButtonElement>("button") ?? []).find((b) => b.textContent === label);
   const completionState = () => document.querySelector("[data-completion-state]")?.getAttribute("data-completion-state") ?? null;
@@ -595,12 +595,12 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
 
     expect(completionState()).toBeNull();
     // Deliberate copy: the title says the feedback did not go out.
-    expect(failureToast()!.textContent).toContain("Feedback not sent");
+    expect(failureToast()!.textContent).toContain("反馈未发送");
     expect(failureToast()!.textContent).toContain("500");
-    expect(primaryButton()!.textContent).toContain("Send Feedback");
+    expect(primaryButton()!.textContent).toContain("发送反馈");
     expect(primaryButton()!.disabled).toBe(false);
 
-    await act(async () => toastButton("Retry")!.click());
+    await act(async () => toastButton("重试")!.click());
     await waitFor(() => completionState(), "the completion screen");
     expect(decisions.map((d) => d.endpoint)).toEqual(["deny", "deny"]);
     expect(decisions[1]!.body.feedback).toContain("use libsecret on Linux");
@@ -621,15 +621,15 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
       await waitFor(failureToast, "the failure message");
 
       expect(completionState()).toBeNull();
-      expect(failureToast()!.textContent).toContain("isn't running");
-      await act(async () => toastButton("Copy feedback")!.click());
+      expect(failureToast()!.textContent).toContain("未运行");
+      await act(async () => toastButton("复制反馈")!.click());
       await waitFor(() => copied.length > 0, "the copy");
       // The deny framing the annotation panel's Copy adds, around the comment.
       expect(copied[0]).toContain("use libsecret on Linux");
       expect(copied[0]).not.toBe(decisions[0]!.body.feedback);
       // The message stays after a copy, so Retry is still there.
-      await waitFor(() => toastButton("Copied"), "the Copied label");
-      expect(Boolean(toastButton("Retry"))).toBe(true);
+      await waitFor(() => toastButton("已复制"), "the Copied label");
+      expect(Boolean(toastButton("重试"))).toBe(true);
     } finally {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
     }
@@ -642,26 +642,26 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
     await waitFor(failureToast, "the failure message");
 
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Approval not sent");
-    expect(Boolean(toastButton("Copy feedback"))).toBe(false);
-    expect(Boolean(toastButton("Retry"))).toBe(true);
+    expect(failureToast()!.textContent).toContain("批准未发送");
+    expect(Boolean(toastButton("复制反馈"))).toBe(false);
+    expect(Boolean(toastButton("重试"))).toBe(true);
   });
 
   test("Decide in Claude Code instead with the server gone: its own message, never an approval's; Retry after Approve won in another tab shows Approved", async () => {
     nextHostDialogReply = "network";
     await mount(planPayload({ hostDialogApproval: true }));
     await openMenu();
-    await act(async () => menuItem("Decide in Claude Code")!.click());
+    await act(async () => menuItem("改为在 Claude Code 中决定")!.click());
     await waitFor(failureToast, "the failure message");
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Not handed to Claude Code");
-    expect(failureToast()!.textContent).not.toMatch(/approv/i);
+    expect(failureToast()!.textContent).toContain("未转交给 Claude Code");
+    expect(failureToast()!.textContent).not.toMatch(/批准/);
 
     nextHostDialogReply = "approved";
-    await act(async () => toastButton("Retry")!.click());
+    await act(async () => toastButton("重试")!.click());
     await waitFor(() => completionState(), "the completion screen");
     expect(completionState()).toBe("approved");
-    expect(document.body.textContent).not.toContain("without a decision");
+    expect(document.body.textContent).not.toContain("未作出决定");
   });
 
   test("the next send takes the message down, and a success leaves none behind", async () => {
@@ -685,7 +685,7 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
     await mountWithComment({});
     await act(async () => primaryButton()!.click());
     await waitFor(failureToast, "the failure message");
-    const retry = toastButton("Retry")!;
+    const retry = toastButton("重试")!;
 
     let open!: () => void;
     denyGate = new Promise<void>((resolve) => { open = resolve; });
@@ -711,10 +711,10 @@ describe.if(hasDom)("plan review: a decision that does not reach Plannotator", (
     await act(async () => primaryButton()!.click());
     await waitFor(failureToast, "the failure message");
 
-    expect(failureToast()!.textContent).toContain("already decided");
-    expect(Boolean(toastButton("Retry"))).toBe(false);
-    expect(Boolean(toastButton("Copy feedback"))).toBe(true);
-    expect(document.body.textContent).not.toContain("The agent revised the plan");
+    expect(failureToast()!.textContent).toContain("已作出决定");
+    expect(Boolean(toastButton("重试"))).toBe(false);
+    expect(Boolean(toastButton("复制反馈"))).toBe(true);
+    expect(document.body.textContent).not.toContain("Agent 修订了计划");
     expect(completionState()).toBeNull();
   });
 });

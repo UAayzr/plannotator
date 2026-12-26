@@ -15,7 +15,7 @@ describe('artifact annotations', () => {
 
   it('describes normalized image points without leaking raw decimals', () => {
     expect(artifactAnchorLabel({ kind: 'image', x: 0.246, y: 0.404 })).toBe(
-      'Pin at 25%, 40%',
+      '固定于 25%, 40%',
     );
   });
 

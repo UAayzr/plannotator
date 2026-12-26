@@ -252,7 +252,7 @@ describe.if(hasDom)('native diagram review', () => {
     const popout = () => document.querySelector('[data-diagram-popout]');
     const expanded = popout()!;
     await click('panel Client, 2 references', expanded);
-    await click('Ask AI', expanded.querySelector('[role=dialog][aria-label=Client]')!);
+    await click('询问 AI', expanded.querySelector('[role=dialog][aria-label=Client]')!);
     await type('What dispatches the request?', expanded);
     await click('Send question', expanded);
     expect(popout()?.querySelector('textarea')?.value).toBe('What dispatches the request?');
@@ -262,7 +262,7 @@ describe.if(hasDom)('native diagram review', () => {
     expect(document.querySelectorAll('[data-diagram-popout]')).toHaveLength(0);
 
     await click('Expand diagram');
-    await click('Open file', popout()!);
+    await click('打开文件', popout()!);
     expect(host.querySelector('aside')?.textContent).toBe('src/config.ts:8-12');
     expect(document.querySelectorAll('[data-diagram-popout]')).toHaveLength(0);
   });
@@ -271,17 +271,17 @@ describe.if(hasDom)('native diagram review', () => {
     await show({ onCreateComment: () => {} });
     await click('panel Client, 2 references');
     await click('Protocol');
-    await click('Comment');
+    await click('评论');
     await type('Does the client retry?');
     await act(async () => {
       host.querySelector('textarea')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(host.querySelector('[role=dialog]')?.getAttribute('aria-label')).toBe('Client');
     expect(host.querySelector('a')?.href).toBe(link.url);
-    await click('Comment');
+    await click('评论');
     expect(host.querySelector('textarea')?.value).toBe('Does the client retry?');
-    await click('Cancel');
-    await click('Comment');
+    await click('取消');
+    await click('评论');
     expect(host.querySelector('textarea')?.value).toBe('');
   });
 
@@ -295,13 +295,13 @@ describe.if(hasDom)('native diagram review', () => {
     await act(async () => { pointer('pointerdown', hit, 195, 190); pointer('pointermove', hit, 214, 198); pointer('pointerup', hit, 214, 198); });
     expect(host.querySelector('[role=dialog]')).toBeNull();
     await act(async () => { pointer('pointerdown', hit, 200, 200); pointer('pointerup', hit, 200, 200); });
-    expect(host.textContent).toContain('Lines 8–12');
-    await click('Open file'); expect(opened).toEqual([file]);
+    expect(host.textContent).toContain('第 8–12 行');
+    await click('打开文件'); expect(opened).toEqual([file]);
     await click('Protocol'); expect(host.querySelector('a')?.href).toBe(link.url);
-    await click('Comment');
+    await click('评论');
     expect(host.querySelector('[role=dialog]')?.textContent).not.toContain('Protocol');
     expect(host.querySelector('textarea')?.closest('form')).toBeNull();
-    await type('Rename this part'); await click('Add comment');
+    await type('Rename this part'); await click('添加评论');
     expect(saved).toEqual([{ anchor, text: 'Rename this part' }]);
     expect(host.querySelector('textarea')).toBeNull();
     let edited = '';
@@ -309,7 +309,7 @@ describe.if(hasDom)('native diagram review', () => {
     expectFocusOn(button('Comment 1 on Client'));
     await click('Comment 1 on Client');
     expect(host.querySelector('[role=dialog]')?.textContent).toContain('Rename this part');
-    await click('Edit'); await type('New label'); await click('Save');
+    await click('编辑'); await type('New label'); await click('保存');
     expect(edited).toBe('annotationNew label');
   });
 
@@ -322,12 +322,12 @@ describe.if(hasDom)('native diagram review', () => {
         throw new Error('offline');
       } });
     await click('Comment 1 on Client');
-    await click('Delete');
-    expect(host.querySelector('[role=alert]')?.textContent).toContain('Try again');
+    await click('删除');
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('请重试');
     expect(host.querySelector('[role=dialog]')?.textContent).toContain('Keep this note');
-    await click('Delete');
+    await click('删除');
     expect(ids).toEqual(['saved', 'saved']);
-    expect(button('Edit').disabled).toBe(false);
+    expect(button('编辑').disabled).toBe(false);
     expect(button('Comment 1 on Client')).toBeDefined();
   });
 
@@ -340,7 +340,7 @@ describe.if(hasDom)('native diagram review', () => {
       const oldUrl = currentUrl()!;
       await click('Zoom in');
       await click('panel Client, 2 references');
-      await click('Comment');
+      await click('评论');
       await type('Unsaved review');
       const wrapper = host.querySelector<HTMLElement>('[data-diagram-svg]')!;
       const transform = wrapper.style.transform;
@@ -365,7 +365,7 @@ describe.if(hasDom)('native diagram review', () => {
       const newUrl = currentUrl()!;
       await show({ source: '{' });
       expect(revoke).toHaveBeenCalledWith(newUrl);
-      expect(host.querySelector('[role=alert]')?.textContent).toContain('Couldn’t draw the diagram');
+      expect(host.querySelector('[role=alert]')?.textContent).toContain('无法绘制图表');
     } finally { revoke.mockRestore(); }
   });
 
@@ -436,7 +436,7 @@ describe.if(hasDom)('native diagram review', () => {
     let request: NativeDiagramAnchor | undefined;
     await show({ onRequestComment: a => { request = a; } });
     await click('panel Client, 2 references');
-    await click('Comment');
+    await click('评论');
     expect(request).toMatchObject({ kind: 'panel', id: 'client', title: 'Client' });
     expect(host.querySelector('.ndr-card')).toBeNull();
     // A part with nothing to show (no references, no summary) goes to the host's composer on its own click.
@@ -451,9 +451,9 @@ describe.if(hasDom)('native diagram review', () => {
     await show({ onAskAI: ctx => { asks.push(ctx); return asks.length > 1; } });
     await click('link Request');
     const dialog = host.querySelector('[role=dialog]')!;
-    await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent === 'Ask AI')!.click());
+    await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent === '询问 AI')!.click());
     await type('What happens on a timeout?'); await click('Send question');
-    expect(host.querySelector('[role=alert]')?.textContent).toContain('Try again');
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('请重试');
     expect(host.querySelector('textarea')?.value).toBe('What happens on a timeout?');
     await click('Send question');
     expect(asks[1]).toMatchObject({ assetId: 'review', question: 'What happens on a timeout?', part: { id: 'request', from: 'client', to: 'server' } });
@@ -467,16 +467,16 @@ describe.if(hasDom)('native diagram review', () => {
       if (asks.length === 1) return false;
       if (asks.length === 2) throw new Error('offline');
     } });
-    await click('Ask AI');
+    await click('询问 AI');
     expect(host.querySelector('[role=dialog]')?.textContent).not.toContain('Replies appear in this thread.');
     const question = 'Can the owner confirm this route?';
     await type(question);
     for (let attempt = 0; attempt < 2; attempt++) {
-      await click('Send question to thread');
-      expect(host.querySelector('[role=alert]')?.textContent).toContain('Try again');
+      await click('发送问题到评论串');
+      expect(host.querySelector('[role=alert]')?.textContent).toContain('请重试');
       expect(host.querySelector('textarea')?.value).toBe(question);
     }
-    await click('Send question to thread');
+    await click('发送问题到评论串');
     expect(host.querySelector('textarea')).toBeNull();
     expect(asks.map(ctx => ctx.question)).toEqual([question, question, question]);
   });
@@ -513,7 +513,7 @@ describe.if(hasDom)('native diagram review', () => {
     expect(host.querySelector('[data-diagram-svg] image')?.getAttribute('href')).toMatch(/^blob:/);
     expect(host.querySelector('[data-diagram-svg] [data-panel]')).toBeNull();
     await show({ source: '{' });
-    expect(host.querySelector('[role=alert]')?.textContent).toContain('Couldn’t draw the diagram');
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('无法绘制图表');
     expect(host.querySelector('[data-native-focus]')).toBeNull();
   });
 

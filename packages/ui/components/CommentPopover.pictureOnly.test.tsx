@@ -48,7 +48,7 @@ async function open(props: { isGlobal?: boolean }, onSubmit: (text: string, imag
 
 /** Pick a PNG with the paperclip and keep it as it is (the picture screen's ✓ with nothing drawn). */
 async function attachPicture() {
-  const clip = buttons().find((b) => b.getAttribute('aria-label') === 'Attachments')!;
+  const clip = buttons().find((b) => b.getAttribute('aria-label') === '附件')!;
   expect(clip).toBeDefined();
   await act(async () => clip.click());
   const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -58,7 +58,7 @@ async function attachPicture() {
   const stage = document.querySelector('[data-pn-image-annotator-stage]')!;
   expect(stage).not.toBeNull();
   await act(async () => stage.querySelector('img')!.dispatchEvent(new Event('load')));
-  await act(async () => document.querySelector<HTMLButtonElement>('[data-pn-image-annotator-toolbar] button[title^="Save"]')!.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('[data-pn-image-annotator-toolbar] button[title^="保存"]')!.click());
   await settle();
   expect(document.querySelector('[data-pn-image-annotator-stage]')).toBeNull();
 }
@@ -89,13 +89,13 @@ afterEach(async () => {
 });
 
 describe.if(hasDom)('a comment box with only a picture', () => {
-  for (const [label, isGlobal, card, button] of [
-    ['a text comment', false, false, 'Save'],
-    ['a global comment', true, false, 'Add'],
-    ['the comment card (the Inbox’s)', false, true, 'Comment'],
-    ['the global comment card', true, true, 'Comment'],
+  for (const [label, isGlobal, card, buttonName, button] of [
+    ['a text comment', false, false, 'Save', '保存'],
+    ['a global comment', true, false, 'Add', '添加'],
+    ['the comment card (the Inbox’s)', false, true, 'Comment', '评论'],
+    ['the global comment card', true, true, 'Comment', '评论'],
   ] as const) {
-    test(`${label}: the picture alone lights ${button}, and it sends the picture with no words`, async () => {
+    test(`${label}: the picture alone lights ${buttonName}, and it sends the picture with no words`, async () => {
       setCommentCardEnabled(card);
       const sent: { text: string; images?: ImageAttachment[] }[] = [];
       await open({ isGlobal }, (text, images) => sent.push({ text, images }));

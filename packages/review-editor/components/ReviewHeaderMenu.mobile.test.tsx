@@ -52,7 +52,7 @@ describe('ReviewHeaderMenu compact review actions', () => {
     ));
 
     await act(async () => host?.querySelector<HTMLButtonElement>('button[aria-label="Options"]')?.click());
-    expect(host?.textContent).toContain('Review');
+    expect(host?.textContent).toContain('审阅');
     expect(host?.textContent).toContain('GitHub');
     expect(host?.textContent).toContain('Post comments');
     expect(host?.textContent).toContain('2 annotations');

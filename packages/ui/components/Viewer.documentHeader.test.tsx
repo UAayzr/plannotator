@@ -267,18 +267,18 @@ describe.if(hasDom)('Viewer annotationHeader', () => {
     expect(sharedHeader.classList.contains('absolute')).toBe(false);
     expect(sharedHeader.classList.contains('mb-3')).toBe(true);
     expect(sharedHeader.querySelector('[data-viewer-annotation-controls]')).not.toBeNull();
-    expect(actions().querySelector('button[title="Add global comment"]')).not.toBeNull();
-    expect(actions().querySelector('button[title="Copy plan"]')).not.toBeNull();
+    expect(actions().querySelector('button[title="添加全局评论"]')).not.toBeNull();
+    expect(actions().querySelector('button[title="复制计划"]')).not.toBeNull();
     expect(sharedHeader.textContent).toContain('backnotprop/plannotator');
-    expect(buttonFor('Label')).toBeNull();
-    expect(sharedHeader.textContent).not.toContain('How does this work?');
+    expect(buttonFor('快捷标签')).toBeNull();
+    expect(sharedHeader.textContent).not.toContain('这是怎么工作的？');
 
-    const pinpoint = buttonFor('Pinpoint');
+    const pinpoint = buttonFor('定位');
     if (!pinpoint) throw new Error('Expected Pinpoint control');
     await act(async () => pinpoint.click());
-    expect(buttonFor('Pinpoint')?.getAttribute('aria-pressed')).toBe('true');
+    expect(buttonFor('定位')?.getAttribute('aria-pressed')).toBe('true');
 
-    const globalComment = actions().querySelector<HTMLButtonElement>('button[title="Add global comment"]');
+    const globalComment = actions().querySelector<HTMLButtonElement>('button[title="添加全局评论"]');
     if (!globalComment) throw new Error('Expected global comment action');
     await act(async () => globalComment.click());
     expect(document.querySelector('textarea')).not.toBeNull();
@@ -292,11 +292,11 @@ describe.if(hasDom)('Viewer annotationHeader', () => {
       FakeResizeObserver.emitWidth(actions(), 300);
     });
     expect(header().dataset.headerLayout).toBe('wide');
-    expect(buttonFor('Markup')?.querySelector<HTMLElement>('span:not([aria-hidden])')?.style.opacity).toBe('1');
+    expect(buttonFor('批注')?.querySelector<HTMLElement>('span:not([aria-hidden])')?.style.opacity).toBe('1');
 
     await act(async () => FakeResizeObserver.emitWidth(header(), 720));
     expect(header().dataset.headerLayout).toBe('tight');
-    expect(buttonFor('Markup')?.querySelector<HTMLElement>('span:not([aria-hidden])')?.style.opacity).toBe('0');
+    expect(buttonFor('批注')?.querySelector<HTMLElement>('span:not([aria-hidden])')?.style.opacity).toBe('0');
 
     await act(async () => FakeResizeObserver.emitWidth(header(), 560));
     expect(header().dataset.headerLayout).toBe('narrow');

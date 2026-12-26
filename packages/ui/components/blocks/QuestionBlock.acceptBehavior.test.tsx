@@ -93,12 +93,12 @@ afterEach(async () => {
   accepted = [];
 });
 
-const NOTE = 'textarea[placeholder="Context for the agent…"]';
+const NOTE = 'textarea[placeholder="给 Agent 的上下文…"]';
 const OTHER = 'textarea[aria-label^="Other answer"]';
 const card = () => host!.querySelector<HTMLFieldSetElement>('fieldset[data-question-key]')!;
 const answer = (): QuestionAnswer | undefined => latest.find((a) => a.questionAnswer)?.questionAnswer;
 const button = (label: string) => Array.from(card().querySelectorAll('button')).find((b) => b.textContent === label);
-const accept = () => button('Accept recommended');
+const accept = () => button('接受推荐');
 const row = (label: string) => Array.from(card().querySelectorAll('label')).find((l) => l.textContent?.includes(label))!.querySelector('span')!;
 
 async function click(el: Element) {
@@ -117,7 +117,7 @@ async function type(el: HTMLTextAreaElement, value: string) {
   });
 }
 async function openNote() {
-  await click(button('Add note')!);
+  await click(button('添加备注')!);
   await act(async () => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
   return card().querySelector<HTMLTextAreaElement>(NOTE)!;
 }

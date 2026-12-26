@@ -36,12 +36,12 @@ test.skipIf(typeof document === 'undefined')('reverses messages, preserves newes
       annotationCounts={new Map([['new', 2]])} />));
   };
   const rows = () => Array.from(host!.querySelectorAll<HTMLButtonElement>('button')).filter(b => b.textContent?.includes('answer'));
-  const orderToggle = () => Array.from(host!.querySelectorAll<HTMLButtonElement>('button')).find(b => /^(Newest|Oldest) first$/.test(b.textContent ?? ''));
+  const orderToggle = () => Array.from(host!.querySelectorAll<HTMLButtonElement>('button')).find(b => /^(最新|最早)优先$/.test(b.textContent ?? ''));
   await mount();
   expect(rows().map(b => b.textContent?.includes('Newest'))).toEqual([true, false]);
-  expect(orderToggle()?.textContent).toBe('Newest first');
+  expect(orderToggle()?.textContent).toBe('最新优先');
   await act(async () => orderToggle()!.click());
-  expect(orderToggle()?.textContent).toBe('Oldest first');
+  expect(orderToggle()?.textContent).toBe('最早优先');
   expect(rows().map(b => b.textContent?.includes('Newest'))).toEqual([false, true]);
   expect(rows()[0].textContent).not.toContain('★');
   expect(rows()[1].textContent).toContain('★');
@@ -49,7 +49,7 @@ test.skipIf(typeof document === 'undefined')('reverses messages, preserves newes
   // control above the document counts from the newest).
   expect(rows()[0].textContent).toMatch(/^#2(?!\d)/);
   expect(rows()[1].textContent).toMatch(/^#1(?!\d)/);
-  expect(rows()[1].querySelector('[title="2 annotations"]')).not.toBeNull();
+  expect(rows()[1].querySelector('[title="2 条批注"]')).not.toBeNull();
   await act(async () => rows()[0].click());
   expect(selected).toBe('old');
   expect(messages.map(m => m.messageId)).toEqual(['new', 'old']);

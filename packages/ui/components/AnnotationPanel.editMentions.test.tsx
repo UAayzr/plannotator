@@ -72,7 +72,7 @@ async function mountEditing(mentionSource: MentionSource | undefined, edits: Edi
     );
   });
   await act(async () => {});
-  const pencil = document.querySelector<HTMLButtonElement>('button[title="Edit annotation"]');
+  const pencil = document.querySelector<HTMLButtonElement>('button[title="编辑批注"]');
   if (!pencil) throw new Error('the card rendered no edit affordance');
   await act(async () => { pencil.click(); });
   await act(async () => {});
@@ -244,7 +244,7 @@ describe.if(hasDom)('AnnotationPanel card edit box mentionSource', () => {
 
     // The panel is presentation-only, so the annotation prop did not change;
     // what matters is that the second session starts with nobody picked.
-    const pencil = document.querySelector<HTMLButtonElement>('button[title="Edit annotation"]')!;
+    const pencil = document.querySelector<HTMLButtonElement>('button[title="编辑批注"]')!;
     await act(async () => { pencil.click(); });
     await act(async () => {});
     el = editBox();
@@ -261,7 +261,7 @@ describe.if(hasDom)('AnnotationPanel card edit box mentionSource', () => {
     await press(el, 'ArrowDown');
     await press(el, 'Enter');
     const save = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-annotation-id] button'))
-      .find((b) => b.textContent === 'Save');
+      .find((b) => b.textContent === '保存');
     expect(save).toBeDefined();
     await act(async () => { save!.click(); });
     expect(edits.updates[0]).toEqual({ text: 'ping @Dana Ruiz ', mentions: ['user_2'] });

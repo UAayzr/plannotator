@@ -239,8 +239,8 @@ describe.if(hasDom)("App document permissions", () => {
     });
 
     expect(document.body.textContent).toContain("Archived document");
-    expect(document.querySelector('button[title="Add global comment"]')).toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).toBeNull();
+    expect(document.querySelector('button[title="添加全局评论"]')).toBeNull();
+    expect(document.querySelector('button[title="附件"]')).toBeNull();
 
     const codeBlock = document.querySelector<HTMLElement>('pre')?.closest<HTMLElement>('[data-block-id]');
     const code = codeBlock?.querySelector('code');
@@ -263,12 +263,12 @@ describe.if(hasDom)("App document permissions", () => {
     expect(code.querySelector('mark')).toBeNull();
     expect(code.textContent).toBe(renderedCodeText);
 
-    const optionsButton = document.querySelector<HTMLButtonElement>('button[title="Options"]');
+    const optionsButton = document.querySelector<HTMLButtonElement>('button[title="选项"]');
     if (!optionsButton) throw new Error("Options menu trigger did not render");
     await act(async () => optionsButton.click());
-    expect(findButton("Save to Obsidian")).toBeUndefined();
-    expect(findButton("Save to Bear")).toBeUndefined();
-    expect(findButton("Save to Octarine")).toBeUndefined();
+    expect(findButton("保存到 Obsidian")).toBeUndefined();
+    expect(findButton("保存到 Bear")).toBeUndefined();
+    expect(findButton("保存到 Octarine")).toBeUndefined();
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", {
@@ -295,10 +295,10 @@ describe.if(hasDom)("App document permissions", () => {
     expect(requestedRoutes).not.toContain("POST /api/approve");
     expect(requestedRoutes).not.toContain("POST /api/deny");
 
-    const exportButton = findButton("Export");
+    const exportButton = findButton("导出");
     if (!exportButton) throw new Error("Export menu item did not render");
     await act(async () => exportButton.click());
-    expect(findButton("Notes")).toBeUndefined();
+    expect(findButton("备注")).toBeUndefined();
   });
 
   test("normal annotate remains writable", async () => {
@@ -314,15 +314,15 @@ describe.if(hasDom)("App document permissions", () => {
 
     expect(document.body.textContent).toContain("Writable document");
     expect(document.querySelector("[data-pn-compact-plan-completion]")).toBeNull();
-    expect(document.querySelector('button[title="Add global comment"]')).not.toBeNull();
-    expect(document.querySelector('button[title="Attachments"]')).not.toBeNull();
+    expect(document.querySelector('button[title="添加全局评论"]')).not.toBeNull();
+    expect(document.querySelector('button[title="附件"]')).not.toBeNull();
 
-    const optionsButton = document.querySelector<HTMLButtonElement>('button[title="Options"]');
+    const optionsButton = document.querySelector<HTMLButtonElement>('button[title="选项"]');
     if (!optionsButton) throw new Error("Options menu trigger did not render");
     await act(async () => optionsButton.click());
-    expect(findButton("Save to Obsidian")).not.toBeUndefined();
-    expect(findButton("Save to Bear")).not.toBeUndefined();
-    expect(findButton("Save to Octarine")).not.toBeUndefined();
+    expect(findButton("保存到 Obsidian")).not.toBeUndefined();
+    expect(findButton("保存到 Bear")).not.toBeUndefined();
+    expect(findButton("保存到 Octarine")).not.toBeUndefined();
 
     requestedRoutes = [];
     await act(async () => {
@@ -363,70 +363,70 @@ describe.if(hasDom)("App document permissions", () => {
     });
 
     expect(document.querySelector("[data-pn-compact-document-title]")?.textContent).toBe("mobile.md");
-    expect(document.querySelector("[data-pn-compact-annotate-entry]")?.textContent).toContain("Pinpoint");
-    for (const label of ["Wide", "Focus", "Edit", "Markup", "Comment", "Redline", "Label"]) {
+    expect(document.querySelector("[data-pn-compact-annotate-entry]")?.textContent).toContain("定位");
+    for (const label of ["宽屏", "专注", "编辑", "批注", "评论", "删改", "快捷标签"]) {
       expect(findButton(label)).toBeUndefined();
     }
 
     const annotateEntry = document.querySelector<HTMLButtonElement>("[data-pn-compact-annotate-entry]");
     if (!annotateEntry) throw new Error("Compact annotation entry did not render");
     await act(async () => annotateEntry.click());
-    expect(findButtonContaining("Select text")).not.toBeUndefined();
-    expect(findButtonContaining("Pinpoint")).not.toBeUndefined();
+    expect(findButtonContaining("选择文本")).not.toBeUndefined();
+    expect(findButtonContaining("定位")).not.toBeUndefined();
 
-    await act(async () => findButtonContaining("Select text")?.click());
-    expect(document.querySelector("[data-pn-compact-annotate-entry]")?.textContent).toContain("Select text");
+    await act(async () => findButtonContaining("选择文本")?.click());
+    expect(document.querySelector("[data-pn-compact-annotate-entry]")?.textContent).toContain("选择文本");
     expect(noteSettings.get("plannotator-input-method")).toBe("pinpoint");
 
     const optionsButton = document.querySelector<HTMLButtonElement>('button[aria-label="Options"]');
     if (!optionsButton) throw new Error("Options menu trigger did not render");
     await act(async () => optionsButton.click());
-    for (let attempt = 0; attempt < 20 && !findButtonContaining("Ask AI"); attempt += 1) {
+    for (let attempt = 0; attempt < 20 && !findButtonContaining("询问 AI"); attempt += 1) {
       await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     }
-    expect(findButtonContaining("Annotations")).not.toBeUndefined();
-    expect(findButtonContaining("Ask AI")).not.toBeUndefined();
-    expect(findButtonContaining("Review and finish")).not.toBeUndefined();
-    expect(findButton("Close session")).toBeUndefined();
-    expect(findButton("Approve")).toBeUndefined();
-    expect(findButtonContaining("Edit document")).not.toBeUndefined();
+    expect(findButtonContaining("批注")).not.toBeUndefined();
+    expect(findButtonContaining("询问 AI")).not.toBeUndefined();
+    expect(findButtonContaining("审阅并完成")).not.toBeUndefined();
+    expect(findButton("关闭会话")).toBeUndefined();
+    expect(findButton("批准")).toBeUndefined();
+    expect(findButtonContaining("编辑文档")).not.toBeUndefined();
 
-    await act(async () => findButtonContaining("Annotations")?.click());
-    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("Annotations");
-    expect(document.body.textContent).toContain("No annotations yet");
-    const closeAnnotations = document.querySelector<HTMLButtonElement>('button[aria-label="Close Annotations"]');
+    await act(async () => findButtonContaining("批注")?.click());
+    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("批注");
+    expect(document.body.textContent).toContain("暂无批注");
+    const closeAnnotations = document.querySelector<HTMLButtonElement>('button[aria-label="关闭 批注"]');
     if (!closeAnnotations) throw new Error("Compact Annotations close control did not render");
     await act(async () => closeAnnotations.click());
     await finishPanelExit();
     expect(document.querySelector('[data-pn-compact-plan-stage="true"]') === null).toBe(true);
 
     await act(async () => optionsButton.click());
-    await act(async () => findButtonContaining("Ask AI")?.click());
-    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("Ask AI");
-    expect(document.querySelector('textarea[placeholder="Ask about this document..."]')?.getAttribute("data-pn-mobile-editable")).toBe("true");
-    const closeAI = document.querySelector<HTMLButtonElement>('button[aria-label="Close Ask AI"]');
+    await act(async () => findButtonContaining("询问 AI")?.click());
+    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("询问 AI");
+    expect(document.querySelector('textarea[placeholder="就本文档提问…"]')?.getAttribute("data-pn-mobile-editable")).toBe("true");
+    const closeAI = document.querySelector<HTMLButtonElement>('button[aria-label="关闭 询问 AI"]');
     if (!closeAI) throw new Error("Compact Ask AI close control did not render");
     await act(async () => closeAI.click());
     await finishPanelExit();
 
     const completion = document.querySelector("[data-pn-compact-plan-completion]");
-    expect(completion?.textContent).toContain("Ready to finish?");
+    expect(completion?.textContent).toContain("准备完成了吗？");
     const reviewTrigger = document.querySelector<HTMLButtonElement>("#pn-compact-plan-review-trigger");
     if (!reviewTrigger) throw new Error("End-of-document review trigger did not render");
     await act(async () => reviewTrigger.click());
-    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("Review");
-    expect(findButton("Close session")).not.toBeUndefined();
-    expect(findButton("Approve")).not.toBeUndefined();
-    const closeReview = document.querySelector<HTMLButtonElement>('button[aria-label="Close Review"]');
+    expect(document.querySelector('[data-pn-compact-plan-stage="true"]')?.getAttribute("aria-label")).toBe("审阅");
+    expect(findButton("关闭会话")).not.toBeUndefined();
+    expect(findButton("批准")).not.toBeUndefined();
+    const closeReview = document.querySelector<HTMLButtonElement>('button[aria-label="关闭 审阅"]');
     if (!closeReview) throw new Error("Compact Review close control did not render");
     await act(async () => closeReview.click());
 
     await act(async () => optionsButton.click());
-    await act(async () => findButtonContaining("Edit document")?.click());
+    await act(async () => findButtonContaining("编辑文档")?.click());
     const editControls = document.querySelector("[data-pn-compact-edit-controls]");
-    expect(editControls?.textContent).toContain("Editing mobile.md");
-    expect(findButton("Saved")).not.toBeUndefined();
-    expect(findButton("Done")).not.toBeUndefined();
+    expect(editControls?.textContent).toContain("正在编辑 mobile.md");
+    expect(findButton("已保存")).not.toBeUndefined();
+    expect(findButton("完成")).not.toBeUndefined();
     expect(document.querySelector("[data-pn-compact-plan-completion]")).toBeNull();
   });
 
@@ -446,7 +446,7 @@ describe.if(hasDom)("App document permissions", () => {
     const reviewTrigger = document.querySelector<HTMLButtonElement>("#pn-compact-plan-review-trigger");
     if (!reviewTrigger) throw new Error("Compact review trigger did not render");
     await act(async () => reviewTrigger.click());
-    const approve = findButton("Approve");
+    const approve = findButton("批准");
     if (!approve) throw new Error("Compact review did not expose Approve");
     requestedRoutes = [];
     await act(async () => {
@@ -470,10 +470,10 @@ describe.if(hasDom)("App document permissions", () => {
       serverConfig: {},
     });
 
-    for (let attempt = 0; attempt < 20 && !findButton("Choose a file"); attempt += 1) {
+    for (let attempt = 0; attempt < 20 && !findButton("选择文件"); attempt += 1) {
       await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     }
-    const chooseFile = findButton("Choose a file");
+    const chooseFile = findButton("选择文件");
     if (!chooseFile) throw new Error("Folder arrival did not expose Choose a file");
     await act(async () => chooseFile.click());
 
@@ -495,7 +495,7 @@ describe.if(hasDom)("App document permissions", () => {
 
     const pendingNavigator = document.querySelector<HTMLElement>("[data-pn-plan-navigator]");
     expect(pendingNavigator).not.toBeNull();
-    expect(pendingNavigator?.textContent).toContain("Opening alpha.md…");
+    expect(pendingNavigator?.textContent).toContain("正在打开 alpha.md…");
     expect(alphaFile.disabled).toBe(true);
     expect(alphaFile.getAttribute("aria-busy")).toBe("true");
 

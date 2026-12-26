@@ -149,7 +149,7 @@ async function typeAndSave(value: string) {
     else box.value = value;
     box.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  const button = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')).find((b) => b.textContent === 'Save' || b.textContent === 'Comment');
+  const button = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')).find((b) => b.textContent === '保存' || b.textContent === '评论');
   await act(async () => button!.click());
   await settle();
 }
@@ -166,7 +166,7 @@ describe.skipIf(!hasDom)('the block at rest', () => {
     const el = await mount(w.embeds);
     expect(pen(el)).not.toBeNull();
     expect(pen(el)!.getAttribute('aria-pressed')).toBe('false');
-    expect(pen(el)!.getAttribute('aria-label') ?? pen(el)!.getAttribute('title')).toBe('Annotate');
+    expect(pen(el)!.getAttribute('aria-label') ?? pen(el)!.getAttribute('title')).toBe('批注');
     expect(lightFrame(el)!.getAttribute('src')!.startsWith(`${EMBED_URL}#pn=`)).toBe(true);
     expect(annotatableFrame(el)).toBeNull();
     expect(w.documents).toEqual([]);
@@ -186,7 +186,7 @@ describe.skipIf(!hasDom)('the pen on', () => {
     await say(lightFrame(el)!.contentWindow, { pnEmbed: 1, kind: 'height', height: 300 });
     await turnPenOn(el);
     expect(pen(el)!.getAttribute('aria-pressed')).toBe('true');
-    expect(pen(el)!.getAttribute('aria-label') ?? pen(el)!.getAttribute('title')).toBe('Interact');
+    expect(pen(el)!.getAttribute('aria-label') ?? pen(el)!.getAttribute('title')).toBe('交互');
     expect(lightFrame(el)).toBeNull();
     const frame = annotatableFrame(el)!;
     expect(frame).not.toBeNull();

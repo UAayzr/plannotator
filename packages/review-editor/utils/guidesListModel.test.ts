@@ -20,11 +20,11 @@ describe('guides list grouping', () => {
       { prMode: true },
     );
     expect(groups.map((g) => [g.label, g.entries.map((e) => e.id)])).toEqual([
-      ['This diff', ['d', 'b']],
-      ['This PR', ['c']],
-      ['Earlier', ['e', 'a']],
+      ['此差异', ['d', 'b']],
+      ['此 PR', ['c']],
+      ['更早', ['e', 'a']],
     ]);
-    expect(groupSavedGuides([entry('c', 'target', 2)], { prMode: false })[0].label).toBe('This branch');
+    expect(groupSavedGuides([entry('c', 'target', 2)], { prMode: false })[0].label).toBe('此分支');
   });
 
   test('search matches the title or the label and keeps the grouping', () => {
@@ -37,14 +37,14 @@ describe('guides list grouping', () => {
 
 describe('guide rows', () => {
   test('progress reads how far the reader got', () => {
-    expect(guideProgressText({ reviewed: 3, total: 9 })).toBe('3 of 9 read');
-    expect(guideProgressText({ reviewed: 0, total: 9 })).toBe('9 chapters, not started');
-    expect(guideProgressText({ reviewed: 9, total: 9 })).toBe('All 9 chapters read');
+    expect(guideProgressText({ reviewed: 3, total: 9 })).toBe('已读 3/9');
+    expect(guideProgressText({ reviewed: 0, total: 9 })).toBe('9 个章节，尚未开始');
+    expect(guideProgressText({ reviewed: 9, total: 9 })).toBe('已读完全部 9 个章节');
   });
 
   test('a guide for another head of this review says it was written for an earlier version', () => {
     expect(guideMismatchText({ where: 'diff', moved: false })).toBeNull();
-    expect(guideMismatchText({ where: 'target', moved: true })).toBe('Written for an earlier version of this diff');
+    expect(guideMismatchText({ where: 'target', moved: true })).toBe('针对此差异的较早版本编写');
     expect(guideMismatchText({ where: 'other', moved: true })).toBeNull();
   });
 

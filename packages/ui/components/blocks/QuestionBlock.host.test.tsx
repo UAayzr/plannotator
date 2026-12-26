@@ -160,7 +160,7 @@ test.skipIf(!hasDom)('every field an answer is typed in gets the host tools, whe
   const el = await mount(<><Harness save={() => {}} />{free(false)}</>);
   expect(el.querySelector('[data-test-tool]')).toBeNull();
   await act(async () => root!.render(view(false)));
-  for (const card of cards(el)) await click(button(card, 'Add note')!);
+  for (const card of cards(el)) await click(button(card, '添加备注')!);
   const fields = [...el.querySelectorAll('textarea')];
   expect(fields).toHaveLength(8);
   for (const field of fields) {
@@ -181,9 +181,9 @@ test.skipIf(!hasDom)('a card’s own Save waits while words are on their way int
   };
   const el = await mount(<QuestionOtherToolsProvider value={Tool}><Harness save={() => {}} /></QuestionOtherToolsProvider>);
   const card = cards(el)[0]!;
-  await click(button(card, 'Add note')!);
+  await click(button(card, '添加备注')!);
   await setValue([...card.querySelectorAll('textarea')].at(-1)!, 'Ask');
-  const save = () => button(cards(el)[0]!, 'Save answer')!;
+  const save = () => button(cards(el)[0]!, '保存答案')!;
   expect(save().disabled).toBe(false);
   await act(async () => busy.at(-1)!(true));
   expect(save().disabled).toBe(true);
@@ -239,20 +239,20 @@ describe('QuestionBlock explicit save mode', () => {
   test.skipIf(!hasDom)('edits stay a draft until Save, which saves once; Skip is not offered', async () => {
     const el = await mount(<Harness save={() => {}} />);
     let card = cards(el)[2];
-    expect(button(card, 'Skip')).toBeUndefined();
-    expect(button(card, 'Save answer')).toBeUndefined();
+    expect(button(card, '跳过')).toBeUndefined();
+    expect(button(card, '保存答案')).toBeUndefined();
 
     await click(radio(card, 'No'));
     expect(saves).toHaveLength(0);
     card = cards(el)[2];
     expect(checkedLabel(card)).toContain('No');
 
-    await click(button(card, 'Save answer')!);
+    await click(button(card, '保存答案')!);
     expect(saves).toHaveLength(1);
     expect(saves[0][0]).toBe(card.dataset.questionKey!);
     expect(saves[0][1]?.selected).toEqual(['No']);
     // Saved: the save bar goes away and the host's answer is what shows.
-    expect(button(cards(el)[2], 'Save answer')).toBeUndefined();
+    expect(button(cards(el)[2], '保存答案')).toBeUndefined();
     expect(checkedLabel(cards(el)[2])).toContain('No');
   });
 
@@ -262,7 +262,7 @@ describe('QuestionBlock explicit save mode', () => {
     const el = await mount(<Harness save={() => {}} initial={{ [plain.question.key]: saved }} />);
     await click(radio(cards(el)[2], 'No'));
     expect(checkedLabel(cards(el)[2])).toContain('No');
-    await click(button(cards(el)[2], 'Cancel')!);
+    await click(button(cards(el)[2], '取消')!);
     expect(checkedLabel(cards(el)[2])).toContain('Yes');
     expect(saves).toHaveLength(0);
   });
@@ -271,14 +271,14 @@ describe('QuestionBlock explicit save mode', () => {
     let fail = true;
     const el = await mount(<Harness save={() => (fail ? Promise.reject(new Error('412')) : Promise.resolve())} />);
     await click(radio(cards(el)[2], 'Yes'));
-    await click(button(cards(el)[2], 'Save answer')!);
+    await click(button(cards(el)[2], '保存答案')!);
     expect(checkedLabel(cards(el)[2])).toContain('Yes');
-    const retry = button(cards(el)[2], 'Save answer')!;
+    const retry = button(cards(el)[2], '保存答案')!;
     expect(retry.disabled).toBe(false);
     fail = false;
     await click(retry);
     expect(saves).toHaveLength(2);
-    expect(button(cards(el)[2], 'Save answer')).toBeUndefined();
+    expect(button(cards(el)[2], '保存答案')).toBeUndefined();
     expect(checkedLabel(cards(el)[2])).toContain('Yes');
   });
 
@@ -295,7 +295,7 @@ describe('QuestionBlock explicit save mode', () => {
     const prompt = indexQuestionBlocks(parseMarkdownToBlocks(DOC))[2].question.prompt;
     const saveButton = button(cards(el)[2], `host-save:${prompt}`);
     expect(saveButton).toBeDefined();
-    expect(button(cards(el)[2], 'Save answer')).toBeUndefined();
+    expect(button(cards(el)[2], '保存答案')).toBeUndefined();
     expect(asked).toContain(card.dataset.questionKey!);
     await click(saveButton!);
     expect(saves).toHaveLength(1);
@@ -305,11 +305,11 @@ describe('QuestionBlock explicit save mode', () => {
     let resolveSave: () => void = () => {};
     const el = await mount(<Harness save={() => new Promise<void>((r) => { resolveSave = r; })} />);
     await click(radio(cards(el)[2], 'Yes'));
-    await click(button(cards(el)[2], 'Save answer')!);
+    await click(button(cards(el)[2], '保存答案')!);
     await click(radio(cards(el)[2], 'No'));
     await act(async () => resolveSave());
     // The host now holds Yes; the newer No is still an unsaved draft.
     expect(checkedLabel(cards(el)[2])).toContain('No');
-    expect(button(cards(el)[2], 'Save answer')).toBeDefined();
+    expect(button(cards(el)[2], '保存答案')).toBeDefined();
   });
 });

@@ -170,10 +170,10 @@ describe('Semantic Changes source preview', () => {
       />,
     );
     const row = [...host!.querySelectorAll<HTMLButtonElement>('.semantic-diff-row')].find((r) => r.textContent?.includes('subtotal'))!;
-    expect(row.textContent).toContain('extracted · Likely');
+    expect(row.textContent).toContain('提取 · 可能');
     await hoverRow('subtotal');
     await act(async () => { await wait(250); });
-    expect(document.querySelector('[data-power-up-linked]')?.textContent).toBe('Linked by OpenAI Decisions · Likely');
+    expect(document.querySelector('[data-power-up-linked]')?.textContent).toBe('由 OpenAI Decisions 关联 · 可能');
     await act(async () => document.querySelector<HTMLButtonElement>('[data-power-up-reject]')!.click());
     expect(rejected).toEqual(['0123456789abcdef']);
   });

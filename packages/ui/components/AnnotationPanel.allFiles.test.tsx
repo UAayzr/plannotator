@@ -75,7 +75,7 @@ function card(id: string): HTMLElement | null {
 
 function deleteButtonOf(id: string): HTMLButtonElement | undefined {
   return Array.from(card(id)?.querySelectorAll<HTMLButtonElement>('button') ?? [])
-    .find((b) => b.getAttribute('title') === 'Delete annotation');
+    .find((b) => b.getAttribute('title') === '删除批注');
 }
 
 function scopeButton(scope: 'current' | 'all'): HTMLButtonElement | null {
@@ -252,7 +252,7 @@ describe.if(hasDom)('AnnotationPanel all-files view', () => {
     expect(document.querySelector('[data-annotation-scope-toggle]')).toBeNull();
     expect(document.querySelector('[data-annotation-group]')).toBeNull();
     const legacy = Array.from(document.querySelectorAll('button'))
-      .find((b) => b.textContent?.includes('in 1 other file'));
+      .find((b) => b.textContent?.includes('位于其他 1 个文件'));
     expect(legacy).toBeDefined();
     await act(async () => legacy!.click());
     expect(onOtherFileAnnotationsClick).toHaveBeenCalledTimes(1);

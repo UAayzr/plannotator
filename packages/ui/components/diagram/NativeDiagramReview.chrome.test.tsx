@@ -164,9 +164,9 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
     const expand = buttonNamed('Expand diagram', strip())!;
     expect(expand).toBeDefined();
     expect(expand.tabIndex).toBe(0);
-    expect(expand.getAttribute('title')).toBe('Expand diagram');
+    expect(expand.getAttribute('title')).toBe('展开图表');
     // No row of words above the frame any more.
-    expect([...host.querySelectorAll('button')].filter(b => b.textContent === 'Expand diagram')).toHaveLength(0);
+    expect([...host.querySelectorAll('button')].filter(b => b.textContent === '展开图表')).toHaveLength(0);
     await act(async () => expand.click());
     const popout = document.querySelector('[data-diagram-popout]');
     expect(popout).not.toBeNull();
@@ -197,10 +197,10 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
     const card = host.querySelector<HTMLElement>('.ndr-card')!;
     expect(card.getAttribute('aria-label')).toBe('Comment on Server');
     expect(card.querySelector('textarea')).not.toBeNull();
-    expect(buttonNamed('Comment', card)).toBeUndefined();
+    expect(buttonNamed('评论', card)).toBeUndefined();
     // The editor names its part, as the card did.
     expect(card.querySelector('.ndr-card-head strong')?.textContent).toBe('Server');
-    await act(async () => buttonNamed('Cancel', card)!.click());
+    await act(async () => buttonNamed('取消', card)!.click());
     expect(host.querySelector('.ndr-card')).toBeNull();
     // The part's other actions stay one press away, as icons in the editor's row; one runs and the editor closes.
     await press('panel Server');
@@ -220,8 +220,8 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
       const card = host.querySelector<HTMLElement>('.ndr-card')!;
       expect(card.getAttribute('aria-label')).toBe('Server');
       expect(card.querySelector('textarea')).toBeNull();
-      expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['Comment', 'Reply']);
-      await act(async () => buttonNamed('Comment', card)!.click());
+      expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['评论', 'Reply']);
+      await act(async () => buttonNamed('评论', card)!.click());
       expect(host.querySelector('.ndr-card textarea')).not.toBeNull();
     });
     // A touchscreen laptop: a finger's tap shows the card; a mouse's click on the same part opens the editor.
@@ -278,13 +278,13 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
     expect(links[1]!.getAttribute('href')).toBe('https://example.org/protocol');
     await act(async () => links[0]!.click());
     expect(opened).toEqual(['src/config.ts']);
-    expect([...card.querySelectorAll('.ndr-compact-actions button')].map(b => [b.getAttribute('aria-label'), b.textContent])).toEqual([['Reply', ''], ['Comment', '']]);
+    expect([...card.querySelectorAll('.ndr-compact-actions button')].map(b => [b.getAttribute('aria-label'), b.textContent])).toEqual([['Reply', ''], ['评论', '']]);
     expect(card.querySelector('.ndr-card-head, .ndr-references, .ndr-actions, .ndr-close')).toBeNull();
     await press('panel Client, 2 references');
     await press('panel Server');
     const bare = host.querySelector<HTMLElement>('.ndr-card[data-compact]')!;
     expect(bare.querySelector('textarea')).toBeNull();
-    await act(async () => buttonNamed('Comment', bare)!.click());
+    await act(async () => buttonNamed('评论', bare)!.click());
     expect(host.querySelector('.ndr-card textarea')).not.toBeNull();
     expect(host.querySelector('.ndr-card .ndr-card-head strong')?.textContent).toBe('Server');
   });
@@ -295,8 +295,8 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
     await press('panel Client, 2 references');
     const card = host.querySelector<HTMLElement>('.ndr-card')!;
     expect(card.getAttribute('aria-label')).toBe('Client');
-    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['Comment', 'Reply']);
-    expect(buttonNamed('Ask AI')).toBeUndefined();
+    expect([...card.querySelectorAll('.ndr-actions button')].map(b => b.textContent)).toEqual(['评论', 'Reply']);
+    expect(buttonNamed('询问 AI')).toBeUndefined();
     await act(async () => buttonNamed('Reply', card)!.click());
     expect(parts).toHaveLength(1);
     expect(parts[0]).toMatchObject({ title: 'Service route', assetId: 'route', part: { kind: 'panel', id: 'client', title: 'Client' } });
@@ -307,9 +307,9 @@ describe.if(hasDom)('native diagram chrome and commenting', () => {
     await review({ onCreateComment: () => {}, onAskAI: () => {} });
     expect(host.querySelector('[data-native-ask]')).not.toBeNull();
     await press('panel Client, 2 references');
-    expect([...host.querySelectorAll('.ndr-card .ndr-actions button')].map(b => b.textContent)).toEqual(['Comment', 'Ask AI']);
+    expect([...host.querySelectorAll('.ndr-card .ndr-actions button')].map(b => b.textContent)).toEqual(['评论', '询问 AI']);
     await press('panel Server');
-    const ask = buttonNamed('Ask AI', host.querySelector('.ndr-card')!)!;
+    const ask = buttonNamed('询问 AI', host.querySelector('.ndr-card')!)!;
     await act(async () => ask.click());
     expect(host.querySelector('[role=dialog][aria-label="Ask AI"]')).not.toBeNull();
   });

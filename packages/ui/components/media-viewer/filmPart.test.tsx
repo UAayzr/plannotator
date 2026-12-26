@@ -26,7 +26,7 @@ test.skipIf(!hasDom)('a film whose part cannot arrive says so with Reload, and p
     root.render(<ImageLightbox src="/clip.webm" alt="clip.webm" images={[{ src: '/clip.webm', alt: 'clip.webm', section: null, film: { src: '/clip.webm' } }]} onClose={() => {}} />);
   });
   for (let i = 0; i < 50 && !host.querySelector('[data-lazy-load-failed]'); i += 1) await settle();
-  expect(host.querySelector('[data-lazy-load-failed]')?.textContent).toContain('Reload');
+  expect(host.querySelector('[data-lazy-load-failed]')?.textContent).toContain('重新加载');
   expect(host.querySelector('[data-media-waiting]')).toBeNull();
   mock.module('./film', () => ({ FilmStage: () => <div data-film-here="" /> }));
   await act(async () => { window.dispatchEvent(new Event('online')); });

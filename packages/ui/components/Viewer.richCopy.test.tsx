@@ -106,7 +106,7 @@ function fakeClipboard() {
 test.skipIf(!hasDom)('a @plannotator/ui host that does not opt in keeps the toolbar as it was: no Copy on desktop', async () => {
   await mountAndSelect('four and eight');
   expect(document.querySelector('.annotation-toolbar')).not.toBeNull();
-  expect(toolbarButton('Copy')).toBeUndefined();
+  expect(toolbarButton('复制')).toBeUndefined();
 });
 
 test.skipIf(!hasDom)('the toolbar button copies the selection as text/html plus text/plain, without review markup', async () => {
@@ -115,9 +115,9 @@ test.skipIf(!hasDom)('the toolbar button copies the selection as text/html plus 
   const clipboard = fakeClipboard();
   // One Copy button (the copy icon), shown on desktop too once rich copy is on.
   const copyButtons = [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')]
-    .filter((b) => /^Cop(y|ied)/.test(b.getAttribute('aria-label') ?? b.title));
+    .filter((b) => /^(复制|已复制)/.test(b.getAttribute('aria-label') ?? b.title));
   expect(copyButtons).toHaveLength(1);
-  const button = toolbarButton('Copy');
+  const button = toolbarButton('复制');
   if (!button) throw new Error('Copy missing from the selection toolbar');
 
   await act(async () => { button.click(); });
@@ -137,7 +137,7 @@ test.skipIf(!hasDom)('Ctrl+C / Cmd+C write the words and rich text through the c
   policy!.setRichCopyEnabled(true);
   await mountAndSelect('four and eight');
   const clipboard = fakeClipboard();
-  expect(toolbarButton('Copy')).toBeDefined();
+  expect(toolbarButton('复制')).toBeDefined();
 
   for (const init of [{ ctrlKey: true }, { metaKey: true }]) {
     const keydown = new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', bubbles: true, cancelable: true, ...init });

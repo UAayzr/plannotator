@@ -22,7 +22,7 @@ describe.if(hasDom)('buildSelectionActionElement (DOM)', () => {
     expect(buttons.length).toBe(1);
     const button = buttons[0];
     expect(button.dataset.testid).toBe('edit-selection-make-annotation');
-    expect(button.textContent).toContain('Make annotation');
+    expect(button.textContent).toContain('添加批注');
   });
 
   test('styles inline through theme tokens (shadow DOM: no app CSS applies)', () => {

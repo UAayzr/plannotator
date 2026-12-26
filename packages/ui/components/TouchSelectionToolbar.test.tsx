@@ -155,7 +155,7 @@ describe('TouchSelectionToolbar', () => {
     await mountToolbar({ current: rect(100, 200, 200, 40) });
 
     const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    button('Comment')!.dispatchEvent(press);
+    button('评论')!.dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);
 
     // The same toolbar on a painted selection, as before.
@@ -180,12 +180,12 @@ describe('TouchSelectionToolbar', () => {
   // The words of the buttons are the toolbar's own, deliberately pinned.
   test.skipIf(!hasDom)('has the buttons a painted selection\'s toolbar has; each hands the hook what it asks', async () => {
     const calls = await mountToolbar({ current: rect(100, 200, 200, 40) });
-    expect(buttonNames()).toEqual(expect.arrayContaining(['Copy', 'Delete', 'Comment', 'Quick label', 'Looks good', 'Cancel']));
+    expect(buttonNames()).toEqual(expect.arrayContaining(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']));
 
-    await act(async () => { button('Comment')!.click(); });
-    await act(async () => { button('Delete')!.click(); });
+    await act(async () => { button('评论')!.click(); });
+    await act(async () => { button('删除')!.click(); });
     await act(async () => { button('Looks good')!.click(); });
-    await act(async () => { button('Cancel')!.click(); });
+    await act(async () => { button('取消')!.click(); });
 
     expect(calls.commented).toEqual([undefined]);
     expect(calls.annotated).toEqual([AnnotationType.DELETION]);
@@ -198,7 +198,7 @@ describe('TouchSelectionToolbar', () => {
     stubProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { written.push(text); } } });
     const calls = await mountToolbar({ current: rect(100, 200, 200, 40) });
 
-    await act(async () => { button('Copy')!.click(); });
+    await act(async () => { button('复制')!.click(); });
     await settle();
 
     expect(written).toEqual(['selected words']);
@@ -213,9 +213,9 @@ describe('TouchSelectionToolbar', () => {
 
   test.skipIf(!hasDom)('in Comment mode it offers Comment alone: no Delete, no labels', async () => {
     await mountToolbar({ current: rect(100, 200, 200, 40) }, 'comment');
-    expect(button('Comment')).not.toBeNull();
-    expect(button('Delete')).toBeNull();
-    expect(button('Quick label')).toBeNull();
+    expect(button('评论')).not.toBeNull();
+    expect(button('删除')).toBeNull();
+    expect(button('快捷标签')).toBeNull();
     expect(button('Looks good')).toBeNull();
   });
 });
@@ -301,7 +301,7 @@ describe('Viewer on a touch screen', () => {
     expect(window.getSelection()!.toString()).toBe('sensor both');
     expect(offerBox()!.dataset.pnAnnotationToolbarTouch).toBe('below');
 
-    await act(async () => { button('Comment')!.click(); });
+    await act(async () => { button('评论')!.click(); });
     await settle();
 
     expect(marks()).toBeGreaterThan(0);
@@ -314,7 +314,7 @@ describe('Viewer on a touch screen', () => {
     await mountViewer('coarse', { onAdd: (annotation) => added.push(annotation) });
     await selectWords();
     await rest();
-    await act(async () => { button('Delete')!.click(); });
+    await act(async () => { button('删除')!.click(); });
     await settle();
     expect(added.map((a) => [a.type, a.originalText])).toEqual([[AnnotationType.DELETION, 'sensor both']]);
     expect(document.querySelector('textarea')).toBeNull();
@@ -336,7 +336,7 @@ describe('Viewer on a touch screen', () => {
     await selectWords();
     await rest();
 
-    await act(async () => { button('Cancel')!.click(); });
+    await act(async () => { button('取消')!.click(); });
     await rest();
 
     expect(offerBox()).toBeNull();
@@ -368,7 +368,7 @@ describe('Viewer on a touch screen', () => {
     await mountViewer('coarse', { onAdd: (annotation) => added.push(annotation) });
     await selectWords();
     await rest();
-    await act(async () => { button('Quick label')!.click(); });
+    await act(async () => { button('快捷标签')!.click(); });
     const row = document.querySelector<HTMLButtonElement>('[data-quick-label-picker] button')!;
 
     await pressRow(row);
@@ -388,7 +388,7 @@ describe('Viewer on a touch screen', () => {
     await mountViewer('coarse', { selectionActions: [{ id: 'ask', label: 'Ask about it', onSelect: (context) => { got.push(context.text); } }] });
     await selectWords();
     await rest();
-    await act(async () => { button('Actions')!.click(); });
+    await act(async () => { button('操作')!.click(); });
     const row = document.querySelector<HTMLButtonElement>('[data-selection-actions-picker] button')!;
 
     await pressRow(row);
@@ -438,9 +438,9 @@ describe('Viewer on a touch screen', () => {
     await rest();
 
     expect(offerBox()).not.toBeNull();
-    expect(button('Copy')).not.toBeNull();
-    expect(button('Comment')).toBeNull();
-    expect(button('Delete')).toBeNull();
+    expect(button('复制')).not.toBeNull();
+    expect(button('评论')).toBeNull();
+    expect(button('删除')).toBeNull();
     expect(button('Looks good')).toBeNull();
     expect(marks()).toBe(0);
     expect(window.getSelection()!.toString()).toBe('sensor both');

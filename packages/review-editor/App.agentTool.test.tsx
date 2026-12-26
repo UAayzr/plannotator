@@ -187,7 +187,7 @@ async function openSettings(): Promise<void> {
   if (!options) throw new Error("Options menu did not render");
   await act(async () => options.click());
   const item = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-    .find((candidate) => candidate.textContent?.trim() === "Settings");
+    .find((candidate) => candidate.textContent?.trim() === "设置");
   if (!item) throw new Error("Settings item did not render");
   await act(async () => item.click());
   await settle();

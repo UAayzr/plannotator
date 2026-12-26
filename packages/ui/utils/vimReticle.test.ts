@@ -35,7 +35,7 @@ describe('Vim HUD reticle labels', () => {
       },
       null,
       createVimHudCommand(1, 'refine', 'l', 'block'),
-    )).toBe('CURSOR · INLINE TEXT');
+    )).toBe('光标 · 行内文本');
     expect(getVimReticleLabel(
       {
         phase: 'visual',
@@ -45,7 +45,7 @@ describe('Vim HUD reticle labels', () => {
       },
       null,
       createVimHudCommand(2, 'wordEnd', 'e', 'visual'),
-    )).toBe('VISUAL · EXACT TOKEN');
+    )).toBe('VISUAL · 精确词元');
   });
 
   test('keeps motion compositor-only and disables it for reduced motion', () => {

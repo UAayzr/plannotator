@@ -332,7 +332,7 @@ describe.if(hasDom)("annotate decision control", () => {
     seedAnnouncementsSeen();
     await mountAnnotate();
 
-    await openComposer("Send a note");
+    await openComposer("发送备注");
     await typeNote("tighten the intro");
     await pressNoteKey("Enter", { metaKey: true });
 
@@ -360,7 +360,7 @@ describe.if(hasDom)("annotate decision control", () => {
 
     const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
     expect(items).toHaveLength(1);
-    expect(menuItem("Done with a note")).toBeUndefined();
+    expect(menuItem("完成并备注")).toBeUndefined();
   });
 
   test("the note rides alongside annotations already in the session", async () => {
@@ -381,7 +381,7 @@ describe.if(hasDom)("annotate decision control", () => {
     await settle();
     await settle();
 
-    await openComposer("Send with a note");
+    await openComposer("发送并备注");
     await typeNote("also: ship it");
     await pressNoteKey("Enter", { metaKey: true });
 
@@ -425,14 +425,14 @@ describe.if(hasDom)("annotate decision control", () => {
 
     await act(async () => caretButton()!.click());
     await settle();
-    const discardItem = menuItem("discard 1 annotation");
+    const discardItem = menuItem("完成并丢弃1条批注");
     if (!discardItem) throw new Error("discard menu item not found");
     await act(async () => discardItem.click());
     await settle();
 
     // Frozen copy (maintainer-approved): 'Discard & finish' is the confirm.
     const confirm = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((el) => el.textContent === "Discard & finish");
+      .find((el) => el.textContent === "丢弃并完成");
     if (!confirm) throw new Error("discard confirm did not open");
     expect(submissions).toHaveLength(0); // nothing sent before the confirm
     await act(async () => confirm.click());
@@ -450,16 +450,16 @@ describe.if(hasDom)("annotate decision control", () => {
     seedAnnouncementsSeen();
     await mountAnnotate();
 
-    await openComposer("Send a note");
+    await openComposer("发送备注");
     await typeNote("not ready to send");
     await pressNoteKey("Escape");
 
     // Back at the menu, nothing submitted.
     expect(noteInput()).toBeNull();
-    expect(menuItem("Send a note")).toBeDefined();
+    expect(menuItem("发送备注")).toBeDefined();
     expect(submissions).toHaveLength(0);
 
-    const item = menuItem("Send a note")!;
+    const item = menuItem("发送备注")!;
     await act(async () => item.click());
     await settle();
     expect(noteInput()?.value).toBe("not ready to send");
@@ -475,7 +475,7 @@ describe.if(hasDom)("annotate decision control", () => {
     failFeedbackPosts = 1;
     await mountAnnotate();
 
-    await openComposer("Send a note");
+    await openComposer("发送备注");
     await typeNote("hold the line");
     await pressNoteKey("Enter", { metaKey: true });
 
@@ -624,9 +624,9 @@ describe.if(hasDom)("annotate completion screen", () => {
 
   function expectNoSentClaim(): void {
     const text = completionText();
-    expect(text).not.toContain("Feedback Sent");
-    expect(text).not.toContain("address your feedback");
-    expect(text).not.toContain("has been sent");
+    expect(text).not.toContain("反馈已发送");
+    expect(text).not.toContain("将处理你对");
+    expect(text).not.toContain("你的回复已发送");
   }
 
   test("Done with nothing to send shows the Done screen, not Feedback Sent", async () => {
@@ -640,7 +640,7 @@ describe.if(hasDom)("annotate completion screen", () => {
     expect(submissions[0]!.nothingToSend).toBe(true);
     expect(completionState()).toBe("done");
     // Deliberate label: the title names the decision the reviewer made.
-    expect(completionTitle()).toBe("Done");
+    expect(completionTitle()).toBe("完成");
     expectNoSentClaim();
   });
 
@@ -650,16 +650,16 @@ describe.if(hasDom)("annotate completion screen", () => {
     useImmediateHostClose();
     await mountAnnotate();
 
-    await openComposer("Send a note");
+    await openComposer("发送备注");
     await typeNote("tighten the intro");
     await pressNoteKey("Enter", { metaKey: true });
 
     expect(submissions[0]!.nothingToSend).toBeUndefined();
     expect(completionState()).toBe("denied");
-    expect(completionTitle()).toBe("Feedback Sent");
+    expect(completionTitle()).toBe("反馈已发送");
     // Something was sent, so the footer still says so (this also proves the
     // harness reaches the footer line the nothing-sent tests assert away).
-    expect(completionText()).toContain("has been sent");
+    expect(completionText()).toContain("你的回复已发送");
   });
 
   test("Close keeps Session Closed but does not claim a response was sent", async () => {
@@ -669,7 +669,7 @@ describe.if(hasDom)("annotate completion screen", () => {
     await mountAnnotate();
 
     const close = document.querySelector<HTMLButtonElement>(
-      'button[aria-label^="Close session without sending"]',
+      'button[aria-label^="不发送并关闭会话"]',
     );
     if (!close) throw new Error("Close button not found");
     await act(async () => close.click());
@@ -677,7 +677,7 @@ describe.if(hasDom)("annotate completion screen", () => {
 
     expect(submissions).toHaveLength(0);
     expect(completionState()).toBe("exited");
-    expect(completionTitle()).toBe("Session Closed");
+    expect(completionTitle()).toBe("会话已关闭");
     expectNoSentClaim();
   });
 
@@ -729,7 +729,7 @@ describe.if(hasDom)("annotate completion screen", () => {
     expect(body.feedback).toContain("alpha needs work");
     expect(body.nothingToSend).toBeUndefined();
     expect(completionState()).toBe("denied");
-    expect(completionTitle()).toBe("Feedback Sent");
+    expect(completionTitle()).toBe("反馈已发送");
   });
 
   // Guards the dead end in a narrow window with a mouse: the desktop rail is
@@ -761,7 +761,7 @@ describe.if(hasDom)("annotate completion screen", () => {
       watchTrees: () => undefined,
     });
     const chooseFile = () => Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((button) => button.textContent?.trim() === "Choose a file");
+      .find((button) => button.textContent?.trim() === "选择文件");
     const navigator = () => document.querySelector<HTMLElement>('[data-pn-plan-navigator="true"]');
     await mount(annotatePlan({
       plan: "",
@@ -807,10 +807,10 @@ describe.if(hasDom)("annotate completion screen", () => {
 
     await act(async () => caretButton()!.click());
     await settle();
-    await act(async () => menuItem("discard 1 annotation")!.click());
+    await act(async () => menuItem("完成并丢弃1条批注")!.click());
     await settle();
     const confirm = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-      .find((el) => el.textContent === "Discard & finish");
+      .find((el) => el.textContent === "丢弃并完成");
     await act(async () => confirm!.click());
     await settle();
 
@@ -873,7 +873,7 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
     Array.from(document.querySelectorAll<HTMLElement>("[data-sonner-toast]"))
       // A dismissed toast stays in the DOM while it animates out.
       .filter((el) => el.getAttribute("data-removed") !== "true")
-      .find((el) => el.querySelector("[data-title]")?.textContent?.endsWith(" not sent"));
+      .find((el) => el.querySelector("[data-title]")?.textContent?.endsWith("未发送"));
   const toastButton = (label: string) =>
     Array.from(failureToast()?.querySelectorAll<HTMLButtonElement>("button") ?? []).find((b) => b.textContent === label);
 
@@ -883,7 +883,7 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
   }
 
   async function sendNote(text: string): Promise<void> {
-    await openComposer("Send a note");
+    await openComposer("发送备注");
     await typeNote(text);
     await pressNoteKey("Enter", { metaKey: true });
   }
@@ -906,17 +906,17 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
       expect(submissions).toHaveLength(1);
       expect(completionState()).toBeNull();
       // Deliberate copy: the title says the feedback did not go out, and why.
-      expect(failureToast()!.textContent).toContain("Feedback not sent");
-      expect(failureToast()!.textContent).toContain("isn't running");
+      expect(failureToast()!.textContent).toContain("反馈未发送");
+      expect(failureToast()!.textContent).toContain("未运行");
       expect(primaryButton()!.disabled).toBe(false);
 
-      await act(async () => toastButton("Copy feedback")!.click());
+      await act(async () => toastButton("复制反馈")!.click());
       await waitFor(() => copied.length > 0, "the copy");
       // The annotate-file framing Copy adds (it names the file) around the note.
       expect(copied[0]).toContain("keep the second example");
       expect(copied[0]).toContain("/tmp/notes.md");
-      await waitFor(() => toastButton("Copied"), "the Copied label");
-      expect(Boolean(toastButton("Retry"))).toBe(true);
+      await waitFor(() => toastButton("已复制"), "the Copied label");
+      expect(Boolean(toastButton("重试"))).toBe(true);
     } finally {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
     }
@@ -933,7 +933,7 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
     expect(completionState()).toBeNull();
     expect(failureToast()!.textContent).toContain("500");
 
-    await act(async () => toastButton("Retry")!.click());
+    await act(async () => toastButton("重试")!.click());
     await waitFor(() => completionState(), "the completion screen");
     expect(submissions).toHaveLength(2);
     const notes = globalComments(submissions[1]!);
@@ -950,8 +950,8 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
     await waitFor(failureToast, "the failure message");
 
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Feedback not sent");
-    expect(Boolean(toastButton("Copy feedback"))).toBe(true);
+    expect(failureToast()!.textContent).toContain("反馈未发送");
+    expect(Boolean(toastButton("复制反馈"))).toBe(true);
   });
 
   test("gate: an Approve answered 500 says Approval not sent and shows no Approved screen", async () => {
@@ -964,9 +964,9 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
 
     expect(submissions[0]!.endpoint).toBe("approve");
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Approval not sent");
+    expect(failureToast()!.textContent).toContain("批准未发送");
     // A bare approval carries no text, so there is nothing to copy.
-    expect(Boolean(toastButton("Copy feedback"))).toBe(false);
+    expect(Boolean(toastButton("复制反馈"))).toBe(false);
   });
 
   test("a send that then succeeds leaves no failure message over Feedback Sent", async () => {
@@ -995,10 +995,10 @@ describe.if(hasDom)("annotate: a send that does not reach Plannotator", () => {
     await waitFor(failureToast, "the failure message");
 
     expect(completionState()).toBeNull();
-    expect(failureToast()!.textContent).toContain("Feedback not sent");
-    expect(failureToast()!.textContent).toContain("already decided");
+    expect(failureToast()!.textContent).toContain("反馈未发送");
+    expect(failureToast()!.textContent).toContain("已作出决定");
     expect(failureToast()!.textContent).not.toContain("409");
-    expect(Boolean(toastButton("Retry"))).toBe(false);
-    expect(Boolean(toastButton("Copy feedback"))).toBe(true);
+    expect(Boolean(toastButton("重试"))).toBe(false);
+    expect(Boolean(toastButton("复制反馈"))).toBe(true);
   });
 });

@@ -44,7 +44,7 @@ describe('InlineMarkdown resolveLinkedDoc', () => {
     expect(anchor).not.toBeNull();
     expect(anchor?.textContent).toBe('My Doc');
     expect(anchor?.getAttribute('href')).toBe('doc_01XYZ.md');
-    expect(anchor?.getAttribute('title')).toBe('Open: doc_01XYZ');
+    expect(anchor?.getAttribute('title')).toBe('打开：doc_01XYZ');
     expect(anchor?.querySelector('svg')).not.toBeNull(); // link icon present
   });
 
@@ -149,7 +149,7 @@ describe('InlineMarkdown resolveLinkedDoc', () => {
     expect(host.querySelector('a')).toBeNull();
     expect(host.querySelector('svg')).toBeNull();
 
-    const span = host.querySelector('span[title="Document deleted"]');
+    const span = host.querySelector('span[title="文档已删除"]');
     expect(span).not.toBeNull();
     expect(span?.textContent).toBe('Old Doc');
     // Quiet, muted, struck-through — not the link treatment.
@@ -172,7 +172,7 @@ describe('InlineMarkdown resolveLinkedDoc', () => {
         resolveLinkedDoc={() => ({ label: 'Old Doc (final title)', status: 'deleted' })}
       />,
     );
-    const span = host.querySelector('span[title="Document deleted"]');
+    const span = host.querySelector('span[title="文档已删除"]');
     expect(span?.textContent).toBe('Old Doc (final title)');
   });
 
@@ -191,6 +191,6 @@ describe('InlineMarkdown resolveLinkedDoc', () => {
     expect(seen).toContain('doc_01XYZ');
     expect(seen).toContain('doc_02ABC');
     expect(host.querySelector('strong a')?.textContent).toBe('Live');
-    expect(host.querySelector('del span[title="Document deleted"]')).not.toBeNull();
+    expect(host.querySelector('del span[title="文档已删除"]')).not.toBeNull();
   });
 });

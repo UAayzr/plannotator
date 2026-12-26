@@ -240,7 +240,7 @@ async function addGeneralComment(text: string): Promise<void> {
 }
 
 async function restore(): Promise<void> {
-  const restoreButton = () => [...document.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent === "Restore");
+  const restoreButton = () => [...document.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent === "恢复");
   await waitFor(() => !!restoreButton(), 20);
   expect(restoreButton()).toBeDefined();
   await act(async () => restoreButton()!.click());
@@ -338,7 +338,7 @@ describe.if(hasDom)("an outside tool's context notes in code review", () => {
     draftOnDisk = { codeAnnotations: [], contextNotes: [CONTEXT_NOTES[1]], ts: Date.now() };
     await mount();
     await waitFor(() => !!document.body.textContent?.includes(FILE_NOTE), 20);
-    expect(document.body.textContent).not.toContain("Draft Recovered");
+    expect(document.body.textContent).not.toContain("已恢复草稿");
     expect(badge()).toBeNull();
     expect(document.body.textContent).toContain(FILE_NOTE);
 

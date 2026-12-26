@@ -193,7 +193,7 @@ async function openSettings(): Promise<void> {
   if (!options) throw new Error("Options menu did not render");
   await act(async () => options.click());
   const item = Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
-    .find((candidate) => candidate.textContent?.trim() === "Settings");
+    .find((candidate) => candidate.textContent?.trim() === "设置");
   if (!item) throw new Error("Settings item did not render");
   await act(async () => item.click());
   await settle();
@@ -227,7 +227,7 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
     expect(document.querySelector(DIALOG)?.getAttribute("data-agent-tool-host")).toBe("pi");
     expect(memory.has(AGENT_TOOL_KEY)).toBe(false);
 
-    await act(async () => buttonIn(DIALOG, "Yes, turn it on").click());
+    await act(async () => buttonIn(DIALOG, "开启").click());
     await settle();
     await flushStoreWrites();
 
@@ -242,7 +242,7 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
     expect(document.querySelector(`${DIALOG} [data-agent-tool-status="saved"]`)).not.toBeNull();
     expect(memory.get(AGENT_TOOL_KEY)).toBe("1");
 
-    await act(async () => buttonIn(DIALOG, "Done").click());
+    await act(async () => buttonIn(DIALOG, "完成").click());
     expect(document.querySelector(DIALOG)).toBeNull();
 
     // The Settings row already reads the new value.
@@ -255,7 +255,7 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
     await mountApp({ origin: "opencode", agentTool: offByDefault("opencode") });
     expect(document.querySelector(DIALOG)?.getAttribute("data-agent-tool-host")).toBe("opencode");
 
-    await act(async () => buttonIn(DIALOG, "No, I’ll just use slash commands").click());
+    await act(async () => buttonIn(DIALOG, "不用，我只用斜杠命令").click());
     expect(document.querySelector(DIALOG)).toBeNull();
     expect(memory.get(AGENT_TOOL_KEY)).toBe("1");
     await flushStoreWrites();
@@ -272,12 +272,12 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
     seedEarlierChainSeen();
     await mountApp({ origin: "pi", agentTool: offByDefault("pi"), configStatus: 500 });
 
-    await act(async () => buttonIn(DIALOG, "Yes, turn it on").click());
+    await act(async () => buttonIn(DIALOG, "开启").click());
     await settle();
 
     expect(document.querySelector(`${DIALOG} [data-agent-tool-status="failed"]`)?.textContent)
       .toContain("config.json");
-    expect(buttonIn(DIALOG, "Try again")).toBeDefined();
+    expect(buttonIn(DIALOG, "重试")).toBeDefined();
     expect(memory.has(AGENT_TOOL_KEY)).toBe(false);
   });
 
@@ -311,7 +311,7 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
     expect(document.querySelector(ASK_DIALOG)).not.toBeNull();
     expect(document.querySelector(DIALOG)).toBeNull();
 
-    await act(async () => buttonIn(ASK_DIALOG, "Got it").click());
+    await act(async () => buttonIn(ASK_DIALOG, "知道了").click());
     await settle();
     expect(document.querySelector(DIALOG)).toBeNull();
     expect(memory.has(AGENT_TOOL_KEY)).toBe(false);
@@ -342,7 +342,7 @@ describe.if(hasDom)("agent tool offer in the plan editor", () => {
   test("Mod+Enter over the offer does not reach the plan behind it", async () => {
     seedEarlierChainSeen();
     await mountApp({ origin: "pi", agentTool: offByDefault("pi") });
-    const notNow = buttonIn(DIALOG, "No, I’ll just use slash commands");
+    const notNow = buttonIn(DIALOG, "不用，我只用斜杠命令");
     const reached: string[] = [];
     const listener = (event: KeyboardEvent) => { if (event.key === "Enter") reached.push("window"); };
     window.addEventListener("keydown", listener);

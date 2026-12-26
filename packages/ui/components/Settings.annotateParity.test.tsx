@@ -63,7 +63,7 @@ describe('Settings annotate/plan parity', () => {
   test.skipIf(!hasDom)('annotate offers the document tabs and notes integrations, not plan-time Hooks', async () => {
     await mountSettings('annotate');
     const tabs = sidebarTabs();
-    for (const tab of ['Display', 'Saving', 'Labels', 'Obsidian', 'Bear', 'Octarine']) {
+    for (const tab of ['显示', '保存', '标签', 'Obsidian', 'Bear', 'Octarine']) {
       expect(tabs).toContain(tab);
     }
     expect(tabs).not.toContain('Hooks');
@@ -72,7 +72,7 @@ describe('Settings annotate/plan parity', () => {
   test.skipIf(!hasDom)('a host that omits annotateParity keeps the pre-parity annotate tabs', async () => {
     await mountSettings('annotate', 'opencode', false);
     const tabs = sidebarTabs();
-    for (const tab of ['Display', 'Saving', 'Labels', 'Obsidian', 'Bear', 'Octarine']) {
+    for (const tab of ['显示', '保存', '标签', 'Obsidian', 'Bear', 'Octarine']) {
       expect(tabs).not.toContain(tab);
     }
     // ...and the agent-switch row it always showed.
@@ -82,14 +82,14 @@ describe('Settings annotate/plan parity', () => {
   test.skipIf(!hasDom)('plan keeps every tab it had, Hooks included', async () => {
     await mountSettings('plan');
     const tabs = sidebarTabs();
-    for (const tab of ['Display', 'Saving', 'Labels', 'Hooks', 'Obsidian', 'Bear', 'Octarine']) {
+    for (const tab of ['显示', '保存', '标签', 'Hooks', 'Obsidian', 'Bear', 'Octarine']) {
       expect(tabs).toContain(tab);
     }
   });
 
   test.skipIf(!hasDom)('the plan-snapshot switch is plan-only; the Cmd+S save action is shared', async () => {
     await mountSettings('annotate');
-    await openTab('Saving');
+    await openTab('保存');
     const annotateSwitches = document.querySelectorAll('button[role="switch"]').length;
     const annotateSelects = document.querySelectorAll('select').length;
     await act(async () => root?.unmount());
@@ -97,7 +97,7 @@ describe('Settings annotate/plan parity', () => {
     host?.remove();
 
     await mountSettings('plan');
-    await openTab('Saving');
+    await openTab('保存');
     // Plan has the "Save Plans" switch; annotate has none on this tab.
     expect(annotateSwitches).toBe(0);
     expect(document.querySelectorAll('button[role="switch"]').length).toBe(1);
@@ -114,8 +114,8 @@ describe('Settings annotate/plan parity', () => {
     // Deliberately pinned (owner decision): the switch is shared with plan
     // review, whose approve auto-saves to the same app, so annotate must say so.
     const annotateCopy = document.body.textContent ?? '';
-    expect(annotateCopy).toContain('approved plan');
-    expect(annotateCopy).not.toContain('Plans saved to');
+    expect(annotateCopy).toContain('已批准的计划');
+    expect(annotateCopy).not.toContain('计划保存到');
     await act(async () => root?.unmount());
     root = null;
     host?.remove();

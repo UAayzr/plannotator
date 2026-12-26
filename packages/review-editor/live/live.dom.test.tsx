@@ -94,7 +94,7 @@ describe.skipIf(!hasDom)('a thread whose code changed', () => {
     expect(el.querySelector('[data-live-thread]')?.getAttribute('data-place')).toBe('changed');
     expect(el.querySelector('[data-live-changed] pre')?.textContent).toBe('  if (amount < 0) throw new Error();');
     expect([...el.querySelectorAll('[data-live-message]')].map((m) => m.textContent)).toEqual([expect.stringContaining('Use RangeError.'), expect.stringContaining('Done.')]);
-    expect(el.querySelector('[data-live-delivery]')?.textContent).toBe('· Read');
+    expect(el.querySelector('[data-live-delivery]')?.textContent).toBe('· 已读');
   });
 
   test('a resolved thread folds to one line and opens again', async () => {
@@ -103,7 +103,7 @@ describe.skipIf(!hasDom)('a thread whose code changed', () => {
     const el = await render(<LiveThreadCard thread={thread!} messages={messages} actions={actionsRef()} />);
     expect(el.querySelector('[data-live-thread]')?.hasAttribute('data-resolved')).toBe(true);
     await act(async () => el.querySelector<HTMLButtonElement>('button')!.click());
-    expect(el.querySelector('[data-live-resolve]')?.textContent).toBe('Reopen');
+    expect(el.querySelector('[data-live-resolve]')?.textContent).toBe('重新打开');
   });
 });
 
@@ -121,7 +121,7 @@ describe.skipIf(!hasDom)('a long thread', () => {
     const el = await render(<LiveThreadCard thread={thread!} messages={messages} actions={actionsRef()} />);
     const bodies = () => [...el.querySelectorAll('[data-live-message]')].map((m) => m.getAttribute('data-live-message'));
     expect(bodies()).toEqual(['c1', 'a2', 'p2']);
-    expect(el.querySelector('[data-live-earlier]')?.textContent).toBe('2 earlier replies');
+    expect(el.querySelector('[data-live-earlier]')?.textContent).toBe('更早的 2 条回复');
     await act(async () => el.querySelector<HTMLButtonElement>('[data-live-earlier]')!.click());
     expect(bodies()).toEqual(['c1', 'a1', 'p1', 'a2', 'p2']);
   });

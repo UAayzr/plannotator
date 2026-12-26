@@ -87,7 +87,7 @@ describe('AnnotationPanel Questions section', () => {
     const rowEls = Array.from(el.querySelectorAll<HTMLElement>('[data-question-row]'));
     expect(rowEls.map((r) => r.dataset.questionRowStatus)).toEqual(['answered', 'open']);
     expect(rowEls[0].textContent).toContain('Local only');
-    expect(rowEls[1].textContent).toContain('Not answered yet');
+    expect(rowEls[1].textContent).toContain('尚未回答');
     // The comment stays a card; the answer does not become one.
     expect(cardIds(el)).toEqual(['c1']);
     await act(async () => { rowEls[1].click(); });
@@ -112,7 +112,7 @@ describe('AnnotationPanel Questions section', () => {
     expect(orphanRow.querySelector('[data-annotation-unanchored]')).not.toBeNull();
     expect(orphanRow.textContent).toContain('An old question?');
     await act(async () => {
-      Array.from(orphanRow.querySelectorAll('button')).find((b) => b.textContent === 'Remove answer')!.click();
+      Array.from(orphanRow.querySelectorAll('button')).find((b) => b.textContent === '移除答案')!.click();
     });
     expect(deleted).toEqual([orphan.id]);
   });

@@ -87,8 +87,8 @@ describe.if(hasDom)('AnnotationToolbar touch targets', () => {
     const find = (label: string) =>
       document.querySelector<HTMLButtonElement>(`.annotation-toolbar button[title="${label}"]`);
 
-    await act(async () => find('Delete')?.click());
-    await act(async () => find('Cancel')?.click());
+    await act(async () => find('删除')?.click());
+    await act(async () => find('取消')?.click());
     expect(annotated).toEqual([AnnotationType.DELETION]);
     expect(closes).toBe(1);
   });

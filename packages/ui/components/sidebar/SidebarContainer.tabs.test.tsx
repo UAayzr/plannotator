@@ -82,7 +82,7 @@ describe('SidebarContainer desktop tab bar', () => {
     stubWidths(180, 260);
     await renderRail();
 
-    for (const label of ['Contents', 'Messages', 'Files']) {
+    for (const label of ['目录', '消息', '文件']) {
       const button = tab(label);
       expect(button).toBeDefined();
       expect(button?.querySelector('span.sr-only')?.textContent).toBe(label);
@@ -95,7 +95,7 @@ describe('SidebarContainer desktop tab bar', () => {
     stubWidths(260, 260);
     await renderRail();
 
-    for (const label of ['Contents', 'Messages', 'Files']) {
+    for (const label of ['目录', '消息', '文件']) {
       const button = tab(label);
       expect(button).toBeDefined();
       expect(button?.querySelector('span.sr-only')).toBeNull();
@@ -107,6 +107,6 @@ describe('SidebarContainer desktop tab bar', () => {
     stubWidths(180, 260);
     await renderRail({ presentation: 'overlay' });
 
-    expect(tab('Files')?.querySelector('span.sr-only')).toBeNull();
+    expect(tab('文件')?.querySelector('span.sr-only')).toBeNull();
   });
 });

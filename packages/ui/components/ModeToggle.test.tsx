@@ -48,14 +48,14 @@ describe.skipIf(!hasDom)('ModeToggle', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
     act(() => trigger().click());
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
-    expect(option('System').getAttribute('aria-pressed')).toBe('true');
-    expect(option('Dark').getAttribute('aria-pressed')).toBe('false');
-    option('Dark').focus();
-    act(() => option('Dark').click());
+    expect(option('跟随系统').getAttribute('aria-pressed')).toBe('true');
+    expect(option('深色').getAttribute('aria-pressed')).toBe('false');
+    option('深色').focus();
+    act(() => option('深色').click());
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
     expectFocusOn(trigger());
     act(() => trigger().click());
-    expect(option('Dark').getAttribute('aria-pressed')).toBe('true');
+    expect(option('深色').getAttribute('aria-pressed')).toBe('true');
   });
 
   test('handles Escape inside the disclosure without closing its parent', () => {
@@ -63,7 +63,7 @@ describe.skipIf(!hasDom)('ModeToggle', () => {
     document.addEventListener('keydown', parentEscape);
     try {
       act(() => trigger().click());
-      const dark = option('Dark');
+      const dark = option('深色');
       dark.focus();
       const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
       act(() => { dark.dispatchEvent(tab); });

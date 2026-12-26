@@ -173,7 +173,7 @@ afterAll(() => {
 describe.if(hasDom)("Code review: a folder's right-click marks its files viewed", () => {
   test("marking and unmarking a folder saves each file's Viewed state and syncs GitHub's", async () => {
     await mountApp();
-    await chooseOnFolder("Mark 2 files viewed");
+    await chooseOnFolder("将 2 个文件 标记为已查看");
     const muted = () => rowEls().filter((r) => r.dataset.itemMuted === "true").map((r) => r.dataset.itemPath?.split("/").pop()).sort();
     await waitFor(() => muted().length === 2, "the folder's files dimmed");
     expect(muted()).toEqual(["orders.ts", "users.ts"]);
@@ -186,7 +186,7 @@ describe.if(hasDom)("Code review: a folder's right-click marks its files viewed"
     expect([...prViewed[0].filePaths].sort()).toEqual(["src/routes/orders.ts", "src/routes/users.ts"]);
 
     progress = [];
-    await chooseOnFolder("Mark 2 files not viewed");
+    await chooseOnFolder("将 2 个文件 标记为未查看");
     await waitFor(() => muted().length === 0, "the folder's files undimmed");
     expect(progress.every((write) => !write.viewed)).toBe(true);
     expect(progress).toHaveLength(2);
@@ -200,15 +200,15 @@ describe.if(hasDom)("Code review: a folder's right-click marks its files viewed"
     const lastDraft = () => drafts.at(-1);
     const sorted = (list?: string[]) => [...(list ?? [])].sort();
 
-    await chooseOnFolder("Mark 2 files viewed");
+    await chooseOnFolder("将 2 个文件 标记为已查看");
     await waitFor(() => lastDraft()?.viewedFiles?.length === 3, "a draft with the folder's files viewed");
     expect(lastDraft()?.autoViewSuppressed).toBeUndefined();
 
-    await chooseOnFolder("Mark 2 files not viewed");
+    await chooseOnFolder("将 2 个文件 标记为未查看");
     await waitFor(() => lastDraft()?.viewedFiles?.length === 1, "a draft with the folder's files unmarked");
     expect(sorted(lastDraft()?.autoViewSuppressed)).toEqual(["src/routes/orders.ts", "src/routes/users.ts"]);
 
-    await chooseOnFolder("Mark 2 files viewed");
+    await chooseOnFolder("将 2 个文件 标记为已查看");
     await waitFor(() => lastDraft()?.viewedFiles?.length === 3, "a draft with the folder's files marked again");
     expect(lastDraft()?.autoViewSuppressed).toBeUndefined();
   });

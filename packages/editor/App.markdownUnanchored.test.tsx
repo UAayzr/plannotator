@@ -189,7 +189,7 @@ describe.if(hasDom)("markdown unanchored chip", () => {
     await mount();
     expect(chipCount()).toBe(0);
 
-    const restore = findButton("Restore");
+    const restore = findButton("恢复");
     if (!restore) throw new Error("Draft recovery dialog did not offer Restore");
     await act(async () => { restore.click(); });
     await settleRepaint();
@@ -200,7 +200,7 @@ describe.if(hasDom)("markdown unanchored chip", () => {
     expect(chipCount()).toBe(1);
     // Deliberate copy pin: the chip's word is the whole signal.
     expect(document.querySelector("[data-annotation-unanchored]")?.textContent)
-      .toContain("Unanchored");
+      .toContain("未锚定");
     // The comment that did anchor is painted and unchipped.
     expect(document.querySelector('[data-bind-id="annLive"], [data-highlight-id="annLive"]'))
       .not.toBeNull();

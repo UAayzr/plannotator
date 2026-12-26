@@ -56,15 +56,15 @@ describe.if(hasDom)('native diagram review: resetCommentDrafts', () => {
     await show();
     await click('panel Client, 2 references');
     await click('Protocol');
-    await click('Comment');
+    await click('评论');
     await type('Does the client retry?');
     await escape();
-    await click('Comment');
+    await click('评论');
     expect(host.querySelector('textarea')?.value).toBe('Does the client retry?');
     await escape();
 
     await act(async () => resetCommentDrafts());
-    await click('Comment');
+    await click('评论');
     expect(host.querySelector('textarea')?.value).toBe('');
 
     await type('Half a thought');
@@ -74,7 +74,7 @@ describe.if(hasDom)('native diagram review: resetCommentDrafts', () => {
 
   test('an Ask AI question left unsent is gone after the reset', async () => {
     await show();
-    await click('Ask AI');
+    await click('询问 AI');
     await type('What happens on a timeout?');
     await act(async () => resetCommentDrafts());
     expect(host.querySelector('textarea')?.value).toBe('');

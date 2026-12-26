@@ -151,20 +151,20 @@ describe.if(hasDom)('Settings → Reviews', () => {
     configStore.set('diffOverflow', 'scroll');
     saved.clear();
     await mountPage();
-    await click(radio('Split or Unified', 'Unified'));
+    await click(radio('并排或统一视图', '统一'));
     expect(saved.get('plannotator-diff-style')).toBe('unified');
-    expect(radio('Split or Unified', 'Unified')?.getAttribute('aria-checked')).toBe('true');
-    await click(switchNamed('Wrap long lines'));
+    expect(radio('并排或统一视图', '统一')?.getAttribute('aria-checked')).toBe('true');
+    await click(switchNamed('长行自动换行'));
     expect(saved.get('plannotator-diff-overflow')).toBe('wrap');
-    expect(switchNamed('Wrap long lines')?.getAttribute('aria-checked')).toBe('true');
+    expect(switchNamed('长行自动换行')?.getAttribute('aria-checked')).toBe('true');
 
     await act(async () => root?.unmount());
     root = null;
     host?.remove();
     await mountPage({ isCompactTouchLayout: true });
-    expect(radioGroup('Split or Unified')).toBeNull();
-    expect(section('display')?.textContent).toContain('unified diffs for the session');
-    expect(switchNamed('Wrap long lines')).not.toBeNull();
+    expect(radioGroup('并排或统一视图')).toBeNull();
+    expect(section('display')?.textContent).toContain('本次会话中显示统一视图差异');
+    expect(switchNamed('长行自动换行')).not.toBeNull();
   });
 
   test('Semantic diffs: the master switch writes its key; off greys the moved-code switch and Power Up, and the key form stays usable', async () => {
@@ -173,33 +173,33 @@ describe.if(hasDom)('Settings → Reviews', () => {
     saved.clear();
     await mountPage();
     await showObserved();
-    expect(switchNamed('Show moved & renamed code')?.disabled).toBe(false);
+    expect(switchNamed('显示移动和重命名的代码')?.disabled).toBe(false);
 
-    await click(switchNamed('Show moved & renamed code'));
+    await click(switchNamed('显示移动和重命名的代码'));
     expect(saved.get('plannotator-diff-semantic')).toBe('false');
-    await click(switchNamed('Show moved & renamed code'));
+    await click(switchNamed('显示移动和重命名的代码'));
 
-    await click(switchNamed('Semantic changes'));
+    await click(switchNamed('语义更改'));
     expect(saved.get('plannotator-semantic-diff-enabled')).toBe('false');
     // Still there, greyed, saying why.
-    const moved = switchNamed('Show moved & renamed code');
+    const moved = switchNamed('显示移动和重命名的代码');
     expect(moved?.disabled).toBe(true);
     expect(moved?.getAttribute('aria-checked')).toBe('false');
-    expect(moved?.textContent).toContain('Off while Semantic changes is off.');
+    expect(moved?.textContent).toContain('语义更改关闭时，此项处于关闭状态。');
     const powerUp = switchNamed('Power Up');
     expect(powerUp?.disabled).toBe(true);
-    expect(powerUp?.textContent).toContain('Off while Semantic changes is off.');
+    expect(powerUp?.textContent).toContain('语义更改关闭时，此项处于关闭状态。');
     // A key can still be added or removed.
-    const key = section('powerUp')?.querySelector<HTMLInputElement>('input[aria-label="TypeSafe API key"]');
+    const key = section('powerUp')?.querySelector<HTMLInputElement>('input[aria-label="TypeSafe API 密钥"]');
     expect(key?.disabled).toBe(false);
     expect(section('powerUp')?.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
     // Layers that do not depend on it stay as they were.
-    expect(switchNamed('Call flow')?.disabled).toBe(false);
+    expect(switchNamed('调用流')?.disabled).toBe(false);
 
-    await click(switchNamed('Semantic changes'));
+    await click(switchNamed('语义更改'));
     expect(saved.get('plannotator-semantic-diff-enabled')).toBe('true');
-    expect(switchNamed('Show moved & renamed code')?.disabled).toBe(false);
-    expect(switchNamed('Show moved & renamed code')?.getAttribute('aria-checked')).toBe('true');
+    expect(switchNamed('显示移动和重命名的代码')?.disabled).toBe(false);
+    expect(switchNamed('显示移动和重命名的代码')?.getAttribute('aria-checked')).toBe('true');
   });
 
   test('Power Up: reads the host route only once its section is on screen, stays off without a key, and Motion writes its key', async () => {
@@ -217,7 +217,7 @@ describe.if(hasDom)('Settings → Reviews', () => {
     await showObserved();
     expect(asked).toEqual(['/host/opinion-route']);
     expect(switchNamed('Power Up')?.disabled).toBe(true);
-    await click(radio('Motion', 'Stream'));
+    await click(radio('动效', '流动'));
     expect(saved.get('plannotator-diff-power-up-motion')).toBe('stream');
   });
 
@@ -226,26 +226,26 @@ describe.if(hasDom)('Settings → Reviews', () => {
     configStore.set('tokenHoverDelay', 300);
     saved.clear();
     await mountPage();
-    const delayButtons = () => [...(radioGroup('How long the pointer rests before a card is requested')?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])];
+    const delayButtons = () => [...(radioGroup('指针停留多久后请求卡片')?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])];
     expect(delayButtons().length).toBe(3);
     expect(delayButtons().every((b) => !b.disabled)).toBe(true);
-    await click(radio('How long the pointer rests before a card is requested', 'Relaxed'));
+    await click(radio('指针停留多久后请求卡片', '慢'));
     expect(saved.get('plannotator-token-hover-delay')).toBe('700');
 
-    await click(radio('Hover cards', 'Off'));
+    await click(radio('悬停卡片', '关闭'));
     expect(saved.get('plannotator-token-hover-trigger')).toBe('off');
     expect(delayButtons().every((b) => b.disabled)).toBe(true);
-    expect(radioGroup('How long the pointer rests before a card is requested')?.getAttribute('aria-disabled')).toBe('true');
+    expect(radioGroup('指针停留多久后请求卡片')?.getAttribute('aria-disabled')).toBe('true');
   });
 
   test('Code Font Size writes its key, and Reset clears it', async () => {
     configStore.set('diffFontSize', '');
     saved.clear();
     await mountPage();
-    await slide('Code Font Size', 16);
+    await slide('代码字体大小', 16);
     expect(saved.get('plannotator-diff-font-size')).toBe('16px');
     expect(section('display')?.textContent).toContain('16px');
-    const reset = [...section('display')!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Reset');
+    const reset = [...section('display')!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === '重置');
     await click(reset ?? null);
     expect(configStore.get('diffFontSize')).toBe('');
   });
@@ -254,7 +254,7 @@ describe.if(hasDom)('Settings → Reviews', () => {
     configStore.set('diffTabSize', 7);
     saved.clear();
     await mountPage();
-    const increase = document.querySelector<HTMLButtonElement>('button[aria-label="Increase tab size"]');
+    const increase = document.querySelector<HTMLButtonElement>('button[aria-label="增大制表符宽度"]');
     await click(increase);
     expect(saved.get('plannotator-diff-tab-size')).toBe('8');
     expect(increase?.disabled).toBe(true);
@@ -268,11 +268,11 @@ describe.if(hasDom)('Settings → Reviews', () => {
     const writes: Array<[string, unknown]> = [];
     await mountPage({ onChange: (key, value) => void writes.push([key, value]) });
     await showObserved();
-    await click(switchNamed('Wrap long lines'));
-    await click(document.querySelector<HTMLButtonElement>('button[aria-label="Decrease tab size"]'));
-    await click(radio('Motion', 'Stream'));
-    await click(switchNamed('Semantic changes'));
-    await click(switchNamed('Call flow'));
+    await click(switchNamed('长行自动换行'));
+    await click(document.querySelector<HTMLButtonElement>('button[aria-label="减小制表符宽度"]'));
+    await click(radio('动效', '流动'));
+    await click(switchNamed('语义更改'));
+    await click(switchNamed('调用流'));
     await choose('Default diff view (Jujutsu)', 'jj-line');
     // The coupled Git setter writes the pair through the host too.
     await choose('Default diff view (Git)', 'uncommitted');
@@ -299,32 +299,32 @@ describe.if(hasDom)('Settings → Reviews', () => {
 
   test('a host leaves out the rows it cannot honour; the rest stay', async () => {
     await mountPage();
-    expect(switchNamed('Hide whitespace')).not.toBeNull();
-    expect(radioGroup('Minimap')).not.toBeNull();
-    expect(radioGroup('Hover cards')).not.toBeNull();
+    expect(switchNamed('隐藏空白')).not.toBeNull();
+    expect(radioGroup('缩略图')).not.toBeNull();
+    expect(radioGroup('悬停卡片')).not.toBeNull();
     expect(document.querySelector('select[aria-label="Default diff view (Git)"]')).not.toBeNull();
 
     await remount({ rows: { hideWhitespace: false, minimap: false, hoverCards: false, defaultDiffViews: false } });
-    expect(switchNamed('Hide whitespace')).toBeNull();
-    expect(radioGroup('Minimap')).toBeNull();
-    expect(radioGroup('Hover cards')).toBeNull();
-    expect(radioGroup('How long the pointer rests before a card is requested')).toBeNull();
-    expect(radioGroup('Default file grouping')).toBeNull();
+    expect(switchNamed('隐藏空白')).toBeNull();
+    expect(radioGroup('缩略图')).toBeNull();
+    expect(radioGroup('悬停卡片')).toBeNull();
+    expect(radioGroup('指针停留多久后请求卡片')).toBeNull();
+    expect(radioGroup('默认文件分组')).toBeNull();
     expect(document.querySelector('select[aria-label="Default diff view (Git)"]')).toBeNull();
     expect(document.querySelector('select[aria-label="Default diff view (Jujutsu)"]')).toBeNull();
-    expect(switchNamed('Wrap long lines')).not.toBeNull();
-    expect(switchNamed('Whole file')).not.toBeNull();
-    expect(switchNamed('Auto-mark viewed')).not.toBeNull();
+    expect(switchNamed('长行自动换行')).not.toBeNull();
+    expect(switchNamed('整个文件')).not.toBeNull();
+    expect(switchNamed('自动标记已查看')).not.toBeNull();
   });
 
   test('Call flow: its switch writes its key, and its caveat is one plain line', async () => {
     configStore.set('callFlowEnabled', false);
     saved.clear();
     await mountPage();
-    await click(switchNamed('Call flow'));
+    await click(switchNamed('调用流'));
     expect(saved.get('plannotator-call-flow-enabled')).toBe('true');
-    expect(switchNamed('Call flow')?.getAttribute('aria-checked')).toBe('true');
-    expect(section('callFlow')?.textContent).toContain('Call flow is syntactic.');
+    expect(switchNamed('调用流')?.getAttribute('aria-checked')).toBe('true');
+    expect(section('callFlow')?.textContent).toContain('调用流基于语法分析。');
   });
 
   test('Package changes: both switches go to the host setting; no setting, no section; the environment locks the lookup', async () => {
@@ -336,8 +336,8 @@ describe.if(hasDom)('Settings → Reviews', () => {
       setLookup: async (next) => { calls.push(['lookup', next]); return true; },
     };
     await mountPage({ packageChangesSetting: setting });
-    await click(switchNamed('Package changes'));
-    await click(switchNamed('Look up packages on npm'));
+    await click(switchNamed('依赖包更改'));
+    await click(switchNamed('在 npm 上查询包'));
     expect(calls).toEqual([['card', false], ['lookup', true]]);
 
     await act(async () => root?.unmount());
@@ -350,7 +350,7 @@ describe.if(hasDom)('Settings → Reviews', () => {
     root = null;
     host?.remove();
     await mountPage({ packageChangesSetting: { ...setting, lookupEnv: false } });
-    expect(switchNamed('Look up packages on npm')?.disabled).toBe(true);
+    expect(switchNamed('在 npm 上查询包')?.disabled).toBe(true);
     expect(section('packages')?.textContent).toContain('PLANNOTATOR_PACKAGE_LOOKUP=0');
   });
 
@@ -360,9 +360,9 @@ describe.if(hasDom)('Settings → Reviews', () => {
     configStore.set('defaultDiffType', 'uncommitted');
     saved.clear();
     await mountPage();
-    await click(switchNamed('Auto-mark viewed'));
+    await click(switchNamed('自动标记已查看'));
     expect(saved.get('plannotator-review-auto-viewed')).toBe('false');
-    await click(radio('Default file grouping', 'By git status'));
+    await click(radio('默认文件分组', '按 Git 状态'));
     expect(saved.get('plannotator-review-panel-view')).toBe('sections');
     // The shared setter keeps the pair coupled: git-status grouping only renders since-base.
     expect(configStore.get('defaultDiffType')).toBe('since-base');
@@ -370,16 +370,16 @@ describe.if(hasDom)('Settings → Reviews', () => {
 
   test('Files and defaults: this repository cannot group by git status, so the row says so', async () => {
     await mountPage({ sinceBaseUnavailable: true });
-    expect(section('files')?.textContent).toContain("isn't available in this repository");
+    expect(section('files')?.textContent).toContain('此仓库无法按 Git 状态分组');
   });
 
   test('code review has one Reviews tab where the four were', async () => {
     await mountSettings('review');
     const tabs = sidebarTabs();
-    expect(tabs).toContain('Reviews');
+    expect(tabs).toContain('审阅');
     for (const old of ['Review', 'Editor', 'Semantic diffs', 'Analysis']) expect(tabs).not.toContain(old);
-    expect(tabs.indexOf('Reviews')).toBe(tabs.indexOf('Theme') + 1);
-    expect(tabs.indexOf('Comments')).toBe(tabs.indexOf('Reviews') + 1);
+    expect(tabs.indexOf('审阅')).toBe(tabs.indexOf('主题') + 1);
+    expect(tabs.indexOf('评论')).toBe(tabs.indexOf('审阅') + 1);
   });
 
   for (const [old, landing] of [['semantic', 'semantic'], ['analysis', 'semantic'], ['review', 'files'], ['display', null], ['reviews', null]] as const) {
@@ -389,7 +389,7 @@ describe.if(hasDom)('Settings → Reviews', () => {
         scrolled.push(this.getAttribute('data-review-settings-section') ?? '?');
       };
       await mountSettings('review', old);
-      expect(activeSidebarTab()).toBe('Reviews');
+      expect(activeSidebarTab()).toBe('审阅');
       expect(document.querySelector('[data-review-settings]')).not.toBeNull();
       expect(scrolled).toEqual(landing ? [landing] : []);
     });
@@ -401,7 +401,7 @@ describe.if(hasDom)('Settings → Reviews', () => {
       scrolled.push(this.getAttribute('data-review-settings-section') ?? '?');
     };
     await mountSettings('review', 'reviews', 'powerUp');
-    expect(activeSidebarTab()).toBe('Reviews');
+    expect(activeSidebarTab()).toBe('审阅');
     expect(scrolled).toEqual(['powerUp']);
   });
 
@@ -412,14 +412,14 @@ describe.if(hasDom)('Settings → Reviews', () => {
     };
     await mountSettings('review', 'reviews', 'powerUp');
     expect(scrolled).toEqual(['powerUp']);
-    await click(document.querySelector<HTMLButtonElement>('button[aria-label="Close settings"]'));
+    await click(document.querySelector<HTMLButtonElement>('button[aria-label="关闭设置"]'));
     expect(document.querySelector('[data-review-settings]')).toBeNull();
 
     // Opened again with no link (the host's open signal goes off, then on with no tab).
     const render = (open: boolean) => root?.render(<Settings taterMode={false} onTaterModeChange={() => {}} mode="review" externalOpen={open} />);
     await act(async () => render(false));
     await act(async () => render(true));
-    expect(activeSidebarTab()).toBe('Reviews');
+    expect(activeSidebarTab()).toBe('审阅');
     expect(document.querySelector('[data-review-settings]')).not.toBeNull();
     expect(scrolled).toEqual(['powerUp']);
   });
@@ -435,19 +435,19 @@ describe.if(hasDom)('Settings → Reviews', () => {
     expect(switchNamed('Power Up')?.getAttribute('aria-checked')).toBe('true');
 
     saved.clear();
-    await click(switchNamed('Semantic changes'));
+    await click(switchNamed('语义更改'));
     expect(switchNamed('Power Up')?.disabled).toBe(true);
     expect(switchNamed('Power Up')?.getAttribute('aria-checked')).toBe('false');
     expect(saved.has('plannotator-diff-power-up')).toBe(false);
     expect(configStore.get('diffPowerUp')).toBe(true);
 
-    await click(switchNamed('Semantic changes'));
+    await click(switchNamed('语义更改'));
     expect(switchNamed('Power Up')?.getAttribute('aria-checked')).toBe('true');
   });
 
   test('outside code review, "display" still opens Display', async () => {
     await mountSettings('plan', 'display');
-    expect(activeSidebarTab()).toBe('Display');
+    expect(activeSidebarTab()).toBe('显示');
     expect(document.querySelector('[data-review-settings]')).toBeNull();
   });
 });

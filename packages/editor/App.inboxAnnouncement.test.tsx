@@ -173,7 +173,7 @@ function closeButton(): HTMLButtonElement {
 
 function gotIt(selector: string): HTMLButtonElement {
   const button = Array.from(document.querySelectorAll<HTMLButtonElement>(`${selector} button`))
-    .find((candidate) => candidate.textContent?.trim() === "Got it");
+    .find((candidate) => candidate.textContent?.trim() === "知道了");
   if (!button) throw new Error("Dismiss action did not render");
   return button;
 }

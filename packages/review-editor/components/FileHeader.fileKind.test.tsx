@@ -30,7 +30,7 @@ describe.if(hasDom)('FileHeader file kind', () => {
     const el = await mount(<FileHeader filePath="src/a.test.ts" patch={patch} isTest />);
     const flask = el.querySelector('[data-file-kind-icon="test"]');
     expect(flask).not.toBeNull();
-    expect(flask!.getAttribute('aria-label')).toBe('Test file');
+    expect(flask!.getAttribute('aria-label')).toBe('测试文件');
   });
 
   test('other files show no kind icon', async () => {

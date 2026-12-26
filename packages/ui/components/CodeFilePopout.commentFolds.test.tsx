@@ -191,19 +191,19 @@ describe.if(hasDom)('CodeFileView comment folds', () => {
 
     // One of two comments: the bubble stays, focus goes to it.
     await click(bubble(42));
-    await click(cardButton('b', 'Delete comment'));
+    await click(cardButton('b', '删除评论'));
     expect(deleted).toEqual(['b']);
     expectFocusOn(bubble(42), 'the line 42 bubble');
     await redraw(props([A, RANGE]));
 
     // The line's last comment: its bubble goes too, focus moves to the next bubble.
-    await click(cardButton('a', 'Delete comment'));
+    await click(cardButton('a', '删除评论'));
     await redraw(props([RANGE]));
     expectFocusOn(bubble(52), 'the line 52 bubble');
 
     // The file's last comment: focus stays in the file.
     await click(bubble(52));
-    await click(cardButton('r', 'Delete comment'));
+    await click(cardButton('r', '删除评论'));
     await redraw(props([]));
     expectFocusOn(fileArea(), 'the file');
     expect(deleted).toEqual(['b', 'a', 'r']);
@@ -239,11 +239,11 @@ describe.if(hasDom)('CodeFileView comment folds', () => {
       onDeleteAnnotation: (id) => deletes.push(id),
     });
     await click(bubble(42));
-    await click(cardButton('a', 'Delete comment'));
+    await click(cardButton('a', '删除评论'));
     expect(deletes).toEqual(['a']);
-    await click(cardButton('a', 'Edit comment'));
+    await click(cardButton('a', '编辑评论'));
     const card = host!.querySelector<HTMLElement>('[data-code-annotation-id="a"]')!;
-    await click([...card.querySelectorAll('button')].find((b) => b.textContent === 'Save') ?? null);
+    await click([...card.querySelectorAll('button')].find((b) => b.textContent === '保存') ?? null);
     expect(edits).toEqual(['a']);
   });
 

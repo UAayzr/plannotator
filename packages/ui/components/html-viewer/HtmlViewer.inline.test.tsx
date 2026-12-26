@@ -67,7 +67,7 @@ const resize = (frame: HTMLIFrameElement, height: number) =>
   act(async () => {
     window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { type: 'plannotator-bridge-resize', height } }));
   });
-const globalComment = (host: HTMLElement) => host.querySelector('button[title="Add global comment"]');
+const globalComment = (host: HTMLElement) => host.querySelector('button[title="添加全局评论"]');
 
 describe.if(hasDom)('HtmlViewer inline', () => {
   test('absent: the card, the bar, the armed ring and the bridge-sized frame, as before', async () => {
@@ -230,7 +230,7 @@ describe.if(hasDom)('HtmlViewer inline', () => {
         setter!.call(box, 'Words.');
         box.dispatchEvent(new Event('input', { bubbles: true }));
       });
-      const button = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')).find((b) => b.textContent === 'Save' || b.textContent === 'Comment')!;
+      const button = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comment-popover] button')).find((b) => b.textContent === '保存' || b.textContent === '评论')!;
       await act(async () => button.click());
       expect(added.length).toBe(1);
       expect(added[0]!.htmlAnchor).toEqual(asked ? { selector: 'div', tagName: 'div', structure } : undefined);

@@ -116,7 +116,7 @@ describe('the scenario table', () => {
     expect(parts.indexOf('why')).toBeLessThan(parts.indexOf('scenarios'));
     expect(parts.indexOf('scenarios')).toBeLessThan(parts.indexOf('tradeoffs'));
     const table = section.querySelector('table')!;
-    expect(text(table.querySelector('caption'))).toBe('Scenarios');
+    expect(text(table.querySelector('caption'))).toBe('场景');
     const cols = [...table.querySelectorAll('thead th[scope="col"]')].map(text);
     expect(cols).toEqual(['Scenario', 'Nowhere', 'Local only', 'Server-side']);
     expect([...table.querySelectorAll('tbody th[scope="row"]')].map(text)).toEqual(['You edit offline on a plane', 'Ada and Bob edit the same line']);
@@ -144,8 +144,8 @@ describe('the scenario table', () => {
 
   test.skipIf(!hasDom)('one scenario is titled "Scenario"', async () => {
     const el = await mount(<Harness markdown={card(TABLE.split('\n').slice(0, 3).join('\n'))} />);
-    expect(text(el.querySelector('[data-question-scenarios-table] caption'))).toBe('Scenario');
-    expect(el.querySelector('[data-question-scenarios-list] > ul')!.getAttribute('aria-label')).toBe('Scenario');
+    expect(text(el.querySelector('[data-question-scenarios-table] caption'))).toBe('场景');
+    expect(el.querySelector('[data-question-scenarios-list] > ul')!.getAttribute('aria-label')).toBe('场景');
   });
 
   test.skipIf(!hasDom)('right-to-left words take their own direction: every situation, header and cell is dir="auto"', async () => {
@@ -180,7 +180,7 @@ describe('the scenario table', () => {
     const el = await mount(<Harness markdown={card()} />);
     await pickLabel(el, 'Server-side per user');
     const list = el.querySelector('[data-question-scenarios-list] > ul')!;
-    expect(list.getAttribute('aria-label')).toBe('Scenarios');
+    expect(list.getAttribute('aria-label')).toBe('场景');
     const items = [...list.children];
     expect(items.map((li) => li.tagName)).toEqual(['LI', 'LI']);
     const heading = items[0]!.querySelector('[role="heading"]')!;

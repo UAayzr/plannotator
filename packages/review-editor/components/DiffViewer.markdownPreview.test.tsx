@@ -235,7 +235,7 @@ describe.if(hasDom)('Markdown preview (DOM)', () => {
     const outside = Array.from(el.querySelectorAll('[data-local-link="unavailable"]'))
       .find((node) => node.textContent === 'outside');
     expect(outside).toBeDefined();
-    expect(outside!.getAttribute('title')).toBe('Not in this review');
+    expect(outside!.getAttribute('title')).toBe('不在此审阅中');
     expect(linkByText(el, 'outside')).toBeUndefined();
 
     // External links open a new tab, never this one.
@@ -266,7 +266,7 @@ describe.if(hasDom)('Markdown preview (DOM)', () => {
     expect(isPreviewOn(el)).toBe(true);
 
     await act(async () => {
-      el.querySelector<HTMLButtonElement>('button[title="Add file-scoped comment"]')!.click();
+      el.querySelector<HTMLButtonElement>('button[title="添加文件级评论"]')!.click();
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
     expect(document.body.querySelector('textarea')).not.toBeNull();
@@ -434,7 +434,7 @@ describe.if(hasDom)('Markdown preview (DOM)', () => {
       expect(img.getAttribute('src')!.startsWith('/api/review-markdown-image?')).toBe(true);
     }
     const labels = Array.from(preview.querySelectorAll('[data-image-unavailable]')).map((n) => n.textContent);
-    expect(labels).toContain('Video');
+    expect(labels).toContain('视频');
 
     // An image the server refuses (an absolute path, say) shows the
     // placeholder instead of a broken image once it fails to load.

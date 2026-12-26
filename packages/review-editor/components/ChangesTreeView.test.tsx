@@ -164,9 +164,9 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
       <Tree files={working} activeFileIndex={0} sinceBaseSections={sections} stagedFiles={new Set(['src/staged.ts'])} viewedFiles={new Set(['src/edited.ts'])} groupBy="status" onSelectGroupBy={() => {}} statusGroupingAvailable />,
     );
     expect(rowEls(el).some((r) => r.querySelector('[data-item-part-id]'))).toBe(false);
-    expect(row(el, 'Unstaged/edited.ts').dataset.itemMuted).toBe('true');
-    expect(row(el, 'Staged/staged.ts').dataset.itemMuted).toBeUndefined();
-    expect(trail(el, 'Unstaged/')[0]).toBe('1/1');
+    expect(row(el, '未暂存/edited.ts').dataset.itemMuted).toBe('true');
+    expect(row(el, '已暂存/staged.ts').dataset.itemMuted).toBeUndefined();
+    expect(trail(el, '未暂存/')[0]).toBe('1/1');
   });
 
   test('a file row reads name, its comment count, its numbers and its status letter at the right edge', async () => {
@@ -180,7 +180,7 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
     expect(row(el, 'edited.ts').querySelector('[data-item-section="git"]')?.textContent).toBe('M');
     expect(row(el, 'new.ts').querySelector('[data-item-section="git"]')?.textContent).toBe('U');
     expect(trail(el, 'edited.ts')).toEqual(['2', '+3', '−2']);
-    expect(row(el, 'edited.ts').querySelector('[title="2 comments"]')).not.toBeNull();
+    expect(row(el, 'edited.ts').querySelector('[title="2 条评论"]')).not.toBeNull();
     expect(trail(el, 'committed.ts')).toEqual(['+1']);
   });
 
@@ -192,7 +192,7 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
     const tree = (staged: string[], extra: TreeProps = {}) => (
       <Tree files={working} activeFileIndex={0} sinceBaseSections={sections} viewedFiles={viewedFiles} annotations={annotations} stagedFiles={new Set(staged)} {...extra} />
     );
-    const mark = (el: HTMLElement, path: string) => row(el, path).querySelector<HTMLElement>('[data-item-section="trail"] [title="Staged"]');
+    const mark = (el: HTMLElement, path: string) => row(el, path).querySelector<HTMLElement>('[data-item-section="trail"] [title="已暂存"]');
     const el = await mount(tree(['src/staged.ts']));
     expect(mark(el, 'staged.ts')).not.toBeNull();
     // A mark, not a button.
@@ -211,8 +211,8 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
     const el = await mount(
       <Tree files={working} activeFileIndex={0} sinceBaseSections={sections} stagedFiles={new Set(['src/staged.ts'])} groupBy="status" onSelectGroupBy={() => {}} statusGroupingAvailable />,
     );
-    expect(rows(el)).toContain('Staged/staged.ts');
-    expect(row(el, 'Staged/staged.ts').querySelector('[title="Staged"]')).toBeNull();
+    expect(rows(el)).toContain('已暂存/staged.ts');
+    expect(row(el, '已暂存/staged.ts').querySelector('[title="已暂存"]')).toBeNull();
   });
 
   test('a renamed file names its old path then its new path on hover', async () => {
@@ -237,7 +237,7 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
     await act(async () => row(el, b).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, button: 2, clientX: 10, clientY: 10 })));
     await settle();
     const items = [...document.querySelectorAll('.review-tree-menu [role="menuitem"]')].map((item) => item.textContent);
-    expect(items).toEqual(['Copy path', 'Copy filename', 'Copy full path']);
+    expect(items).toEqual(['复制路径', '复制文件名', '复制完整路径']);
   });
 
   test('typing in the search box filters and opens nothing; Enter opens the match; arrows from the box open as they move', async () => {
@@ -354,10 +354,10 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
       <Tree files={working} activeFileIndex={0} sinceBaseSections={sections} stagedFiles={new Set(staged)} groupBy="status" onSelectGroupBy={() => {}} statusGroupingAvailable />
     );
     const el = await mount(tree(['src/staged.ts']));
-    expect(rows(el).filter((path) => path?.endsWith('/') && !path.slice(0, -1).includes('/'))).toEqual(['Committed/', 'Staged/', 'Unstaged/', 'Untracked/']);
+    expect(rows(el).filter((path) => path?.endsWith('/') && !path.slice(0, -1).includes('/'))).toEqual(['已提交/', '已暂存/', '未暂存/', '未跟踪/']);
     await rerender(tree(['src/staged.ts', 'src/edited.ts']));
-    expect(rows(el)).toContain('Staged/edited.ts');
-    expect(rows(el)).not.toContain('Unstaged/');
+    expect(rows(el)).toContain('已暂存/edited.ts');
+    expect(rows(el)).not.toContain('未暂存/');
   });
 
   test('arrow keys inside the tree open the next file', async () => {
@@ -404,7 +404,7 @@ describe.skipIf(!hasDom)('The Changes tree on Pierre trees', () => {
     expect(trail(el, path('huge.ts'))).toEqual(['+12.3k', '\u22129,876']);
     expect(trail(el, path('small.ts'))).toEqual(['+7']);
     const added = row(el, path('huge.ts')).querySelector<HTMLElement>('[data-item-section="trail"] > span')!;
-    expect(added.getAttribute('title') ?? added.querySelector('[title]')?.getAttribute('title')).toBe('12,345 lines added');
+    expect(added.getAttribute('title') ?? added.querySelector('[title]')?.getAttribute('title')).toBe('12,345 行新增');
   });
 
   test('clicking the file that is already selected opens it, as any other row would', async () => {

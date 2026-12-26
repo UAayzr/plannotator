@@ -645,7 +645,7 @@ describe("buildProseFeedback — artifact annotations", () => {
 
     const output = buildProseFeedback([], [annotation], undefined);
     expect(output).toContain("# PR Artifact Feedback");
-    expect(output).toContain("Demo recording — Video at 1:23");
+    expect(output).toContain("Demo recording — 视频 1:23");
     expect(output).toContain("In reply to the artifact source comment by @alice");
     expect(output).toContain("> Here is the UI recording.");
     expect(output).toContain("https://github.com/acme/widgets/pull/42#issuecomment-9");
@@ -661,7 +661,7 @@ describe("buildProseFeedback — artifact annotations", () => {
       createdAt: 1,
       artifact: { ...artifact, anchor: { ...artifact.anchor, mark: { shape: "pin", x: 0.25, y: 0.4 } } },
     };
-    expect(buildProseFeedback([], [annotation], undefined)).toContain("Demo recording — Video at 1:23, pinned 25% from the left, 40% from the top\n");
+    expect(buildProseFeedback([], [annotation], undefined)).toContain("Demo recording — 视频 1:23，pinned 25% from the left, 40% from the top\n");
   });
 
   it("keeps description artifact feedback separate from PR-description text anchors", () => {
@@ -684,7 +684,7 @@ describe("buildProseFeedback — artifact annotations", () => {
     };
 
     const output = buildProseFeedback([annotation], [], "![Hero image](https://example.com/hero.png)");
-    expect(output).toContain("Hero image — Pin at 25%, 40%");
+    expect(output).toContain("Hero image — 固定于 25%, 40%");
     expect(output).toContain("Regarding an artifact in the PR description.");
     expect(output).toContain("Crop this more tightly.");
   });

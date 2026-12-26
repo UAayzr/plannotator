@@ -70,7 +70,7 @@ describe.if(hasDom)('auto-viewed notice, inline and once', () => {
     configStore.set('reviewAutoViewed', true);
     await render(1);
     await act(async () => show!());
-    const button = [...host!.querySelectorAll('button')].find((b) => b.textContent === 'Turn off')!;
+    const button = [...host!.querySelectorAll('button')].find((b) => b.textContent === '关闭')!;
     await act(async () => button.click());
     expect(configStore.get('reviewAutoViewed')).toBe(false);
     expect(host!.querySelector('[data-auto-viewed-notice]')!.getAttribute('data-auto-viewed-notice')).toBe('off');

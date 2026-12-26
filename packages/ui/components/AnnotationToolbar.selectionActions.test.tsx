@@ -119,12 +119,12 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     await mount();
     // The pin: the exact button set and order Plannotator ships, and no
     // trace of either seam in the DOM.
-    expect(buttonTitles()).toEqual(['Copy', 'Delete', 'Comment', 'Quick label', 'Looks good', 'Cancel']);
+    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']);
     expect(wand()).toBeNull();
     expect(document.querySelectorAll('[data-selection-actions]').length).toBe(0);
     expect(document.querySelectorAll('[data-selection-actions-picker]').length).toBe(0);
     // No stray attributes on the buttons the seam touched.
-    const zap = Array.from(toolbar().querySelectorAll('button')).find((b) => b.title === 'Quick label')!;
+    const zap = Array.from(toolbar().querySelectorAll('button')).find((b) => b.title === '快捷标签')!;
     expect(zap.getAttributeNames().sort()).toEqual([
       'class', 'data-pn-touch-target', 'data-pn-touch-target-icon', 'title',
     ]);
@@ -133,11 +133,11 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
   test('an EMPTY selectionActions array renders no wand', async () => {
     await mount({ selectionActions: [] });
     expect(wand()).toBeNull();
-    expect(buttonTitles()).toEqual(['Copy', 'Delete', 'Comment', 'Quick label', 'Looks good', 'Cancel']);
+    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']);
   });
 
   test('rich copy is the one Copy button, shown also where the plain Copy is hidden; without it, unchanged', async () => {
-    const rich = ['Copy', 'Delete', 'Comment', 'Quick label', 'Looks good', 'Cancel'];
+    const rich = ['复制', '删除', '评论', '快捷标签', 'Looks good', '取消'];
     await mount({ richCopyHtml: '<p><strong>SELECTED</strong></p>' });
     expect(buttonTitles()).toEqual(rich);
 
@@ -163,11 +163,11 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ copyText: 'SELECTED' });
       const copy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy')!;
+        .find((button) => button.title === '复制')!;
       await click(copy);
       expect(writeText).toHaveBeenCalledWith('SELECTED');
       expect(write).not.toHaveBeenCalled();
-      expect(buttonTitles()).toContain('Copied!');
+      expect(buttonTitles()).toContain('已复制！');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -190,7 +190,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ copyText: 'SELECTED', richCopyHtml: '<p><strong>SELECTED</strong></p>', hideCopyButton: true });
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy');
+        .find((button) => button.title === '复制');
       if (!richCopy) throw new Error('rich-copy action missing');
       await click(richCopy);
 
@@ -199,7 +199,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
       expect(Object.keys(items ?? {}).sort()).toEqual(['text/html', 'text/plain']);
       expect(await items!['text/html'].text()).toBe('<p><strong>SELECTED</strong></p>');
       expect(await items!['text/plain'].text()).toBe('SELECTED');
-      expect(buttonTitles()).toContain('Copied!');
+      expect(buttonTitles()).toContain('已复制！');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -218,7 +218,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
       await press('a');
       expect(build).not.toHaveBeenCalled();
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy')!;
+        .find((button) => button.title === '复制')!;
       await click(richCopy);
       expect(build).toHaveBeenCalledTimes(1);
     } finally {
@@ -241,7 +241,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ getRichCopy: () => ({ html: '<p>SELECTED</p>', text: 'SELECTED' }) });
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy')!;
+        .find((button) => button.title === '复制')!;
       await click(richCopy);
       flushToolbarCounts();
       expect(bodies.map((body) => JSON.parse(body).counts)).toEqual([{ copy: 1 }]);
@@ -261,11 +261,11 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ getRichCopy: () => ({ tooLarge: true, text: 'the whole selection' }) });
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy')!;
+        .find((button) => button.title === '复制')!;
       await click(richCopy);
       expect(write).not.toHaveBeenCalled();
       expect(writeText).toHaveBeenCalledWith('the whole selection');
-      expect(buttonTitles()).toContain('Copied as plain text (too large for rich text)');
+      expect(buttonTitles()).toContain('已作为纯文本复制（内容过大，无法使用富文本）');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -282,11 +282,11 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ richCopyHtml: '<p><strong>SELECTED</strong></p>' });
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy');
+        .find((button) => button.title === '复制');
       if (!richCopy) throw new Error('rich-copy action missing');
       await click(richCopy);
       expect(writeText).toHaveBeenCalledWith('SELECTED');
-      expect(buttonTitles()).toContain('Copied as plain text (rich clipboard unavailable)');
+      expect(buttonTitles()).toContain('已作为纯文本复制（富文本剪贴板不可用）');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -310,7 +310,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
       }
       expect(write).not.toHaveBeenCalled();
       expect(writeText).not.toHaveBeenCalled();
-      expect(buttonTitles()).toContain('Copy');
+      expect(buttonTitles()).toContain('复制');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -330,7 +330,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     try {
       await mount({ copyText: 'FIRST', richCopyHtml: '<p>FIRST</p>' });
       const richCopy = Array.from(toolbar().querySelectorAll<HTMLButtonElement>('button'))
-        .find((button) => button.title === 'Copy')!;
+        .find((button) => button.title === '复制')!;
       await click(richCopy);
       expect(write).toHaveBeenCalledTimes(1);
 
@@ -354,8 +354,8 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
         await Promise.resolve();
       });
 
-      expect(buttonTitles()).toContain('Copy');
-      expect(buttonTitles()).not.toContain('Copied!');
+      expect(buttonTitles()).toContain('复制');
+      expect(buttonTitles()).not.toContain('已复制！');
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
@@ -370,7 +370,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
       quickLabels: false,
     });
     const titles = buttonTitles();
-    expect(titles).toEqual(['Copy', 'Delete', 'Comment', 'Actions', 'Looks good', 'Cancel']);
+    expect(titles).toEqual(['复制', '删除', '评论', '操作', 'Looks good', '取消']);
     expect(wand()).not.toBeNull();
   });
 
@@ -385,7 +385,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     expect(button).not.toBeNull();
     expect(button!.querySelector('[data-host-icon]')).not.toBeNull();
     expect(button!.querySelector('svg')).toBeNull();
-    expect(button!.title).toBe('Actions');
+    expect(button!.title).toBe('操作');
     expect(button!.getAttribute('data-selection-actions')).toBe('true');
   });
 
@@ -398,7 +398,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
   test('with both, the wand sits immediately left of the Zap', async () => {
     await mount({ selectionActions: [{ id: 'a', label: 'Ask', onSelect: () => {} }] });
     expect(buttonTitles()).toEqual([
-      'Copy', 'Delete', 'Comment', 'Actions', 'Quick label', 'Looks good', 'Cancel',
+      '复制', '删除', '评论', '操作', '快捷标签', 'Looks good', '取消',
     ]);
   });
 

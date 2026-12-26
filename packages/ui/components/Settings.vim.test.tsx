@@ -53,18 +53,18 @@ describe('Settings Vim panel', () => {
     await act(async () => buttonWithExactText('Vim').click());
 
     const vimToggle = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="Vim controls"]',
+      'button[role="switch"][aria-label="Vim 控制"]',
     );
     const hudToggle = document.querySelector<HTMLButtonElement>(
       'button[role="switch"][aria-label="Vim HUD"]',
     );
     const keyPanelToggle = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="Key panel"]',
+      'button[role="switch"][aria-label="按键面板"]',
     );
     expect(vimToggle).not.toBeNull();
     expect(hudToggle?.disabled).toBe(true);
     expect(keyPanelToggle?.disabled).toBe(true);
-    expect(document.body.textContent).toContain('Learn while you navigate');
+    expect(document.body.textContent).toContain('边导航边学习');
 
     await act(async () => vimToggle?.click());
     expect(hudToggle?.disabled).toBe(false);
@@ -77,10 +77,10 @@ describe('Settings Vim panel', () => {
     await act(async () => keyPanelToggle?.click());
     expect(configStore.get('vimHudKeyPanelEnabled')).toBe(false);
 
-    await act(async () => buttonWithExactText('Shortcuts').click());
-    expect(document.querySelector('button[role="switch"][aria-label="Vim controls"]')).toBeNull();
+    await act(async () => buttonWithExactText('快捷键').click());
+    expect(document.querySelector('button[role="switch"][aria-label="Vim 控制"]')).toBeNull();
     expect(document.querySelector('button[role="switch"][aria-label="Vim HUD"]')).toBeNull();
-    expect(document.querySelector('button[role="switch"][aria-label="Key panel"]')).toBeNull();
+    expect(document.querySelector('button[role="switch"][aria-label="按键面板"]')).toBeNull();
   });
 
   test.skipIf(!hasDom)('does not offer document Vim settings in code review', async () => {
@@ -98,7 +98,7 @@ describe('Settings Vim panel', () => {
     await act(async () => buttonWithExactText('Vim').click());
 
     expect(
-      document.querySelector('button[role="switch"][aria-label="Vim controls"]'),
+      document.querySelector('button[role="switch"][aria-label="Vim 控制"]'),
     ).not.toBeNull();
   });
 

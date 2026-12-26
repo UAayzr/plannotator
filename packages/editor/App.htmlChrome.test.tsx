@@ -168,7 +168,7 @@ const folderFetch: typeof fetch = async (input) => {
 
 function diffToggle(): HTMLButtonElement | undefined {
   return Array.from(document.querySelectorAll("button"))
-    .find((button) => /changes vs previous version/.test(button.title));
+    .find((button) => /与上一版本的更改/.test(button.title));
 }
 
 function refreshButton(): HTMLButtonElement | null {
@@ -356,7 +356,7 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     expect(toolsToggle()).toBeNull();
 
     await openOptionsMenu();
-    const show = findMenuItem("Show tools");
+    const show = findMenuItem("显示工具");
     if (!show) throw new Error('compact menu is missing the "Show tools" action');
     await act(async () => show.click());
     expect(floatingCluster()).not.toBeNull();
@@ -374,14 +374,14 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     expect(armedRing()).not.toBeNull();
 
     await openOptionsMenu();
-    const interact = findMenuItem("Interact with page");
+    const interact = findMenuItem("与页面交互");
     if (!interact) throw new Error('compact menu is missing the "Interact with page" action');
     await act(async () => interact.click());
     expect(armedRing()).toBeNull();
 
     // And back: the same slot re-arms.
     await openOptionsMenu();
-    const annotate = findMenuItem("Annotate page");
+    const annotate = findMenuItem("批注页面");
     if (!annotate) throw new Error('compact menu is missing the "Annotate page" action');
     await act(async () => annotate.click());
     expect(armedRing()).not.toBeNull();
@@ -398,7 +398,7 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     expect(refreshButton()).toBeNull();
 
     await openOptionsMenu();
-    const refresh = findMenuItem("Refresh from disk");
+    const refresh = findMenuItem("从磁盘刷新");
     if (!refresh) throw new Error('compact menu is missing the "Refresh from disk" action');
     expect(refresh.disabled).toBe(false);
     await act(async () => refresh.click());
@@ -461,7 +461,7 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     });
     await settle();
 
-    expect(findButtonByText("Contents")).not.toBeUndefined();
+    expect(findButtonByText("目录")).not.toBeUndefined();
   });
 
   test("the sidebar-open half of the persisted chrome still restores", async () => {
@@ -476,7 +476,7 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
 
     // Open sidebar renders the full tab strip (Contents label), and the
     // collapsed flags are gone.
-    expect(findButtonByText("Contents")).not.toBeUndefined();
+    expect(findButtonByText("目录")).not.toBeUndefined();
   });
 
   test("Refresh keeps the version-diff toggle available (the server recomputes the diff for the root document)", async () => {
@@ -494,12 +494,12 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
 
     // The toggle is offered on load, in normal (non-diff) mode.
     expect(diffToggle()).not.toBeUndefined();
-    expect(diffToggle()!.title).toBe("Show changes vs previous version");
+    expect(diffToggle()!.title).toBe("显示与上一版本的更改");
 
     // Enter the diff view, then refresh: the view returns to normal mode and
     // the toggle is still there (it used to disappear for the session).
     await act(async () => diffToggle()!.click());
-    expect(diffToggle()!.title).toBe("Hide changes vs previous version");
+    expect(diffToggle()!.title).toBe("隐藏与上一版本的更改");
 
     const refresh = refreshButton();
     if (!refresh) throw new Error("refresh button missing");
@@ -509,7 +509,7 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     }
 
     expect(diffToggle()).not.toBeUndefined();
-    expect(diffToggle()!.title).toBe("Show changes vs previous version");
+    expect(diffToggle()!.title).toBe("显示与上一版本的更改");
     // And the recomputed diff is what a second toggle renders.
     await act(async () => diffToggle()!.click());
     await settle();
@@ -549,16 +549,16 @@ describe.if(hasDom)("HTML annotate chrome (tools toggle + pen toggle)", () => {
     await mountHtmlAnnotate(draftedFetch);
     await settle();
     // The draft arrives behind the "Draft Recovered" dialog; restore it.
-    for (let attempt = 0; attempt < 20 && !findButtonByText("Restore"); attempt += 1) {
+    for (let attempt = 0; attempt < 20 && !findButtonByText("恢复"); attempt += 1) {
       await settle();
     }
-    const restore = findButtonByText("Restore");
+    const restore = findButtonByText("恢复");
     if (!restore) throw new Error("draft restore dialog missing");
     await act(async () => restore.click());
     await settle();
     // The chip lives on the panel card; the HTML surface opens with the
     // panel collapsed, so open it.
-    const showPanel = document.querySelector<HTMLButtonElement>('button[title="Show annotations"]');
+    const showPanel = document.querySelector<HTMLButtonElement>('button[title="显示批注"]');
     if (showPanel) await act(async () => showPanel.click());
     await settle();
     expect(document.querySelector('[data-annotation-id="X"]')).not.toBeNull();
@@ -727,7 +727,7 @@ describe.if(hasDom)("HTML chrome in a folder annotate session", () => {
     await mountHtmlAnnotate(folderFetch);
     await settle();
 
-    const commentButton = findButtonByText("Comment");
+    const commentButton = findButtonByText("评论");
     if (!commentButton) throw new Error("the floating cluster did not render its Comment button");
     await act(async () => commentButton.click());
     await settle();
@@ -739,7 +739,7 @@ describe.if(hasDom)("HTML chrome in a folder annotate session", () => {
       setter.call(input, "one comment from a folder session");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    const submit = findButtonByText("Add");
+    const submit = findButtonByText("添加");
     if (!submit) throw new Error("the global comment composer has no submit control");
     await act(async () => submit.click());
     await settle();

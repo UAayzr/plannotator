@@ -90,7 +90,7 @@ describe('GuideScreen top-bar diff controls', () => {
     expect(group).not.toBeNull();
     // The Inbox's order: Split/Unified, Collapse all, gear.
     const buttons = Array.from(group.querySelectorAll('button'));
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Switch to Split view', 'Collapse all files', 'Diff display options']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Switch to Split view', 'Collapse all files', '差异显示选项']);
     // The owner's order: Close · Approve | these | Annotations · Ask AI · Review Agents | ☰. The divider after them
     // separates them from the tool icons that follow in the bar.
     expect(group.nextElementSibling?.hasAttribute('data-guide-diff-controls-divider')).toBe(true);
