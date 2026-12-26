@@ -138,17 +138,17 @@ export const OpenInAppButton: React.FC<OpenInAppButtonProps> = ({
         })),
       });
       if (await noteServerSessionMismatch(res)) {
-        flashError('This review was replaced. Reload the page.');
+        flashError('此审阅已被替换。请重新加载页面。');
         return;
       }
       const data = (await res.json().catch(() => null)) as
         | { ok: boolean; error?: string }
         | null;
       if (!res.ok || !data || data.ok === false) {
-        flashError(data?.error || 'Failed to open');
+        flashError(data?.error || '打开失败');
       }
     } catch {
-      flashError('Failed to open');
+      flashError('打开失败');
     } finally {
       setBusy(false);
     }
@@ -187,7 +187,7 @@ export const OpenInAppButton: React.FC<OpenInAppButtonProps> = ({
   const triggerClass = `pn-hit-target text-xs flex items-center py-1 transition-colors text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed ${
     menuOnly ? 'px-1.5 rounded justify-center' : openable ? 'px-1 rounded-r border-l border-border/50' : 'px-1.5 rounded'
   }`;
-  const triggerTitle = openable && !menuOnly ? 'Open in…' : 'File actions';
+  const triggerTitle = openable && !menuOnly ? '在…中打开' : '文件操作';
   const triggerLabel = openable && !menuOnly ? 'Choose app to open in' : 'File actions';
   const triggerIcon = openable && !menuOnly ? <ChevronDown className="w-3 h-3" /> : <MoreHorizontal className="w-3.5 h-3.5" />;
 
@@ -297,7 +297,7 @@ export const OpenInAppButton: React.FC<OpenInAppButtonProps> = ({
                 className="text-[13px]"
               >
                 <Copy className="w-4 h-4" />
-                <span className="flex-1">Copy path</span>
+                <span className="flex-1">复制路径</span>
               </DropdownMenuItem>
             )}
             {diffText && (
@@ -307,7 +307,7 @@ export const OpenInAppButton: React.FC<OpenInAppButtonProps> = ({
                 className="text-[13px]"
               >
                 <Copy className="w-4 h-4" />
-                <span className="flex-1">Copy file diff</span>
+                <span className="flex-1">复制文件差异</span>
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

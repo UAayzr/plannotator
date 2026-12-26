@@ -74,8 +74,8 @@ export const PlanDiffBadge: React.FC<PlanDiffBadgeProps> = ({
       }`}
       title={
         isActive
-          ? "Exit plan diff view"
-          : baselineTooltip ?? "Show what changed from previous version"
+          ? "退出计划差异视图"
+          : baselineTooltip ?? "显示与上一版本相比的更改"
       }
     >
       {counts}

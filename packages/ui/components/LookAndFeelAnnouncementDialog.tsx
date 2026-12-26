@@ -32,15 +32,15 @@ const LOOK_OPTIONS: {
     key: 'grid',
     value: true,
     img: lookGridImg,
-    title: 'Grid',
-    desc: 'A floating plan card on grid paper.',
+    title: '网格',
+    desc: '网格纸上的悬浮计划卡片。',
   },
   {
     key: 'clean',
     value: false,
     img: lookFlatImg,
-    title: 'Clean',
-    desc: 'A simple, edge-to-edge document.',
+    title: '简洁',
+    desc: '简洁、齐边的文档。',
   },
 ];
 
@@ -137,15 +137,15 @@ export const LookAndFeelAnnouncementDialog: React.FC<LookAndFeelAnnouncementDial
             id="plan-look-choice-title"
             className="text-balance text-xl font-semibold tracking-tight sm:text-2xl"
           >
-            {variant === 'moved' ? 'Plans now open in Clean' : 'Choose how plans look'}
+            {variant === 'moved' ? '计划现在以简洁视图打开' : '选择计划的显示样式'}
           </h2>
           <p
             id="plan-look-choice-description"
             className="mt-1 text-sm leading-relaxed text-muted-foreground"
           >
             {variant === 'moved'
-              ? "Grid is one switch away in Settings, or pick it here."
-              : "Pick a starting view. You can change it anytime in Settings."}
+              ? "网格视图只需在设置中切换一下，或直接在这里选择。"
+              : "选择一个初始视图。之后可随时在设置中更改。"}
           </p>
         </header>
 
@@ -199,7 +199,7 @@ export const LookAndFeelAnnouncementDialog: React.FC<LookAndFeelAnnouncementDial
             onClick={onDismiss}
             className="min-h-11 w-full rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground outline-none transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:w-auto"
           >
-            Continue
+            继续
           </button>
         </footer>
       </div>

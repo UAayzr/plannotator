@@ -60,7 +60,7 @@ const HERDR_BRAND_VARS = {
 export const TERMINAL_TOOLS_DEMOS: readonly TerminalToolsDemo[] = [
   {
     id: 'full',
-    label: 'Full',
+    label: '完整',
     mp4: `${MEDIA_BASE_URL}/tui-herdr-full-demo.mp4`,
     webm: `${MEDIA_BASE_URL}/tui-herdr-full-demo.webm`,
     poster: `${MEDIA_BASE_URL}/tui-herdr-full-poster.jpg`,
@@ -70,7 +70,7 @@ export const TERMINAL_TOOLS_DEMOS: readonly TerminalToolsDemo[] = [
   },
   {
     id: 'lite',
-    label: 'Lite',
+    label: '轻量',
     mp4: `${MEDIA_BASE_URL}/tui-herdr-lite-demo.mp4`,
     webm: `${MEDIA_BASE_URL}/tui-herdr-lite-demo.webm`,
     poster: `${MEDIA_BASE_URL}/tui-herdr-lite-poster.jpg`,
@@ -188,7 +188,7 @@ function DemoPlayer({ demo, reducedMotion }: DemoPlayerProps) {
           reducedMotion ? '' : ' terminal-tools-announcement-tag--sheen'
         }`}
       >
-        New · Watch:
+        新功能 · 观看：
       </span>
       <video
         ref={videoRef}
@@ -220,7 +220,7 @@ function DemoPlayer({ demo, reducedMotion }: DemoPlayerProps) {
             className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground outline-none hover:bg-surface-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <XMark className="size-3.5" />
-            Watch on X
+            在 X 上观看
           </a>
         </div>
       ) : (
@@ -421,7 +421,7 @@ export function TerminalToolsAnnouncementDialog({
                 id="terminal-tools-announcement-description"
                 className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground"
               >
-                Annotate Markdown and terminal text, then send the notes to your agent.
+                批注 Markdown 和终端文本，然后将备注发送给 Agent。
               </p>
             </div>
             <DemoSwitch active={activeDemo.id} onChange={setActiveDemoId} />
@@ -429,13 +429,13 @@ export function TerminalToolsAnnouncementDialog({
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <OutboundAction href={TUI_REPO} icon={<GitHubMark className="size-4" />}>
-              Star plannotator-tui
+              给 plannotator-tui 点星
             </OutboundAction>
             <OutboundAction href={HERDR_REPO} icon={<GitHubMark className="size-4" />}>
-              Star herdr-annotate
+              给 herdr-annotate 点星
             </OutboundAction>
             <OutboundAction href={activeDemo.watchUrl} icon={<XMark className="size-3.5" />}>
-              Watch on X
+              在 X 上观看
             </OutboundAction>
             <button
               ref={dismissRef}
@@ -443,7 +443,7 @@ export function TerminalToolsAnnouncementDialog({
               onClick={onDismiss}
               className="ml-auto min-h-9 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground outline-none transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
-              Got it
+              知道了
             </button>
           </div>
         </div>
