@@ -173,7 +173,7 @@ function VimKeyMapGroup({
               letterSpacing: '0.11em',
             }}
           >
-            NOW
+            当前
           </span>
         )}
       </div>
@@ -312,7 +312,7 @@ export function VimKeyHud({
     .filter((entry) => entry.sequence !== command?.sequence)
     .slice(-3);
   const keyLabel = command?.key ?? '·';
-  const description = command?.description ?? 'Move by document meaning';
+  const description = command?.description ?? '按文档语义移动';
   const inputLabel = inputMethod === 'pinpoint' ? 'PINPOINT' : 'SELECT';
 
   return (
@@ -464,7 +464,7 @@ export function VimKeyHud({
             type="button"
             data-vim-key-panel-hide
             aria-label="Hide Vim key panel"
-            title="Hide key panel (keep target reticle)"
+            title="隐藏按键面板（保留目标准星）"
             onPointerDown={(event) => {
               // Preserve document ownership for pointer users. Keyboard
               // activation is handed back by the owner after hiding.
@@ -538,7 +538,7 @@ export function VimKeyHud({
           >
             <span>VIM</span>
             <span style={{ color: '#b39ce7' }}>
-              {expanded ? 'CLOSE' : 'KEY MAP'}
+              {expanded ? '关闭' : '按键图'}
             </span>
           </span>
           <kbd
@@ -595,7 +595,7 @@ export function VimKeyHud({
                   lineHeight: 1.15,
                 }}
               >
-                Vim key map
+                Vim 按键图
               </div>
               <div
                 style={{
@@ -605,7 +605,7 @@ export function VimKeyHud({
                   fontWeight: 570,
                 }}
               >
-                The highlighted section matches your current navigation level.
+                高亮的部分对应你当前的导航层级。
               </div>
             </div>
             <div
@@ -631,7 +631,7 @@ export function VimKeyHud({
                   boxShadow: '0 0 12px rgba(167,139,250,0.82)',
                 }}
               />
-              {phase} MODE
+              {phase} 模式
             </div>
           </div>
 
@@ -685,8 +685,8 @@ export function VimKeyHud({
               letterSpacing: '0.08em',
             }}
           >
-            <span>PRESS ? TO CLOSE</span>
-            <span>ESC BACKS OUT ONE LEVEL</span>
+            <span>按 ? 关闭</span>
+            <span>ESC 回退一层</span>
           </div>
         </div>
       )}

@@ -5,34 +5,34 @@ import type { VimHudCommand } from './vimHud';
 const CURSOR_DESCRIPTORS: Partial<
   Record<VimHudCommand['actionId'], string>
 > = {
-  moveDown: 'NEXT LINE',
-  moveUp: 'PREVIOUS LINE',
-  lineStart: 'LINE START',
-  lineEnd: 'LINE END',
-  wordForward: 'NEXT WORD',
-  wordBackward: 'PREVIOUS WORD',
-  wordEnd: 'WORD END',
-  previousTextBlock: 'PREVIOUS TEXT',
-  nextTextBlock: 'NEXT TEXT',
-  documentStart: 'DOCUMENT START',
-  documentEnd: 'DOCUMENT END',
+  moveDown: '下一行',
+  moveUp: '上一行',
+  lineStart: '行首',
+  lineEnd: '行尾',
+  wordForward: '下一个词',
+  wordBackward: '上一个词',
+  wordEnd: '词尾',
+  previousTextBlock: '上一段文本',
+  nextTextBlock: '下一段文本',
+  documentStart: '文档开头',
+  documentEnd: '文档结尾',
 };
 
 const VISUAL_DESCRIPTORS: Partial<
   Record<VimHudCommand['actionId'], string>
 > = {
-  visual: 'RANGE START',
-  visualBlock: 'BLOCK RANGE',
-  wordForward: 'NEXT WORD',
-  wordBackward: 'PREVIOUS WORD',
-  wordEnd: 'EXACT TOKEN',
-  lineStart: 'TO LINE START',
-  lineEnd: 'TO LINE END',
-  moveDown: 'NEXT LINE',
-  moveUp: 'PREVIOUS LINE',
-  previousTextBlock: 'PREVIOUS BLOCK',
-  nextTextBlock: 'NEXT BLOCK',
-  swapSelectionEnds: 'SWAPPED ENDS',
+  visual: '选择起点',
+  visualBlock: '块范围',
+  wordForward: '下一个词',
+  wordBackward: '上一个词',
+  wordEnd: '精确词元',
+  lineStart: '到行首',
+  lineEnd: '到行尾',
+  moveDown: '下一行',
+  moveUp: '上一行',
+  previousTextBlock: '上一个块',
+  nextTextBlock: '下一个块',
+  swapSelectionEnds: '已交换两端',
 };
 
 type VimReticleSemanticTarget = Pick<SemanticTarget, 'kind' | 'label'>;
@@ -40,15 +40,15 @@ type VimReticleSemanticTarget = Pick<SemanticTarget, 'kind' | 'label'>;
 function semanticDescriptor(target: VimReticleSemanticTarget): string {
   switch (target.kind) {
     case 'code':
-      return 'CODE';
+      return '代码';
     case 'math':
-      return 'FORMULA';
+      return '公式';
     case 'table':
-      return 'TABLE';
+      return '表格';
     case 'row':
-      return 'ROW';
+      return '行';
     case 'cell':
-      return 'CELL';
+      return '单元格';
     case 'group':
       return target.label.toUpperCase();
     case 'inline':
@@ -58,15 +58,15 @@ function semanticDescriptor(target: VimReticleSemanticTarget): string {
 }
 
 function cursorDescriptor(command: VimHudCommand | null): string {
-  if (!command) return 'TEXT';
+  if (!command) return '文本';
   if (command.actionId === 'moveOut' || command.actionId === 'refine') {
     const characterMotion = command.context === 'text' || command.context === 'visual';
     if (command.actionId === 'moveOut') {
-      return characterMotion ? 'PREVIOUS CHARACTER' : 'TEXT';
+      return characterMotion ? '上一个字符' : '文本';
     }
-    return characterMotion ? 'NEXT CHARACTER' : 'INLINE TEXT';
+    return characterMotion ? '下一个字符' : '行内文本';
   }
-  return CURSOR_DESCRIPTORS[command.actionId] ?? 'TEXT';
+  return CURSOR_DESCRIPTORS[command.actionId] ?? '文本';
 }
 
 /** Build the concise target label shared with the approved Vim demo. */
@@ -75,14 +75,14 @@ export function getVimReticleLabel(
   target: VimReticleSemanticTarget | null,
   command: VimHudCommand | null,
 ): string {
-  if (state.phase === 'text') return `CURSOR · ${cursorDescriptor(command)}`;
+  if (state.phase === 'text') return `光标 · ${cursorDescriptor(command)}`;
   if (state.phase === 'visual') {
     return `VISUAL · ${
-      command ? VISUAL_DESCRIPTORS[command.actionId] ?? 'RANGE' : 'RANGE'
+      command ? VISUAL_DESCRIPTORS[command.actionId] ?? '范围' : '范围'
     }`;
   }
-  if (state.phase === 'visual-block') return 'VISUAL · BLOCK RANGE';
+  if (state.phase === 'visual-block') return 'VISUAL · 块范围';
   return `${state.phase === 'inline' ? 'INLINE' : 'BLOCK'} · ${
-    target ? semanticDescriptor(target) : 'TARGET'
+    target ? semanticDescriptor(target) : '目标'
   }`;
 }
