@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { Annotation } from '../../types';
 import { getImageSrc } from '../ImageThumbnail';
 import { RegionThumb, regionOf } from '../ImageRegions';
+import { displayQuickLabelAnnotationText } from '../../utils/quickLabels';
 
 /** A comment a reply already carried. */
 export interface SentComment {
@@ -43,7 +44,11 @@ export function SentComments({ comments, selectedId, onPick, thumbSrc }: { comme
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-4 break-words text-[13px] leading-snug text-foreground/80">{annotation.text || 'Drawing'}</span>
+              <span className="line-clamp-4 break-words text-[13px] leading-snug text-foreground/80">
+                {(annotation.isQuickLabel && annotation.text
+                  ? displayQuickLabelAnnotationText(annotation.text)
+                  : annotation.text) || 'Drawing'}
+              </span>
               <span className="mt-0.5 block text-[11.5px] tabular-nums text-muted-foreground">{moment === null ? '' : `${moment} · `}{when}</span>
             </span>
           </button>

@@ -120,6 +120,7 @@ import {
   type ContentsRailRowMarks,
 } from '../utils/contentsRailMarks';
 import { isCurrentUser } from '../utils/identity';
+import { displayQuickLabelAnnotationText } from '../utils/quickLabels';
 import { contentsRailFitDock, contentsRailFitStyle, type ContentsRailFit } from './contentsRailFit';
 export type { ContentsRailFit } from './contentsRailFit';
 import {
@@ -1447,7 +1448,11 @@ export function MarkdownContentsRail({
             <p className={ANNOTATION_QUOTE_CLASS}>"{cardAnnotation.originalText}"</p>
           )}
           {cardAnnotation.type !== AnnotationType.DELETION && (cardAnnotation.text ?? '').trim() !== '' && (
-            <p className={`${ANNOTATION_TEXT_CLASS} pn-contents-rail-card-text`}>{cardAnnotation.text}</p>
+            <p className={`${ANNOTATION_TEXT_CLASS} pn-contents-rail-card-text`}>
+              {cardAnnotation.isQuickLabel && cardAnnotation.text
+                ? displayQuickLabelAnnotationText(cardAnnotation.text)
+                : cardAnnotation.text}
+            </p>
           )}
         </div>
       )}

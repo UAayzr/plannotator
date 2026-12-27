@@ -6,6 +6,7 @@ import { tellLazyFailure } from '../LazyBlockBoundary';
 import type { MarkedMoment } from '../video-marks';
 import type { FilmComment } from '../video-timeline';
 import type { SentComment } from './SentComments';
+import { displayQuickLabelAnnotationText } from '../../utils/quickLabels';
 
 /** A comment made on a film in the viewer: where, when, and the frames that show it. */
 export interface LightboxMoment {
@@ -84,7 +85,10 @@ export function useFilmComments(all: readonly Annotation[], selectedId: string |
     for (const { annotation, when } of sent) {
       const time = readInboxVideoTime(annotation);
       if (time === null) continue;
-      const own = { id: annotation.id, time, initial: '', label: `Sent comment at ${inboxVideoWhen(annotation)}`, text: annotation.text, active: annotation.id === selectedId, sent: when };
+      const text = annotation.isQuickLabel && annotation.text
+        ? displayQuickLabelAnnotationText(annotation.text)
+        : annotation.text;
+      const own = { id: annotation.id, time, initial: '', label: `Sent comment at ${inboxVideoWhen(annotation)}`, text, active: annotation.id === selectedId, sent: when };
       sentTimes.set(annotation.id, time);
       comments.push({ ...own, end: readInboxVideoEnd(annotation) });
       const mark = inboxVideoMarkOf(annotation);
@@ -94,10 +98,13 @@ export function useFilmComments(all: readonly Annotation[], selectedId: string |
       const number = String(i + 1);
       const active = annotation.id === selectedId;
       const label = `Comment ${number} at ${inboxVideoWhen(annotation)}`;
+      const text = annotation.isQuickLabel && annotation.text
+        ? displayQuickLabelAnnotationText(annotation.text)
+        : annotation.text;
       numbers.set(annotation.id, i + 1);
-      comments.push({ id: annotation.id, time, end: readInboxVideoEnd(annotation), initial: number, label, text: annotation.text, active });
+      comments.push({ id: annotation.id, time, end: readInboxVideoEnd(annotation), initial: number, label, text, active });
       const mark = inboxVideoMarkOf(annotation);
-      if (mark) marks.push({ id: annotation.id, time, mark, initial: number, label, text: annotation.text, active });
+      if (mark) marks.push({ id: annotation.id, time, mark, initial: number, label, text, active });
     });
     return {
       comments,

@@ -155,6 +155,47 @@ export function emojiFromFieldInput(value: string, current: string): string | nu
   return null;
 }
 
+/**
+ * Chinese display text for the built-in quick labels. Display-only: the
+ * stored label text, the annotation text sent to agents, exports and config
+ * keep the English original.
+ */
+const QUICK_LABEL_DISPLAY_TEXT: Record<string, string> = {
+  'Clarify this': '把这里说清楚',
+  'Missing overview': '缺少总览',
+  'Verify this': '核实一下',
+  'Give me an example': '给我个例子',
+  'Match existing patterns': '按现有写法来',
+  'Consider alternatives': '考虑其他方案',
+  'Ensure no regression': '确保别改坏',
+  'Out of scope': '超出范围',
+  'Needs tests': '需要测试',
+  'Looks good': '看起来不错',
+};
+
+/** Display text for a label's `text`; labels not in the map stay unchanged. */
+export function displayQuickLabelText(text: string): string {
+  return QUICK_LABEL_DISPLAY_TEXT[text] ?? text;
+}
+
+/**
+ * Display text for an annotation created from a quick label: stored as
+ * `"<emoji> <text>"` (markdown surfaces) or `"<text>"` (HTML pinpoints).
+ * Only the built-in English label text is translated; the emoji stays and
+ * any other text (including custom labels) is returned unchanged.
+ */
+export function displayQuickLabelAnnotationText(text: string): string {
+  if (text in QUICK_LABEL_DISPLAY_TEXT) return QUICK_LABEL_DISPLAY_TEXT[text];
+  const space = text.indexOf(' ');
+  if (space > 0) {
+    const rest = text.slice(space + 1);
+    if (rest in QUICK_LABEL_DISPLAY_TEXT) {
+      return `${text.slice(0, space)} ${QUICK_LABEL_DISPLAY_TEXT[rest]}`;
+    }
+  }
+  return text;
+}
+
 /** Find a configured label whose "emoji text" matches an annotation's text field */
 export function findLabelByText(annotationText: string): QuickLabel | undefined {
   return getQuickLabels().find(l => `${l.emoji} ${l.text}` === annotationText);

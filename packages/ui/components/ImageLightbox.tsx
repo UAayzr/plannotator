@@ -4,7 +4,7 @@ import { imageRegionFileName, imageRegionLocationLines, imageRegionTitle, isImag
 import { AnnotationType, type Annotation, type ImageAttachment } from '../types';
 import type { MentionSource } from '../utils/mentions';
 import { getIdentity } from '../utils/identity';
-import { THUMBS_UP_LABEL } from '../utils/quickLabels';
+import { displayQuickLabelAnnotationText, THUMBS_UP_LABEL } from '../utils/quickLabels';
 import { hashDraftScope } from '../utils/draftScopeHash';
 import { moveCommentBoxDraft } from '../utils/commentDraftStore';
 import { keepMediaBoxPlace, mediaBoxPlace, type MediaBoxPlace } from '../utils/commentDraftShelf';
@@ -27,6 +27,11 @@ import type { LightboxAction, LightboxFilm, LightboxImage } from './lightboxImag
 import { FilmIcon } from './video-timeline/icons';
 
 export { collectDocumentImages, type LightboxImage } from './lightboxImages';
+
+const boxText = (annotation: Annotation) =>
+  annotation.isQuickLabel && annotation.text
+    ? displayQuickLabelAnnotationText(annotation.text)
+    : annotation.text;
 
 /**
  * Comments on part of an image (#2100, approval "image-region-comments",
@@ -357,8 +362,8 @@ export const ImageLightbox: React.FC<{
     [sentOn, writtenToLoaded],
   );
   const boxes = useMemo<RegionBoxItem[]>(() => [
-    ...sentRegions.filter((r) => r.region.src === current.writtenSrc).map((r) => ({ id: r.ann.id, n: 0, box: r.region.box, text: r.ann.text, sent: r.when })),
-    ...here.map((r, i) => ({ id: r.ann.id, n: i + 1, box: r.region.box, text: r.ann.text })),
+    ...sentRegions.filter((r) => r.region.src === current.writtenSrc).map((r) => ({ id: r.ann.id, n: 0, box: r.region.box, text: boxText(r.ann), sent: r.when })),
+    ...here.map((r, i) => ({ id: r.ann.id, n: i + 1, box: r.region.box, text: boxText(r.ann) })),
   ], [here, sentRegions, current.writtenSrc]);
   const placed = useMemo(() => [...allRegions, ...sentRegions], [allRegions, sentRegions]);
   const filmed = useFilmComments(film ? wholeHere : NO_ANNOTATIONS, selectedId, film ? sentHere : NO_SENT);

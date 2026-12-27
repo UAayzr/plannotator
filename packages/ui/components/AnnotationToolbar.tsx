@@ -5,7 +5,7 @@ import { portalHost } from "../utils/portalHost";
 import { countToolbarAction } from "../utils/usageCount";
 import { openTyped } from "../utils/typedOpening";
 import { useDismissOnOutsideAndEscape } from "../hooks/useDismissOnOutsideAndEscape";
-import { type QuickLabel, getQuickLabels, quickLabelIndexForDigit, THUMBS_UP_LABEL } from "../utils/quickLabels";
+import { type QuickLabel, displayQuickLabelText, getQuickLabels, quickLabelIndexForDigit, THUMBS_UP_LABEL } from "../utils/quickLabels";
 import { copyTextToClipboard } from "../utils/clipboard";
 import { copyRichSelection, richCopyOutcomeLabel, type RichCopyOutcome, type RichCopySource } from "../utils/richClipboard";
 import { acquireTypeToCommentCapture } from "../shortcuts/plan-review/annotationMode.shortcuts";
@@ -592,7 +592,7 @@ export const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
             <ToolbarButton
               onClick={() => onQuickLabel(THUMBS_UP_LABEL)}
               icon={<span className="block w-4 h-4 text-sm leading-4 text-center">👍</span>}
-              label="Looks good"
+              label={displayQuickLabelText(THUMBS_UP_LABEL.text)}
               className="hover:bg-green-500/10"
             />
             {quickLabelsOpen && zapButtonRef.current && (

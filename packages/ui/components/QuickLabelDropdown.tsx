@@ -1,5 +1,5 @@
 import React from 'react';
-import { type QuickLabel, getLabelColors, quickLabelShortcutDigit } from '../utils/quickLabels';
+import { type QuickLabel, displayQuickLabelText, getLabelColors, quickLabelShortcutDigit } from '../utils/quickLabels';
 
 /**
  * Shared vertical label list used by both FloatingQuickLabelPicker
@@ -52,7 +52,7 @@ export const QuickLabelDropdown: React.FC<{
             <span className="text-xs leading-none flex-shrink-0">{label.emoji}</span>
             {/* Label text */}
             <span className="text-[11px] leading-tight text-foreground/85 group-hover:text-foreground truncate flex-1">
-              {label.text}
+              {displayQuickLabelText(label.text)}
             </span>
             {/* Shortcut hint */}
             {digit && (

@@ -25,6 +25,7 @@ import { cn } from '../lib/utils';
 import { HostTitle } from './HostTitle';
 import { holdsImeEscape, isCommentSubmitKey } from '../utils/commentSubmitKey';
 import { hasUnsavedCommentContent } from '../utils/commentContent';
+import { displayQuickLabelAnnotationText } from '../utils/quickLabels';
 import { useConfigValue } from '../config/useConfig';
 import { RegionCardInfo, RegionNumber, regionOf } from './ImageRegions';
 import {
@@ -260,6 +261,8 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
 ) {
   // `text: false`: the stored text is the host's stand-in, never the person's words; the edit box starts empty.
   const shownText = parts?.text === false ? '' : annotation.text || '';
+  // Display-only Chinese for built-in quick labels; editing and stored text stay English.
+  const displayText = annotation.isQuickLabel ? displayQuickLabelAnnotationText(shownText) : shownText;
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(shownText);
   // A comment on part of an image (#2100): numbered like its box, with the
@@ -427,7 +430,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
           ) : (
             shownText && (
               <AnnotationText
-                text={shownText}
+                text={displayText}
                 className={ANNOTATION_TEXT_CLASS}
                 sectionRefs={sectionRefs}
                 onNavigateAnchor={onNavigateAnchor}
@@ -436,7 +439,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
           )
         ) : (
           <AnnotationText
-            text={annotation.text || ''}
+            text={displayText}
             className={ANNOTATION_TEXT_CLASS}
             sectionRefs={sectionRefs}
             onNavigateAnchor={onNavigateAnchor}
@@ -462,7 +465,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
             ) : (
               shownText && (
                 <AnnotationText
-                  text={shownText}
+                  text={displayText}
                   className={ANNOTATION_TEXT_CLASS}
                   sectionRefs={sectionRefs}
                   onNavigateAnchor={onNavigateAnchor}

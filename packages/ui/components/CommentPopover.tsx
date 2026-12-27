@@ -22,6 +22,7 @@ import { useMentionAutocomplete } from '../hooks/useMentionAutocomplete';
 import { MentionAutocompleteMenu, mentionActiveOptionId } from './MentionAutocomplete';
 import type { MentionSource } from '../utils/mentions';
 import { globalCommentLabel } from '../utils/globalCommentLabels';
+import { displayQuickLabelText, THUMBS_UP_LABEL } from '../utils/quickLabels';
 import {
   hasPrimaryCoarsePointer,
   layoutViewportHeight,
@@ -1120,8 +1121,8 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
       type="button"
       onClick={handleQuickLookGood}
       disabled={hasUnsavedContent}
-      aria-label="Looks good"
-      title={hasUnsavedContent ? 'Looks good (clear the comment to use it)' : 'Looks good'}
+      aria-label={displayQuickLabelText(THUMBS_UP_LABEL.text)}
+      title={hasUnsavedContent ? `${displayQuickLabelText(THUMBS_UP_LABEL.text)}（清空评论后可用）` : displayQuickLabelText(THUMBS_UP_LABEL.text)}
       data-quick-look-good="true"
       data-pn-touch-target="true"
       data-pn-touch-target-icon="true"

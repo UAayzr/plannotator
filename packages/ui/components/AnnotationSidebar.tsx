@@ -1,5 +1,6 @@
 import React from 'react';
 import { Annotation, AnnotationType, Block } from '../types';
+import { displayQuickLabelAnnotationText } from '../utils/quickLabels';
 
 interface SidebarProps {
   annotations: Annotation[];
@@ -74,7 +75,7 @@ export const AnnotationSidebar: React.FC<SidebarProps> = ({
 
               {(ann.text && ann.type !== AnnotationType.DELETION) && (
                 <div className="text-sm text-foreground font-medium pl-3 border-l-2 border-primary">
-                  {ann.text}
+                  {ann.isQuickLabel ? displayQuickLabelAnnotationText(ann.text) : ann.text}
                 </div>
               )}
             </div>
