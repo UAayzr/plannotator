@@ -5,6 +5,7 @@ name: Build Pi Extension (zh-CN)
 # 手动触发时可选择同时发布到 Release。
 # 产物 zip 解压后在 Windows 上执行 pi install ./文件夹 即可安装，
 # 无需克隆整个仓库自行构建（git 安装会因 workspace:* 依赖失败）。
+# pi-extension 为自动生成的纯产物分支，每次构建 force-push 覆盖，禁止人工提交。
 
 on:
   push:
@@ -23,20 +24,31 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'pi-extension-release' || 'pi-extension-publish' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Pin guide viewer
+        run: bun run build:viewer-pin
 
       - name: Build Pi extension
         run: bun run build:pi
@@ -94,33 +106,50 @@ jobs:
           ls -lh plannotator-pi-extension-zh-CN.zip
           unzip -l plannotator-pi-extension-zh-CN.zip | head -30
 
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plannotator-pi-extension-zh-CN
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plannotator-pi-extension-zh-CN
+          path: dist-pkg
+
+      - name: Extract zip
+        run: unzip -o dist-pkg/plannotator-pi-extension-zh-CN.zip -d dist-pkg
+
       - name: Publish pi-extension orphan branch
         # 专用孤儿分支：根目录即插件内容，可 pi install git:...@pi-extension 安装。
         # 每次构建 force-push 覆盖，分支不保留历史。
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd dist-pkg/plannotator-pi-extension
           git init -b pi-extension
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "build: pi-extension zh-CN v${{ steps.package.outputs.version }} (${{ github.sha }})"
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" pi-extension
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: plannotator-pi-extension-zh-CN
-          path: ${{ steps.package.outputs.zip }}
-          if-no-files-found: error
+          git commit -m "build: pi-extension zh-CN v${{ needs.build.outputs.version }} (${{ github.sha }})"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push --force "https://github.com/${{ github.repository }}.git" HEAD:pi-extension
 
       - name: Publish to Release
         if: github.event_name == 'workflow_dispatch' && inputs.release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          tag_name: ${{ inputs.tag != '' && inputs.tag || format('v{0}-zh-CN', steps.package.outputs.version) }}
-          name: Plannotator Pi 扩展汉化版 v${{ steps.package.outputs.version }}
+          tag_name: ${{ inputs.tag != '' && inputs.tag || format('v{0}-zh-CN', needs.build.outputs.version) }}
+          name: Plannotator Pi 扩展汉化版 v${{ needs.build.outputs.version }}
           body: |
-            汉化版 Plannotator Pi 扩展（基于上游 v${{ steps.package.outputs.version }}）。
+            汉化版 Plannotator Pi 扩展（基于上游 v${{ needs.build.outputs.version }}）。
 
             安装：下载 zip 解压后，在解压出的文件夹旁执行 `pi install ./plannotator-pi-extension`。
-          files: ${{ steps.package.outputs.zip }}
+          files: dist-pkg/plannotator-pi-extension-zh-CN.zip
