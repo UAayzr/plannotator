@@ -41,6 +41,12 @@ jobs:
       - name: Build Pi extension
         run: bun run build:pi
 
+      - name: Generate release.json
+        # files 清单含 release.json，上游 release 流程里现生成，这里同样补上
+        run: |
+          jq -n --arg v "$(jq -r .version apps/pi-extension/package.json)" '{version: $v}' > apps/pi-extension/release.json
+          cat apps/pi-extension/release.json
+
       - name: Package zip from package.json files list
         id: package
         run: |
