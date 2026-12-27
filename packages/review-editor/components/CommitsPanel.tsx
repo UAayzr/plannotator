@@ -179,7 +179,7 @@ export const CommitsPanel: React.FC<CommitsPanelProps> = ({
     : null;
   const countLabel = (
     <span className="text-xs text-muted-foreground tabular-nums" data-commit-count="">
-      {rangeCount ? `${rangeCount} / ` : ''}{commits.length} {commits.length === 1 ? '条提交记录' : '条提交记录'}
+      {rangeCount ? `${rangeCount} / ` : ''}{commits.length} 条提交记录
     </span>
   );
 

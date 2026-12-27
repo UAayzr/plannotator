@@ -1,4 +1,4 @@
-import { formatCount, plural } from '@plannotator/ui/utils/countFormat';
+import { formatCount } from '@plannotator/ui/utils/countFormat';
 import React, { useCallback, useMemo } from 'react';
 import type { AgentJobInfo } from '@plannotator/ui/types';
 import type { FindingLike } from '@plannotator/ui/components/AgentsTab';
@@ -21,7 +21,7 @@ export function reviewScopeText({
   const what = prLabel ?? [noun, connector && base ? `${connector} ${base}` : null].filter(Boolean).join(' ');
   const additions = files.reduce((sum, f) => sum + f.additions, 0);
   const deletions = files.reduce((sum, f) => sum + f.deletions, 0);
-  return [what, plural(files.length, '个文件', '个文件'), `+${formatCount(additions)} −${formatCount(deletions)}`].join(' · ');
+  return [what, `${formatCount(files.length)} 个文件`, `+${formatCount(additions)} −${formatCount(deletions)}`].join(' · ');
 }
 
 export function useAgentsPanelSlots({

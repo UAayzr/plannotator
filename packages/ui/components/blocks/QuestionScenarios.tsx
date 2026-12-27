@@ -56,7 +56,7 @@ export const QuestionScenarios: React.FC<QuestionScenariosProps> = ({ table, pic
   const { columns, rows } = table;
   const on = columns.map((c) => picked.includes(c.choice));
   const at = TABLE_AT[Math.max(3, Math.min(5, columns.length))]!;
-  const title = rows.length === 1 ? '场景' : '场景';
+  const title = '场景';
   const last = rows.length - 1;
   const nameWidth = { '--qs-name': `${Math.max(1, ...columns.map((c) => [...c.header].length)) + 1}ch` } as React.CSSProperties;
   return (

@@ -181,7 +181,7 @@ export function StackedPRLabel({
           <div className="px-3 pt-3 pb-2">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-muted-foreground">
-                堆叠（{prNodes.length} 个 {prNodes.length === 1 ? changeLabel : changeLabel}）
+                堆叠（{prNodes.length} 个 {changeLabel}）
                 {hideMerged && showToggle && (
                   <span className="ml-1 text-xs text-muted-foreground/50">
                     · 已隐藏 {mergedCount} 个已合并

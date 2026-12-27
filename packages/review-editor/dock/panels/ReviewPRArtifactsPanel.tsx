@@ -981,7 +981,7 @@ export const ReviewPRArtifactsPanel: React.FC<IDockviewPanelProps> = () => {
               />
             </div>
             <footer className="shrink-0 border-t border-border/50 px-3 py-2 text-xs text-muted-foreground">
-              {visibleArtifacts.length} {visibleArtifacts.length === 1 ? '个产物' : '个产物'} · 选择一个进行审阅
+              {visibleArtifacts.length} 个产物 · 选择一个进行审阅
             </footer>
           </>
         ) : (

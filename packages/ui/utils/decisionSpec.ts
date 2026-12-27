@@ -181,8 +181,8 @@ export interface DecisionPlatformInput {
 
 export const DECISION_NOTE_PLACEHOLDER = '添加备注…';
 
-function annotationNoun(count: number): string {
-  return count === 1 ? '条批注' : '条批注';
+function annotationNoun(_count: number): string {
+  return '条批注';
 }
 
 /**

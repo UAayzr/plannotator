@@ -3479,7 +3479,7 @@ const App: React.FC = () => {
     : undefined;
   const hasUnsentFeedback = feedbackAnnotationCount > 0 || hasDirectEdits;
   const hasOnlySavedFileChanges = hasSavedFileChanges && !hasUnsentFeedback;
-  const savedFileChangesLabel = savedFileChanges.length === 1 ? '已保存的文件更改' : '已保存的文件更改';
+  const savedFileChangesLabel = '已保存的文件更改';
   const savedFileChangesVerb = savedFileChanges.length === 1 ? '' : '均';
   const savedFileChangesPronoun = savedFileChanges.length === 1 ? '它' : '它们';
   const savedFileChangesOnDiskMessage = <>你的{savedFileChangesLabel}{savedFileChangesVerb}在磁盘上。</>;

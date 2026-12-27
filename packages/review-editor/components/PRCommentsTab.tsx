@@ -645,7 +645,7 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
         <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
           {replies.length > 0 && (
             <span className="text-xs text-muted-foreground">
-              {replies.length} {replies.length === 1 ? '条回复' : '条回复'}
+              {replies.length} 条回复
             </span>
           )}
           <span className="text-xs text-muted-foreground">
@@ -693,7 +693,7 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
               onClick={(e) => { e.stopPropagation(); setIsExpanded(true); }}
               className="mt-1 text-xs text-primary/70 hover:text-primary transition-colors"
             >
-              显示完整评论{replies.length > 0 ? ` + ${replies.length} ${replies.length === 1 ? '条回复' : '条回复'}` : ''}
+              显示完整评论{replies.length > 0 ? ` + ${replies.length} 条回复` : ''}
             </button>
           )}
 

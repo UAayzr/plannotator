@@ -1,5 +1,5 @@
 import React from 'react';
-import { plural, shortCount } from '@plannotator/ui/utils/countFormat';
+import { formatCount, shortCount } from '@plannotator/ui/utils/countFormat';
 import type { FileTreeRowPart, FileTreeRowParts, GitStatusEntry } from '@pierre/trees';
 import type { DiffFile } from '../types';
 import { copyTextToClipboard } from '@plannotator/ui/utils/clipboard';
@@ -99,8 +99,8 @@ export function ancestorsOf(path: string): string[] {
 
 export function countParts(additions: number, deletions: number): FileTreeRowPart[] {
   const parts: FileTreeRowPart[] = [];
-  if (additions > 0) parts.push({ text: `+${shortCount(additions)}`, title: plural(additions, '行新增', '行新增'), color: 'var(--success)' });
-  if (deletions > 0) parts.push({ text: `−${shortCount(deletions)}`, title: plural(deletions, '行移除', '行移除'), color: 'var(--destructive)' });
+  if (additions > 0) parts.push({ text: `+${shortCount(additions)}`, title: `${formatCount(additions)} 行新增`, color: 'var(--success)' });
+  if (deletions > 0) parts.push({ text: `−${shortCount(deletions)}`, title: `${formatCount(deletions)} 行移除`, color: 'var(--destructive)' });
   return parts;
 }
 
@@ -119,9 +119,9 @@ export function folderLineCounts(files: readonly DiffFile[]): Map<string, { addi
 
 export function notePart(path: string, p: FileRowState): FileTreeRowPart | null {
   const threads = p.threadCount?.(path) ?? 0;
-  if (threads > 0) return { icon: THREAD_ICON, text: shortCount(threads), title: plural(threads, '个未解决的评论串', '个未解决的评论串') };
+  if (threads > 0) return { icon: THREAD_ICON, text: shortCount(threads), title: `${formatCount(threads)} 个未解决的评论串` };
   const notes = p.annotationCounts.get(path) ?? 0;
-  if (notes > 0) return { text: shortCount(notes), title: plural(notes, '条评论', '条评论'), color: 'var(--primary)' };
+  if (notes > 0) return { text: shortCount(notes), title: `${formatCount(notes)} 条评论`, color: 'var(--primary)' };
   if (p.markdownPreviewedPaths?.has(path)) return { icon: EYE_ICON, title: '已渲染显示' };
   return null;
 }

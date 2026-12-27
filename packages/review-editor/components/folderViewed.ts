@@ -1,4 +1,4 @@
-import { plural } from '@plannotator/ui/utils/countFormat';
+import { formatCount } from '@plannotator/ui/utils/countFormat';
 import type { FileTreeNode } from '../utils/buildFileTree';
 
 /** What a folder's "Mark N files viewed" row does: the files it changes, and to which state. */
@@ -36,5 +36,5 @@ export function folderViewedAction(paths: readonly string[], viewedFiles: Readon
 }
 
 export function folderViewedLabel(action: FolderViewedAction): string {
-  return `将 ${plural(action.paths.length, '个文件', '个文件')} 标记为${action.viewed ? '已查看' : '未查看'}`;
+  return `将 ${formatCount(action.paths.length)} 个文件 标记为${action.viewed ? '已查看' : '未查看'}`;
 }

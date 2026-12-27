@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCount, plural } from '@plannotator/ui/utils/countFormat';
+import { formatCount } from '@plannotator/ui/utils/countFormat';
 
 export const HeaderTotals: React.FC<{ files: ReadonlyArray<{ additions: number; deletions: number }> }> = ({ files }) => {
   const additions = files.reduce((sum, file) => sum + file.additions, 0);
@@ -9,7 +9,7 @@ export const HeaderTotals: React.FC<{ files: ReadonlyArray<{ additions: number; 
     <span
       className="flex-shrink-0 flex items-center gap-1.5 text-[12px] tabular-nums"
       data-header-totals=""
-      title={`${plural(files.length, '个文件', '个文件')}：新增 ${plural(additions, '行', '行')}，移除 ${formatCount(deletions)} 行`}
+      title={`${formatCount(files.length)} 个文件：新增 ${formatCount(additions)} 行，移除 ${formatCount(deletions)} 行`}
     >
       {additions > 0 && <span className="text-success">+{formatCount(additions)}</span>}
       {deletions > 0 && <span className="text-destructive">−{formatCount(deletions)}</span>}

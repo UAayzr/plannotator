@@ -441,7 +441,7 @@ const PlanCleanDiffViewBody: React.FC<PlanCleanDiffViewProps> = ({
 
   const renderFold = (fold: PlanDiffFold, index: number) => {
     const expanded = expandedFolds.has(fold.key);
-    const noun = fold.sectionCount === 1 ? "章节" : "章节";
+    const noun = "章节";
     const row = expanded ? (
       <button
         type="button"
