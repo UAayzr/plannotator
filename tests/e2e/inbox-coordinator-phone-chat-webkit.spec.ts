@@ -142,21 +142,117 @@ for (const width of [390, 430]) {
         const at = (await fold.boundingBox())!;
         await page.evaluate(() => {
           const under = [...document.querySelectorAll<HTMLElement>('.ib-pbody [data-message-article]')].find((a) => a.getBoundingClientRect().top >= document.querySelector('[data-middle-fold]')!.getBoundingClientRect().bottom - 1)!;
-          const w = window as unknown as { __tops: number[]; __under: HTMLElement; __stop: boolean };
-          w.__under = under; w.__tops = [Math.round(under.getBoundingClientRect().top)]; w.__stop = false;
+          const w = window as unknown as { __tops: number[]; __under: HTMLElement };
+          // This step's own list: a sampler of the step before, ended a frame late, never writes in it.
+          const tops = [Math.round(under.getBoundingClientRect().top)];
+          w.__under = under; w.__tops = tops;
           // After the frame is drawn, not in its callback: what is put back in between (a resize observer) is never seen.
           const drawn = new MessageChannel();
-          drawn.port1.onmessage = () => { const top = Math.round(under.getBoundingClientRect().top); if (w.__tops.at(-1) !== top) w.__tops.push(top); if (!w.__stop) requestAnimationFrame(look); };
+          drawn.port1.onmessage = () => { const top = Math.round(under.getBoundingClientRect().top); if (w.__tops !== tops) return; if (tops.at(-1) !== top) tops.push(top); requestAnimationFrame(look); };
           const look = () => drawn.port2.postMessage(0);
           requestAnimationFrame(look);
         });
         await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
         await page.waitForTimeout(2_000);
-        const tops = await page.evaluate(() => { const w = window as unknown as { __tops: number[]; __stop: boolean; __under: HTMLElement }; w.__stop = true; return w.__under.isConnected ? w.__tops : ['gone']; });
+        const tops = await page.evaluate(() => { const w = window as unknown as { __tops: number[]; __under: HTMLElement }; const tops = w.__tops; w.__tops = []; return w.__under.isConnected ? tops : ['gone']; });
         console.log(`SHOW EARLIER ${width} step ${step}: ${JSON.stringify(tops)}`);
         for (const top of tops) expect.soft(Math.abs(Number(top) - Number(tops[0])), `step ${step}: the message under the fold, frame by frame: ${tops.join(', ')}`).toBeLessThanOrEqual(2);
       }
     } finally { await context.close(); }
+  });
+
+  test(`${width} px: Show earlier, then a swing up at once: the thread only goes where the swing takes it`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    for (const k of [1, 2, 3, 4]) {
+      const { context, page, go } = await open(browser, width);
+      try {
+        await go();
+        const shown = await page.locator('.ib-pbody [data-message-article]').count();
+        await page.locator('[data-fold-step]').first().tap();
+        await expect.poll(() => page.locator('.ib-pbody [data-message-article]').count()).toBeGreaterThan(shown);
+        await toEnd(page);
+        await page.waitForTimeout(400);
+        const back = await page.evaluate(async () => {
+          const b = document.querySelector<HTMLElement>('.ib-pbody')!;
+          const back: number[] = [];
+          b.dispatchEvent(new Event('touchstart', { bubbles: true }));
+          for (let i = 0, was = b.scrollTop; i < 120 && b.scrollTop > 60; i++) {
+            b.scrollTop -= 45;
+            for (let f = 0; f < 2; f++) {
+              await new Promise((done) => requestAnimationFrame(done));
+              if (b.scrollTop > was + 2) back.push(Math.round(b.scrollTop - was));
+              was = b.scrollTop;
+            }
+          }
+          return back;
+        });
+        expect.soft(back, `thrown back, time ${k}`).toEqual([]);
+      } finally { await context.close(); }
+    }
+  });
+
+  // Safari 27 has scroll anchoring of its own. It is off from Show earlier until the person touches the thread: till then
+  // the thread makes up for every change above, and as it goes back on nothing moves.
+  if (width === 390) for (const slow of [0, 60]) test(`Show earlier, then nobody touches the thread: a line comes, a message grows, the line goes, nothing moves; nor does the first touch or key (frames ${slow} ms slower)`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    for (const how of ['touchstart', 'keydown'] as const) for (const wait of [300, 2_000]) {
+      const { context, page, go } = await open(browser, width);
+      try {
+        await go();
+        const fold = page.locator('[data-fold-step]').first();
+        await fold.evaluate((el) => { const b = el.closest<HTMLElement>('.ib-pbody')!; b.scrollTop += el.getBoundingClientRect().top - 250; });
+        await page.waitForTimeout(700);
+        await page.evaluate((slow) => {
+          const w = window as unknown as { __under: HTMLElement; __busy: boolean };
+          w.__busy = slow > 0;
+          const busy = () => { const t = performance.now(); while (performance.now() - t < slow); if (w.__busy) setTimeout(() => requestAnimationFrame(busy), 20); };
+          if (slow) requestAnimationFrame(busy);
+          w.__under = [...document.querySelectorAll<HTMLElement>('.ib-pbody [data-message-article]')].find((a) => a.getBoundingClientRect().top >= document.querySelector('[data-middle-fold]')!.getBoundingClientRect().bottom - 1)!;
+        }, slow);
+        await fold.tap();
+        await page.waitForTimeout(wait);
+        const seen = await page.evaluate(async (how) => {
+          const w = window as unknown as { __under: HTMLElement; __busy: boolean };
+          const body = document.querySelector<HTMLElement>('.ib-pbody')!;
+          const was = w.__under.getBoundingClientRect().top;
+          const watch = async (ms: number) => {
+            let off = 0;
+            const until = performance.now() + ms;
+            while (performance.now() < until) {
+              await new Promise<void>((done) => requestAnimationFrame(() => done()));
+              await new Promise<void>((done) => { const c = new MessageChannel(); c.port1.onmessage = () => done(); c.port2.postMessage(0); });
+              const now = w.__under.getBoundingClientRect().top - was;
+              if (Math.abs(now) > Math.abs(off)) off = now;
+            }
+            return Math.round(off);
+          };
+          const all = [...body.querySelectorAll<HTMLElement>('[data-message-article]')];
+          const above = all.slice(0, all.indexOf(w.__under)).reverse().map((a) => a.querySelector<HTMLElement>('.ib-msg')).find((m) => m && m.getBoundingClientRect().height > 30)!;
+          const tall = (el: Element) => el.getBoundingClientRect().height;
+          const line = document.createElement('div'), more = document.createElement('div');
+          line.style.height = '33px';
+          more.style.height = '90px';
+          const got: Record<string, number> = {};
+          above.closest('[data-message-article]')!.before(line);
+          got.comes = await watch(400);
+          const came = tall(line) === 33, short = tall(above);
+          above.append(more);
+          got.grows = await watch(400);
+          const grew = tall(above) - short >= 90;
+          line.remove();
+          got.goes = await watch(400);
+          w.__under.dispatchEvent(how === 'keydown' ? new KeyboardEvent('keydown', { key: 'Shift', bubbles: true }) : new Event('touchstart', { bubbles: true }));
+          const given = getComputedStyle(body).overflowAnchor;
+          got.touch = await watch(2_500);
+          w.__busy = false;
+          return { got, really: [came, grew], given };
+        }, how);
+        console.log(`HELD ${how} slow=${slow} wait=${wait}: ${JSON.stringify(seen)}`);
+        expect(seen.really, 'both took their room').toEqual([true, true]);
+        expect(seen.given, 'the browser has it from the touch on').toBe('auto');
+        for (const [what, off] of Object.entries(seen.got)) expect.soft(Math.abs(off), `${what} (${how}, ${wait} ms after the tap)`).toBeLessThanOrEqual(2);
+      } finally { await context.close(); }
+    }
   });
 
   test(`${width} px: slow pictures move nothing under a swing, and neither does an arrival`, async ({ browser }) => {
@@ -202,7 +298,8 @@ for (const width of [390, 430]) {
       const swinging = swing(60, words);
       await say(`${words}\n\n![The window](wide.png)`);
       expect.soft(await swinging).toEqual([]);
-      await expect(page.locator('.ib-pbody').getByText(words)).toHaveCount(1, { timeout: 30_000 });
+      // The message itself: the one it answers, when shown, has a link with the same words.
+      await expect(page.locator('.ib-pbody .ib-body').getByText(words)).toHaveCount(1, { timeout: 30_000 });
       console.log(`ARRIVAL ${width}: drawn ${Date.now() - t0} ms after it was sent`);
     } finally { await context.close(); }
   });

@@ -67,7 +67,7 @@ function laptop() {
   });
   stops.push(() => codex.stop());
   const queued = () => runs.filter((argv) => argv[1] === "queue");
-  const tag = (n: number, session = THREAD, host = "codex") =>
+  const tag = (n: number, session = THREAD, host = "codex", more: Record<string, unknown> = {}) =>
     farWakes.receive(
       STUDIO,
       {
@@ -76,6 +76,7 @@ function laptop() {
         session,
         host,
         command: { type: "reply", id: MSG(n), thread_id: MSG(1), reply_to: MSG(1), subject: "Retry queue", body: `Can you look at the retry order? (${n})`, url: "http://studio/", tagged: { owner: "Claude Code" } },
+        ...more,
       },
       () => "http://laptop/#thread",
     );
@@ -89,6 +90,26 @@ const until = async (done: () => boolean, ms = 3_000) => {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
 };
+
+test("a session whose computer is no longer linked is tried here again, a T3 thread never; one on a linked computer is left to it", () => {
+  const w = laptop();
+  const T3 = "thread:project:5b1d2c3e-0f1a-4b2c-8d3e-4f5a6b7c8d9e:7c6d5e4f-3a2b-4c1d-9e0f-1a2b3c4d5e6f";
+  const NEW_ID = `ibx_01JZ${"0".repeat(20)}S2`;
+  const project = w.store.ensureProject({ name: "harbor", root: w.root });
+  const asks = (host: string, session: string, machine: string) =>
+    w.store.sendMessage({ project_id: project.id, author: { kind: "agent", host, session, name: host, machine }, body: "Shall I?", wakes: true }).message;
+  for (const [host, session] of [["codex", THREAD], ["t3", T3]] as const) w.store.sendReply(asks(host, session, STUDIO).id, { words: "Yes.", idempotency_key: host });
+  let linked = new Set([STUDIO]);
+  const { store } = farWakeStore(w.store, w.farWakes, () => {}, undefined, (session) => w.store.sessionComputerGone(session, linked));
+  const tried = () => [...store.pendingRepliesFor(new Set([THREAD, T3]), { tags: true }).keys()];
+  expect(tried()).toEqual([]);
+  linked = new Set();
+  expect(tried()).toEqual([THREAD]);
+  // Linked again under a new id, and heard from: that computer's again.
+  linked = new Set([NEW_ID]);
+  asks("codex", THREAD, NEW_ID);
+  expect(tried()).toEqual([]);
+});
 
 describe("a far tag for a session this Inbox wakes itself", () => {
   test("goes into the Codex thread through codex queue once, and its delivery is told to the thread's computer", async () => {
@@ -115,6 +136,24 @@ describe("a far tag for a session this Inbox wakes itself", () => {
     expect(w.store.thread(MSG(1))).toBeNull();
   });
 
+  test("older replies that come with the newest one go into Codex in order, all or none across a restart, and never after the newest was taken", async () => {
+    const w = laptop();
+    const { command } = ((n: number) => ({ command: { type: "reply", id: MSG(n), thread_id: MSG(1), reply_to: MSG(1), subject: "Retry queue", body: `Can you look at the retry order? (${n})`, url: "http://studio/" } }))(2);
+    const earlier = [{ reply_id: MSG(2), command }];
+    expect(() => w.tag(3, THREAD, "codex", { earlier: [...earlier, { reply_id: MSG(4), command: null }] })).toThrow();
+    expect(w.farWakes.pendingFor(THREAD)).toEqual([]);
+    w.tag(3, THREAD, "codex", { earlier });
+    w.tag(3, THREAD, "codex", { earlier });
+    await until(() => w.queued().length === 2);
+    expect(w.queued().map((argv) => /order\? \((\d)\)/.exec(argv[3]!)?.[1])).toEqual(["2", "3"]);
+    expect(createInboxFarWakes({ dataDir: join(w.root, "data") }).waiting().map((wake) => wake.reply_id)).toEqual([MSG(2), MSG(3)]);
+
+    w.tag(6, "ses_polls", "pi");
+    w.farWakes.delivered("ses_polls", MSG(6));
+    w.tag(6, "ses_polls", "pi", { earlier: [{ reply_id: MSG(2), command }] });
+    expect(w.farWakes.pendingFor("ses_polls")).toEqual([]);
+  });
+
   test("one taken back on the thread's computer before it went is never sent", async () => {
     const w = laptop();
     w.tag(3);
@@ -123,6 +162,21 @@ describe("a far tag for a session this Inbox wakes itself", () => {
     await w.codex.sweep();
     expect(w.queued()).toEqual([]);
     expect(w.told).toEqual([]);
+  });
+
+  test("not delivered there, given up, then handed to its agent again, alone or with a newer one: that agent is given it", () => {
+    for (const along of [false, true]) {
+      const w = laptop();
+      const session = "ses_polls";
+      w.tag(7, session, "pi");
+      const far = w.farWakes.pendingFor(session)[0]!;
+      w.farWakes.recordStuck(far);
+      w.farWakes.receive(STUDIO, { reply_id: MSG(7), thread_id: MSG(1), session, host: "pi", withdrawn: true, ask: true }, () => "");
+      expect(w.farWakes.pendingFor(session)).toEqual([]);
+      if (along) w.tag(8, session, "pi", { replaces: true, restores: true, earlier: [{ reply_id: MSG(7), command: far.command }] });
+      else w.tag(7, session, "pi", { replaces: true, restores: true });
+      expect(w.farWakes.pendingFor(session).map((one) => one.reply_id)).toEqual(along ? [MSG(7), MSG(8)] : [MSG(7)]);
+    }
   });
 
   test("a far wake for a session that polls is left to its poll, never added to the self-waking hosts' items", () => {

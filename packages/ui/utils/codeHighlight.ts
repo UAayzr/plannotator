@@ -45,21 +45,53 @@ export function codeBlockClassName(language?: string): string {
 }
 
 /**
- * Plan fences soft-wrap long lines (`white-space: pre-wrap`), but a fence laid
- * out as a grid — box-drawing diagrams, `+---+` boxes, space-aligned columns —
- * is unreadable once a row wraps. Those keep the old unwrapped, horizontally
- * scrolling layout: the renderers mark them with `data-keep-layout`, which the
- * editor stylesheet turns back into `white-space: pre`.
+ * Code wraps its long lines, but a row laid out as a grid (a box-drawing
+ * diagram, a `+---+` box, space-aligned columns) is unreadable once it wraps.
+ * So a code box is never narrower than its widest such row: those rows stay
+ * whole and scroll sideways when the view is narrower, and every other line
+ * wraps at the box's edge.
  *
  * Signals: any box-drawing or block-element character, a tab between two
  * words, or a run of two or more spaces between two words (column alignment).
  * A double space after sentence punctuation is prose, not alignment, and
  * leading indentation is never interior, so ordinary code still wraps.
  */
-const ALIGNED_LAYOUT = /[\u2500-\u259F]|\S\t+\S|[^\s.!?] {2,}\S/;
+const ALIGNED_ROW = /[\u2500-\u259F]|\S\t+\S|[^\s.!?] {2,}\S/;
 
-export function codeBlockKeepsLayout(content: string): boolean {
-  return ALIGNED_LAYOUT.test(content);
+/** A longer line is text or minified code whatever spaces it holds, so it always wraps. */
+const ALIGNED_ROW_MAX_CHARS = 1000;
+
+const TWO_COLUMNS_WIDE = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]|\p{Emoji_Presentation}/u;
+
+function columnsOf(row: string, tabSize: number): number {
+  let columns = 0;
+  for (const char of row) {
+    if (char === '\t') columns += tabSize - (columns % tabSize);
+    else columns += TWO_COLUMNS_WIDE.test(char) ? 2 : 1;
+  }
+  return columns;
+}
+
+/** The width in characters of the widest grid row in `content`, 0 when it has none. `tabSize`: the view's CSS `tab-size`. */
+export function alignedColumns(content: string, tabSize = 8): number {
+  let widest = 0;
+  let start = 0;
+  while (start < content.length) {
+    let end = content.indexOf('\n', start);
+    if (end === -1) end = content.length;
+    if (end - start <= ALIGNED_ROW_MAX_CHARS) {
+      const row = content.slice(start, end).trimEnd();
+      if (ALIGNED_ROW.test(row)) widest = Math.max(widest, columnsOf(row, tabSize));
+    }
+    start = end + 1;
+  }
+  return widest;
+}
+
+/** A fence's style: its text is at least as wide as its widest grid row. */
+export function codeBlockStyle(content: string): { boxSizing: 'content-box'; minWidth: string } | undefined {
+  const columns = alignedColumns(content);
+  return columns > 0 ? { boxSizing: 'content-box', minWidth: `${columns}ch` } : undefined;
 }
 
 let pierre: PierreModule | undefined;
@@ -478,6 +510,32 @@ function writeColoured(el: HTMLElement, fence: Fence, html: string): void {
   notifyHighlightSwap(el);
 }
 
+/** Safari 27 and later: Safari's engine, with scroll anchoring of its own. */
+const safariAnchors = () => navigator.vendor?.startsWith('Apple') === true && typeof CSS !== 'undefined' && CSS.supports?.('overflow-anchor', 'none') === true;
+
+/**
+ * Swaps made while the person scrolls: Safari's scroll anchoring can answer one by putting back an older scroll
+ * position, though the fence keeps its size. Off while the swaps are laid out, it starts again from where the view is.
+ * Not for the page's own scroll: it was never seen there, and the change would repaint the whole page.
+ */
+function swapInPlace(fences: HTMLElement[], swap: () => void): void {
+  const views = new Map<HTMLElement, string>();
+  if (safariAnchors()) {
+    for (const fence of fences) {
+      for (let el = fence.parentElement; el && !views.has(el); el = el.parentElement) {
+        if (el !== document.scrollingElement && el.scrollTop > 0 && el.style.overflowAnchor !== 'none') views.set(el, el.style.overflowAnchor);
+      }
+    }
+  }
+  try {
+    for (const view of views.keys()) view.style.overflowAnchor = 'none';
+    swap();
+    for (const view of views.keys()) void view.offsetHeight;
+  } finally {
+    for (const [view, was] of views) view.style.overflowAnchor = was;
+  }
+}
+
 function ask(worker: CodeHighlightWorker, el: HTMLElement, job: PendingHighlight): void {
   if (job.asked) return;
   job.asked = true;
@@ -512,7 +570,9 @@ function highlightNear(): void {
     else if (highlightWorker && job.html === undefined) ask(highlightWorker, el, job);
     else if (!inUse(el)) due.push([el, job]);
   }
-  for (const [el, job] of due) highlightPending(el, job);
+  if (due.length > 0) swapInPlace(due.map(([el]) => el), () => {
+    for (const [el, job] of due) highlightPending(el, job);
+  });
   if (farther) scheduleBacklog();
   settle();
 }
@@ -540,11 +600,13 @@ function drainBacklog(): boolean {
   }
   const end = performance.now() + BACKLOG_SLICE_MS;
   let done = 0;
-  for (const [el, job] of order) {
-    highlightPending(el, job);
-    done++;
-    if (performance.now() >= end) break;
-  }
+  if (order.length > 0) swapInPlace(order.map(([el]) => el), () => {
+    for (const [el, job] of order) {
+      highlightPending(el, job);
+      done++;
+      if (performance.now() >= end) break;
+    }
+  });
   return done < order.length;
 }
 
