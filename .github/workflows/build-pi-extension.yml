@@ -1,0 +1,120 @@
+name: Build Pi Extension (zh-CN)
+
+# 汉化版 Plannotator Pi 扩展自动构建：
+# push 到 main / zh-CN/ui 时自动构建并上传 artifact；
+# 手动触发时可选择同时发布到 Release。
+# 产物 zip 解压后在 Windows 上执行 pi install ./文件夹 即可安装，
+# 无需克隆整个仓库自行构建（git 安装会因 workspace:* 依赖失败）。
+
+on:
+  push:
+    branches:
+      - main
+      - zh-CN/ui
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "同时发布到 Release"
+        type: boolean
+        default: false
+      tag:
+        description: "Release 标签（留空则用 v<版本>-zh-CN）"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build Pi extension
+        run: bun run build:pi
+
+      - name: Package zip from package.json files list
+        id: package
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, zipfile
+          from pathlib import Path
+
+          src = Path("apps/pi-extension")
+          pkg = json.loads((src / "package.json").read_text())
+          version = pkg["version"]
+          stage = Path("dist-pkg/plannotator-pi-extension")
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+
+          def copy_entry(entry: str) -> None:
+              p = src / entry
+              if not p.exists():
+                  raise SystemExit(f"files entry missing after build: {entry}")
+              dest = stage / entry
+              if p.is_dir():
+                  shutil.copytree(
+                      p, dest,
+                      ignore=shutil.ignore_patterns("node_modules", "*.test.ts", "*.test.tsx"),
+                  )
+              else:
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(p, dest)
+
+          for entry in pkg.get("files", []):
+              copy_entry(entry)
+          # package.json 不在 files 清单里，但 pi install 需要它
+          shutil.copy2(src / "package.json", stage / "package.json")
+
+          zip_name = "plannotator-pi-extension-zh-CN.zip"
+          with zipfile.ZipFile(zip_name, "w", zipfile.ZIP_DEFLATED) as z:
+              for path in sorted(stage.rglob("*")):
+                  if path.is_file():
+                      z.write(path, path.relative_to("dist-pkg"))
+          print(f"version={version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"version={version}\n")
+              fh.write(f"zip={zip_name}\n")
+          PY
+          ls -lh plannotator-pi-extension-zh-CN.zip
+          unzip -l plannotator-pi-extension-zh-CN.zip | head -30
+
+      - name: Publish pi-extension orphan branch
+        # 专用孤儿分支：根目录即插件内容，可 pi install git:...@pi-extension 安装。
+        # 每次构建 force-push 覆盖，分支不保留历史。
+        run: |
+          cd dist-pkg/plannotator-pi-extension
+          git init -b pi-extension
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "build: pi-extension zh-CN v${{ steps.package.outputs.version }} (${{ github.sha }})"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" pi-extension
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plannotator-pi-extension-zh-CN
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+
+      - name: Publish to Release
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag != '' && inputs.tag || format('v{0}-zh-CN', steps.package.outputs.version) }}
+          name: Plannotator Pi 扩展汉化版 v${{ steps.package.outputs.version }}
+          body: |
+            汉化版 Plannotator Pi 扩展（基于上游 v${{ steps.package.outputs.version }}）。
+
+            安装：下载 zip 解压后，在解压出的文件夹旁执行 `pi install ./plannotator-pi-extension`。
+          files: ${{ steps.package.outputs.zip }}
