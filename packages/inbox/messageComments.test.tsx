@@ -307,7 +307,7 @@ test.skipIf(!hasDom)("words selected in an agent's message: the toolbar, the com
   const names = toolbarButtons();
   expect(names).toContain('Delete');
   expect(names).toContain('Comment');
-  expect(names).toContain('Looks good');
+  expect(names).toContain('看起来不错');
   expect(names).not.toContain('Quick label');
   // Escape closes the toolbar, not the thread.
   act(() => {
@@ -371,7 +371,7 @@ test.skipIf(!hasDom)('👍 on selected words is a comment too; a reload draws th
   await renderApp(`#thread=${message.id}`);
   await until(() => messageBody(message.id)?.textContent?.includes('Retry-After') === true, 'the message');
   await select(messageBody(message.id)!, 'Retry-After header');
-  const good = [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')].find((b) => (b.getAttribute('aria-label') ?? b.title) === 'Looks good')!;
+  const good = [...document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')].find((b) => (b.getAttribute('aria-label') ?? b.title) === '看起来不错')!;
   await act(async () => good.click());
   await until(async () => (await pending(message.id)).length === 1, 'the 👍 saved');
   const [record] = await pending(message.id);

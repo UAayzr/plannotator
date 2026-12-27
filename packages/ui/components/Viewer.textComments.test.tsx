@@ -209,7 +209,7 @@ test.skipIf(!hasDom)('with textComments: the comment-only toolbar (Comment and �
   await select(el, 'two, four and eight');
   const names = toolbarNames();
   expect(names).toContain('评论');
-  expect(names).toContain('Looks good');
+  expect(names).toContain('看起来不错');
   expect(names).not.toContain('删除');
   expect(names).not.toContain('快捷标签');
   // Still answer-only: no Global comment or Copy.
@@ -227,7 +227,7 @@ test.skipIf(!hasDom)('with textDeletions too: Delete comes back before Comment, 
   const added: Annotation[] = [];
   const el = await mount({ textComments: true, textDeletions: true, onAddAnnotation: (annotation) => added.push(annotation) });
   await select(el, 'two, four and eight');
-  expect(toolbarNames()).toEqual(['删除', '评论', 'Looks good', '取消']);
+  expect(toolbarNames()).toEqual(['删除', '评论', '看起来不错', '取消']);
 
   await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="删除"], .annotation-toolbar button[title="删除"]')!.click());
   await settle();

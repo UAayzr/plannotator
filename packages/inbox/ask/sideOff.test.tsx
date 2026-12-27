@@ -153,7 +153,7 @@ for (const [reason, author, words] of [
     serve({ can_ask: false, ask_reason: reason }, author.host!);
     await mount(<MessageWithAsk author={author} />);
     await select(WORDS);
-    expect(barOrder()).toEqual(['Delete', 'Comment', 'Looks good', '|', words, '|', 'Cancel']);
+    expect(barOrder()).toEqual(['Delete', 'Comment', '看起来不错', '|', words, '|', 'Cancel']);
     expect(side()!.getAttribute('aria-disabled')).toBe('true');
     expect(side()!.hasAttribute('title')).toBe(false);
     expect(side()!.disabled).toBe(false);
@@ -169,7 +169,7 @@ test.skipIf(!hasDom)('a thread that can ask: Side as today, enabled, "Side chat 
   serve({ can_ask: true });
   await mount(<MessageWithAsk author={CLAUDE} />);
   await select(WORDS);
-  expect(barOrder()).toEqual(['Delete', 'Comment', 'Looks good', '|', 'Side chat with Claude', '|', 'Cancel']);
+  expect(barOrder()).toEqual(['Delete', 'Comment', '看起来不错', '|', 'Side chat with Claude', '|', 'Cancel']);
   expect(side()!.hasAttribute('aria-disabled')).toBe(false);
   await act(async () => side()!.click());
   await settle();
@@ -189,5 +189,5 @@ test.skipIf(!hasDom)('a phone: no Side, with a reason or without', async () => {
   serve({ can_ask: false, ask_reason: 'session_ended' });
   await mount(<MessageWithAsk author={CLAUDE} phone />);
   await select(WORDS);
-  expect(barOrder()).toEqual(['Delete', 'Comment', 'Looks good', '|', 'Cancel']);
+  expect(barOrder()).toEqual(['Delete', 'Comment', '看起来不错', '|', 'Cancel']);
 });

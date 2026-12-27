@@ -180,11 +180,11 @@ describe('TouchSelectionToolbar', () => {
   // The words of the buttons are the toolbar's own, deliberately pinned.
   test.skipIf(!hasDom)('has the buttons a painted selection\'s toolbar has; each hands the hook what it asks', async () => {
     const calls = await mountToolbar({ current: rect(100, 200, 200, 40) });
-    expect(buttonNames()).toEqual(expect.arrayContaining(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']));
+    expect(buttonNames()).toEqual(expect.arrayContaining(['复制', '删除', '评论', '快捷标签', '看起来不错', '取消']));
 
     await act(async () => { button('评论')!.click(); });
     await act(async () => { button('删除')!.click(); });
-    await act(async () => { button('Looks good')!.click(); });
+    await act(async () => { button('看起来不错')!.click(); });
     await act(async () => { button('取消')!.click(); });
 
     expect(calls.commented).toEqual([undefined]);
@@ -216,7 +216,7 @@ describe('TouchSelectionToolbar', () => {
     expect(button('评论')).not.toBeNull();
     expect(button('删除')).toBeNull();
     expect(button('快捷标签')).toBeNull();
-    expect(button('Looks good')).toBeNull();
+    expect(button('看起来不错')).toBeNull();
   });
 });
 
@@ -321,7 +321,7 @@ describe('Viewer on a touch screen', () => {
 
     await selectWords();
     await rest();
-    await act(async () => { button('Looks good')!.click(); });
+    await act(async () => { button('看起来不错')!.click(); });
     await settle();
     expect(added.map((a) => [a.type, a.originalText, a.isQuickLabel])).toEqual([
       [AnnotationType.DELETION, 'sensor both', undefined],
@@ -441,7 +441,7 @@ describe('Viewer on a touch screen', () => {
     expect(button('复制')).not.toBeNull();
     expect(button('评论')).toBeNull();
     expect(button('删除')).toBeNull();
-    expect(button('Looks good')).toBeNull();
+    expect(button('看起来不错')).toBeNull();
     expect(marks()).toBe(0);
     expect(window.getSelection()!.toString()).toBe('sensor both');
     expect(added).toEqual([]);

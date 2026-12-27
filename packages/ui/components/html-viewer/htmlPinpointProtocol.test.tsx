@@ -554,7 +554,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     if (!toolbar) throw new Error('toolbar missing');
     const titles = Array.from(toolbar.querySelectorAll('button')).map((b) => b.title);
     expect(titles).toContain('评论');
-    expect(titles).toContain('Looks good');
+    expect(titles).toContain('看起来不错');
     expect(titles).not.toContain('删除');
     expect(titles).not.toContain('快捷标签');
   });
@@ -569,7 +569,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     const toolbar = document.querySelector('.annotation-toolbar');
     if (!toolbar) throw new Error('toolbar missing');
     const thumbs = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('button')).find(
-      (b) => b.title === 'Looks good',
+      (b) => b.title === '看起来不错',
     );
     if (!thumbs) throw new Error('thumbs-up missing');
     await act(async () => thumbs.click());
@@ -584,7 +584,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
     const { postSelection } = await mountViewer({ mode: 'selection', onAdd: (ann) => added.push(ann), displayedContextAttributes: DISPLAY_ATTRIBUTES });
     await postSelection({ ...selectionMessage, anchor: undefined, displayedContext: displayedState('empty') });
     const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.annotation-toolbar button')).find(
-      (b) => b.title === 'Looks good',
+      (b) => b.title === '看起来不错',
     );
     if (!thumbs) throw new Error('thumbs-up missing');
     await act(async () => thumbs.click());
@@ -594,7 +594,7 @@ describe.if(hasDom)('pinpoint click-to-pin flow', () => {
 
   function composerThumbsUp(): HTMLButtonElement | null {
     return document.querySelector<HTMLButtonElement>(
-      '[data-comment-popover] button[aria-label="Looks good"]',
+      '[data-comment-popover] button[aria-label="看起来不错"]',
     );
   }
 
@@ -1325,7 +1325,7 @@ describe.if(hasDom)('multi-target composer flow (chips, promotion, submit)', () 
       await post(addedTarget(`host-cap-b-${i}`, `Target ${i}`));
     }
     const thumbs = document.querySelector<HTMLButtonElement>(
-      '[data-comment-popover] button[aria-label="Looks good"]',
+      '[data-comment-popover] button[aria-label="看起来不错"]',
     );
     if (!thumbs) throw new Error('composer thumbs-up missing');
     await act(async () => { thumbs.click(); });

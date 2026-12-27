@@ -119,7 +119,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
     await mount();
     // The pin: the exact button set and order Plannotator ships, and no
     // trace of either seam in the DOM.
-    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']);
+    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', '看起来不错', '取消']);
     expect(wand()).toBeNull();
     expect(document.querySelectorAll('[data-selection-actions]').length).toBe(0);
     expect(document.querySelectorAll('[data-selection-actions-picker]').length).toBe(0);
@@ -133,11 +133,11 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
   test('an EMPTY selectionActions array renders no wand', async () => {
     await mount({ selectionActions: [] });
     expect(wand()).toBeNull();
-    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', 'Looks good', '取消']);
+    expect(buttonTitles()).toEqual(['复制', '删除', '评论', '快捷标签', '看起来不错', '取消']);
   });
 
   test('rich copy is the one Copy button, shown also where the plain Copy is hidden; without it, unchanged', async () => {
-    const rich = ['复制', '删除', '评论', '快捷标签', 'Looks good', '取消'];
+    const rich = ['复制', '删除', '评论', '快捷标签', '看起来不错', '取消'];
     await mount({ richCopyHtml: '<p><strong>SELECTED</strong></p>' });
     expect(buttonTitles()).toEqual(rich);
 
@@ -370,7 +370,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
       quickLabels: false,
     });
     const titles = buttonTitles();
-    expect(titles).toEqual(['复制', '删除', '评论', '操作', 'Looks good', '取消']);
+    expect(titles).toEqual(['复制', '删除', '评论', '操作', '看起来不错', '取消']);
     expect(wand()).not.toBeNull();
   });
 
@@ -398,7 +398,7 @@ describe.if(hasDom)('AnnotationToolbar host seams', () => {
   test('with both, the wand sits immediately left of the Zap', async () => {
     await mount({ selectionActions: [{ id: 'a', label: 'Ask', onSelect: () => {} }] });
     expect(buttonTitles()).toEqual([
-      '复制', '删除', '评论', '操作', '快捷标签', 'Looks good', '取消',
+      '复制', '删除', '评论', '操作', '快捷标签', '看起来不错', '取消',
     ]);
   });
 

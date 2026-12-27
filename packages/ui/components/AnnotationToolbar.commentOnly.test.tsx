@@ -75,7 +75,7 @@ describe.if(hasDom)('AnnotationToolbar commentOnly seam', () => {
     expect(titles).toContain('评论');
     expect(titles).not.toContain('删除');
     expect(titles).not.toContain('快捷标签');
-    expect(titles).not.toContain('Looks good');
+    expect(titles).not.toContain('看起来不错');
   });
 
   test('commentOnly with a label handler restores ONLY the thumbs-up (no Delete, no picker)', async () => {
@@ -84,7 +84,7 @@ describe.if(hasDom)('AnnotationToolbar commentOnly seam', () => {
     // Delete) re-opens the comment-only ruling this seam enforces.
     const titles = await mount({ commentOnly: true, withQuickLabels: true });
     expect(titles).toContain('评论');
-    expect(titles).toContain('Looks good');
+    expect(titles).toContain('看起来不错');
     expect(titles).not.toContain('删除');
     expect(titles).not.toContain('快捷标签');
   });
@@ -94,6 +94,6 @@ describe.if(hasDom)('AnnotationToolbar commentOnly seam', () => {
     expect(titles).toContain('删除');
     expect(titles).toContain('评论');
     expect(titles).toContain('快捷标签');
-    expect(titles).toContain('Looks good');
+    expect(titles).toContain('看起来不错');
   });
 });

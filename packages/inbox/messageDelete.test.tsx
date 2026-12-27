@@ -92,7 +92,7 @@ test.skipIf(!hasDom)("words in an agent's message: Delete, Comment, 👍 (plan r
   const saved: Annotation[] = [];
   const el = await render(AGENT, saved);
   await select(el, 'and a 429 waits for Retry-After');
-  expect(toolbarNames()).toEqual(['Delete', 'Comment', 'Looks good', 'Cancel']);
+  expect(toolbarNames()).toEqual(['Delete', 'Comment', '看起来不错', 'Cancel']);
 
   await act(async () => document.querySelector<HTMLButtonElement>('.annotation-toolbar button[aria-label="Delete"], .annotation-toolbar button[title="Delete"]')!.click());
   await settle();
