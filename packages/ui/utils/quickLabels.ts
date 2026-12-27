@@ -173,23 +173,28 @@ const QUICK_LABEL_DISPLAY_TEXT: Record<string, string> = {
   'Looks good': '看起来不错',
 };
 
-/** Display text for a label's `text`; labels not in the map stay unchanged. */
+/**
+ * Display text for a label's `text`; labels not in the map stay unchanged.
+ * Matching is exact on the built-in English text: a label the user renamed
+ * (or a custom label) is shown as-is rather than translated, by design.
+ */
 export function displayQuickLabelText(text: string): string {
-  return QUICK_LABEL_DISPLAY_TEXT[text] ?? text;
+  return Object.hasOwn(QUICK_LABEL_DISPLAY_TEXT, text) ? QUICK_LABEL_DISPLAY_TEXT[text] : text;
 }
 
 /**
  * Display text for an annotation created from a quick label: stored as
  * `"<emoji> <text>"` (markdown surfaces) or `"<text>"` (HTML pinpoints).
  * Only the built-in English label text is translated; the emoji stays and
- * any other text (including custom labels) is returned unchanged.
+ * any other text (including custom labels or a renamed built-in label,
+ * matched exactly by its English text) is returned unchanged.
  */
 export function displayQuickLabelAnnotationText(text: string): string {
-  if (text in QUICK_LABEL_DISPLAY_TEXT) return QUICK_LABEL_DISPLAY_TEXT[text];
+  if (Object.hasOwn(QUICK_LABEL_DISPLAY_TEXT, text)) return QUICK_LABEL_DISPLAY_TEXT[text];
   const space = text.indexOf(' ');
   if (space > 0) {
     const rest = text.slice(space + 1);
-    if (rest in QUICK_LABEL_DISPLAY_TEXT) {
+    if (Object.hasOwn(QUICK_LABEL_DISPLAY_TEXT, rest)) {
       return `${text.slice(0, space)} ${QUICK_LABEL_DISPLAY_TEXT[rest]}`;
     }
   }
