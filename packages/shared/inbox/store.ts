@@ -17,6 +17,7 @@ import { parseImageRegion } from "@plannotator/core/image-region";
 import type { InboxApprovalLinks } from "@plannotator/core/inbox-approvals";
 import { INBOX_LOOK_SHIP_WORDS, type InboxLooked, type InboxLookMark } from "@plannotator/core/inbox-looks";
 import { lookViews, lookShipFate, lookShipKey, lookShips, lookShipStanding, threadLooks } from "./looks";
+import type { InboxAgentName } from "@plannotator/core/inbox-types";
 import type { InboxAgentMove } from "@plannotator/core/inbox-cloud-accounts";
 import { appendFileSync, chmodSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -60,7 +61,7 @@ import { composeInboxAnsweredReopenedBody, composeInboxNotMarkedBody, normalizeI
 import { inboxFileQuestionTwin } from "@plannotator/core/inbox-file-question-twin";
 import { inboxTwinChoicesRefusal } from "@plannotator/core/inbox-choice-twins";
 import type { InboxReviewAnchor, InboxReviewBatch, InboxReviewLive } from "@plannotator/core/review-threads";
-import { inboxRowPreviewParts, inboxRowPreviewWords } from "@plannotator/core/inbox-folding";
+import { inboxRowPreviewParts, inboxRowPreviewWords, inboxRowSubjectLine } from "@plannotator/core/inbox-folding";
 import { inboxLastSent, isInboxPersonSend, type InboxRowLastSent } from "@plannotator/core/inbox-last-sent";
 import { isCoordinatorPersonWords, type CoordinatorAnsweredBy } from "./coordinator-asks";
 import {
@@ -134,6 +135,9 @@ import {
   inboxPersonAnsweredSince,
   inboxPersonAnsweredAt,
   inboxDoneLogOf,
+  inboxAgentDoneStands,
+  type InboxAgentDone,
+  type InboxAgentDoneEntry,
   type InboxDoneLogEntry,
   isInboxActionReport,
   isInboxRunDivider,
@@ -176,6 +180,7 @@ import { sameInboxSend } from "./send-same";
 import { inboxActivity, type InboxActivitySource } from "./activity";
 import { inboxAckLine, inboxStopNoticeId, inboxStopNoticeReply, type InboxWakeContext } from "./connection";
 import { inboxClaimDirs, inboxWakeClaimed } from "./claims";
+import { InboxDeliveryWaits } from "./delivery-waits";
 import { createInboxHandover, type InboxHandover } from "./handover";
 import { inboxAnswerStillHeld, inboxHeldReplyBody, inboxNoteSentBefore, inboxSentLinkBefore, inboxTakeBackRefusal, inboxUnsentRecord, type InboxHolder, type InboxSentBefore } from "./take-back";
 import { inboxWakeQuote } from "./wake-quote";
@@ -205,7 +210,6 @@ import {
   INBOX_LIVE_URL_MAX,
   INBOX_MESSAGE_COMMENT_QUOTE_MAX,
   isInboxId,
-  INBOX_MESSAGE_COMMENT_TEXT_MAX,
   isInboxAnnotationId,
   isInboxAnnotationVersion,
   isInboxAnnotatableKind,
@@ -226,7 +230,7 @@ import { checkReplyDraftConflict, projectReplyDraft, replyDraftFilesAfter, settl
 import type { InboxReplyDraftTag, InboxReplyMention } from "@plannotator/core/inbox-types";
 import { isInboxGhostRoot, type InboxSwarmRecord } from "@plannotator/core/inbox-swarm-types";
 import { isLineRangeInPatch, parseDiffToFiles, type DiffFile } from "@plannotator/core/diff-files";
-import { inboxBlobPath, inboxBlobSizes, releaseInboxSentBlobs, removeInboxBlobs, removeUnusedInboxBlobs } from "./attachments";
+import { inboxBlobPath, readInboxBlobSizes, releaseInboxSentBlobs, removeInboxBlobs, removeUnusedInboxBlobs } from "./attachments";
 import { withInboxBlobCopySizes } from "./blob-copies";
 import { inboxMarkupNamesOf, removeInboxMarkups } from "./markups";
 import { inboxFileTrashState } from "./artifact-marks";
@@ -242,6 +246,8 @@ import { inboxThreadArtifactRefs, type InboxArtifactPin, type InboxArtifactRef }
 import type { InboxArtifactMarkRecord } from "@plannotator/core/inbox-artifact-marks";
 import { readInboxSnoozes, refuseInboxSnoozeUntil, writeInboxSnoozes, type InboxSnoozeBacks } from "./snoozes";
 import { compareRanked } from "@plannotator/core/inbox-priority";
+import { readInboxAgentDone, writeInboxAgentDone } from "./agent-done";
+import { readInboxDoneMarks, writeInboxDoneMarks, type InboxDoneRecord } from "./done-marks";
 import { checkInboxPriorityRestore, INBOX_PRIORITY_NOT_YOURS, priorityNames, readInboxPriority, writeInboxPriority, type InboxPriorityState } from "./priority";
 import { readInboxTagColours, readInboxThreadTags, writeInboxTagColours, writeInboxThreadTags, type InboxTagColoursFile, type InboxThreadTagMark } from "./thread-tags";
 import { inboxSnoozeRefusal, inboxSnoozeRunning, type InboxSnooze } from "@plannotator/core/inbox-snooze";
@@ -291,7 +297,7 @@ import {
   type InboxCardWire,
 } from "@plannotator/core/inbox-types";
 import { correctedSteps, correctionWords, keepCorrections, type StepCorrection } from "./step-corrections";
-import { inboxStepsAddress, inboxStepsLeftOpen, isInboxStepsRecord, normalizeInboxSteps, sameInboxSteps, type InboxSteps } from "@plannotator/core/inbox-types";
+import { inboxStepsAddress, inboxStepsCheckedAgain, isInboxStepsRecord, normalizeInboxSteps, sameInboxSteps, type InboxSteps } from "@plannotator/core/inbox-types";
 import {
   INBOX_THREAD_PULLS_MAX,
   isInboxThreadPullRecord,
@@ -327,6 +333,7 @@ import type { InboxReviewVerdictRecord } from "@plannotator/core/inbox-review";
 import { INBOX_APPROVAL_CHANGED_TEXT, inboxApprovalFacts, inboxApprovalWaits, type InboxApprovalFact, type InboxAttachmentVerdictRecord } from "@plannotator/core/inbox-review";
 import type { InboxScheduledChange, InboxScheduledRun, InboxScheduledThread } from "@plannotator/core/inbox-scheduled-types";
 import { personWords } from "./person-words";
+import { agentNameMoved, enteringSessions, namesOfOlder, namesWithMissed, withEntering, type NameContext } from "./agent-names";
 import { checkAgentRenameName, checkAgentRenameSubject } from "./agent-rename-check";
 import { InboxError, inboxDir, parseInboxLine } from "./schema";
 import type { InboxLinePlace, InboxLog, InboxLogCompaction, InboxLogFactory } from "./store-log/log";
@@ -337,6 +344,9 @@ import { usageCountsFrom, usageFirstAgentOf, usageMessageOf, usageQuestionOf, ty
 import { agentNamesHere, agentRenamesHere, agentToolNamed, archiveSeqAfter, cardAfter, firstLineName, firstLineTagKeys, movesAddress, personRenamesHere, pullEventOf, threadNameIndexKey } from "./store-log/history";
 import { jsonlInboxLog } from "./store-log/jsonl-log";
 import { deserializeInboxIndex, type InboxIndexFile, type InboxSavedIndex, INBOX_INDEX_VERSION, inboxIndexBytes, removeInboxIndex, inboxIndexClasses, inboxIndexCoverage, inboxIndexFiles, readInboxIndex, serializeInboxIndex, writeInboxIndex } from "./store-log/saved-index";
+import { INBOX_FIRST_ID, isInboxBoxId, type InboxBoxId, type InboxScope } from "./inbox-set";
+import { InboxPlacement } from "./placement";
+import { readInboxProjectTags } from "./project-tags";
 import { SWARM_GHOST_SEND_REFUSED } from "./swarm-start";
 import { inboxDontAskParagraph, withDontAskAnswer, withDontAskSent } from "./dont-ask";
 
@@ -348,6 +358,8 @@ export type InboxListener = (line: InboxLine) => void;
 export interface InboxSendInput {
   project_id: string;
   author: Extract<InboxAuthor, { kind: "agent" }>;
+  /** Where a new thread starts, when the agent named an Inbox. */
+  inbox?: InboxBoxId;
   /**
    * Server only (launch's permission route): the author is a permission
    * question's `perm:<session>` identity. Every other writer is refused that
@@ -488,6 +500,8 @@ export interface InboxReplyInput {
   took_over?: boolean;
   /** The new session this reply starts (`to` is its placeholder, `{ agent, launch:<id> }`); the server's `prepare` made it. */
   launch?: InboxLaunchRecord;
+  /** It carries another reply's words to a new agent (`InboxMessage.started_with`): never from a request's body. */
+  started_with?: InboxMessage["started_with"];
   /**
    * The person's annotations on the thread's attachments, as Plannotator's
    * feedback text (the window exports them), appended after the answers.
@@ -738,6 +752,7 @@ const PERSON_MARKED_WORDS = "the person already marked it; their answer reaches 
 
 /** How far ahead of this machine's clock a tag colour or switch time may be: ordinary skew between NTP-synced devices. */
 const COLOUR_AT_SLACK_MS = 5 * 60_000;
+const DISK_USAGE_TURN_MS = 8;
 
 /** A card skip closed at once (savePicks' `skipNow`) that no reply has carried to its agent yet. */
 function untoldSkip(record: InboxQuestionRecord): boolean {
@@ -913,7 +928,7 @@ export function normalizeInboxTags(value: unknown, owner: string | null): InboxT
   const out: InboxTag[] = [];
   for (const entry of value) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new InboxError("validation_error", "tags: each one { host, session, wakes }.", { field: "tags" });
-    const { host, session, name, wakes, ended, label, joined, machine } = entry as Record<string, unknown>;
+    const { host, session, name, wakes, ended, label, joined, machine, machine_project } = entry as Record<string, unknown>;
     if (!isInboxTagSessionId(host, session)) {
       throw new InboxError("validation_error", "tags: each session an id.", { field: "tags" });
     }
@@ -939,7 +954,7 @@ export function normalizeInboxTags(value: unknown, owner: string | null): InboxT
       ...(ended === true && !wakes ? { ended: true } : {}),
       // "Add instead": the session joins the thread (a member: a later reply reaches it when the box names it).
       ...(joined === true ? { joined: true } : {}),
-      ...(typeof machine === "string" ? { machine } : {}),
+      ...(typeof machine === "string" ? { machine, ...(typeof machine_project === "string" && machine_project ? { machine_project } : {}) } : {}),
     });
   }
   return out;
@@ -1003,10 +1018,14 @@ export interface InboxDeliveryPresence {
   hostOf?(session: string): string | null;
   /** The host a linked computer lists a session of its own with. Absent or null: not known. */
   farHostOf?(session: string): string | null;
+  /** The folder a live session of this computer works in. Null or absent: not known. */
+  rootOf?(session: string): string | null;
   /** Whether the session that asked is still there, with the sessions route's grace (`askerLive`). */
   askerLive(session: string): boolean;
   /** Whether a reply to this session starts it again (a launched thread's own session): it has not ended. Absent: never. */
   launchResumes?(threadId: string, session: string): boolean;
+  /** Whether a launched thread's session is gone for good, however lately it was heard from. Absent: never. */
+  launchGone?(threadId: string, session: string): boolean;
   /** Runs one list read with the launched sessions' pending replies found in one pass over the messages, dropped when it ends. Absent: none. */
   onePass?<T>(read: () => T): T;
   /**
@@ -1194,6 +1213,13 @@ const QUIET_JSON = JSON.stringify(QUIET_QUESTIONS);
 function toggle(set: Set<string>, id: string, on: boolean): void {
   if (on) set.add(id);
   else set.delete(id);
+}
+
+/** Whether a thread's title is this question, whole or cut with "…" (a message sent with no subject takes its first question's). */
+function titleAsks(title: string | null, prompt: string): boolean {
+  const bare = (text: string) => text.replace(/^#+\s*/, "").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim().replace(/[\s?.!:…]+$/, "").toLowerCase();
+  const said = bare(title ?? "");
+  return title?.trim().endsWith("…") ? bare(prompt).startsWith(said) : bare(prompt) === said;
 }
 
 /** A question's message id: its record id is `<message id>/<key>`. */
@@ -1499,6 +1525,7 @@ const INDEX_SKIP = new Set([
   "priorityState",
   "threadTagMarks",
   "tagColourState",
+  "inboxes",
 ]);
 
 /** What `InboxStore.saveIndexFromFiles` did: read from the last index or every line, and what it wrote. */
@@ -1544,6 +1571,11 @@ function normalizeStoredMessage(record: InboxMessage): void {
     else if (id !== attachment.diagram_id) attachment.diagram_id = id;
   }
 }
+
+const isoOrNull = (at: string | null): string | null => (at !== null && Number.isFinite(Date.parse(at)) ? new Date(at).toISOString() : null);
+
+/** Done's marks go to disk at once, then at most this often while more come: Done on many threads writes the file a few times, not once each. */
+const DONE_MARKS_WRITE_MS = 250;
 
 const EMPTY_IDS: ReadonlySet<string> = new Set();
 
@@ -1634,13 +1666,15 @@ export class InboxStore {
   private readonly candidatesByThread = new Map<string, Set<string>>();
   /** Each delivery candidate's owner by reply (the session of the agent message it answers), read once: a poll reads no thread. */
   private readonly candidateAsked = new Map<string, string | null>();
+  /** The candidates by the session each may wait for. */
+  private readonly deliveryWaits = new InboxDeliveryWaits();
   /** Messages taken back (the start's check of sent answers reads only these). */
   private readonly takenBackIds = new Set<string>();
   /** Questions open or picked by their records alone (`threadMayAsk`), and the threads holding them as of a seq and change. */
   private readonly questionsOpenOrPicked = new Set<string>();
   private askThreads: { seq: number; changes: number; threads: Set<string> } | null = null;
   /** `launchedRoots` and `scheduledRunLaunches` as of `launchesSeq`: each row's wake checks read them. */
-  private launchesRead: { seq: number; roots: InboxMessage[]; runs: InboxMessage[] } | null = null;
+  private launchesRead: { seq: number; roots: InboxMessage[]; runs: InboxMessage[]; stopping: ReadonlySet<string | null> } | null = null;
   /** The agent sessions with a message through a waking connection (`hasWakingMessage`, read every second). */
   private readonly wakingSessions = new Set<string>();
   /**
@@ -1840,6 +1874,11 @@ export class InboxStore {
    * never carries it (the server's list model does).
    */
   private priorityState: InboxPriorityState = { threads: [], off: [], items: [], added: [] };
+  /** The person's Done and Not done (done-marks.ts), by thread: a file outside the event log. */
+  private doneMarks: ReadonlyMap<string, InboxDoneRecord> = new Map();
+  private agentDoneMarks: ReadonlyMap<string, InboxAgentDone> = new Map();
+  private doneMarksWritten = -Infinity;
+  private doneMarksTimer: ReturnType<typeof setTimeout> | null = null;
   /** The last `priorityRanking()`: every list read asks for it, and only a store line, the Priority file or a snooze moves it. */
   private rankedMemo: { seq: number; changes: number; state: InboxPriorityState; snoozed: string; rows: InboxRankedThread[] } | null = null;
   /** `priorityState.added` by thread. */
@@ -1974,6 +2013,8 @@ export class InboxStore {
   private readonly previewLines = new WeakMap<InboxMessage, { asks: string; line: ReturnType<typeof inboxRowPreviewParts> }>();
   private readonly now: () => Date;
   readonly handover: InboxHandover = createInboxHandover(this, () => this.now().getTime());
+  /** Which Inbox each thread and agent is in, and where a new thread starts. */
+  readonly inboxes: InboxPlacement;
   /** Where the records are kept (`store-log/log.ts`). */
   private readonly log: InboxLog;
 
@@ -1981,6 +2022,27 @@ export class InboxStore {
     this.dir = inboxDir(dataDir);
     this.now = now;
     this.log = log(this.dir);
+    this.inboxes = new InboxPlacement(this.dir, {
+      threadsOfSession: (session) => this.threadsOfSession(session),
+      activityOf: (threadId) => ((row) => (row ? { open: row.resolved_at === null, at: row.last_at } : null))(this.summaryOf(threadId)?.row),
+      openThreadsOf: (projectId) => this.threadsOf(projectId, "all").flatMap((thread) => (thread.resolved_at === null ? [thread.thread_id] : [])),
+      continues: (session) => this.cameFrom(session),
+      ghostParentOf: (threadId) => this.ghostParentOf(threadId),
+      answers: (message) => {
+        const asked = message.reply_to && !isInboxNote(message) ? this.messages.get(message.reply_to) : undefined;
+        return asked?.author.kind === "agent" ? asked.author : null;
+      },
+      messagesOf: (threadId) => this.threadMessageIds(threadId).flatMap((id) => this.messages.get(id) ?? []),
+      swarmOf: (threadId) => (this.swarmsByThread.get(threadId)?.members ?? []).flatMap((member) => (member.machine ? [] : [member.session.replace(/~\d+$/, "")])),
+      farOf: (threadId) => new Map([
+        ...[...this.farSessions(threadId)].map(([session, { machine }]) => [session, machine] as const),
+        ...(this.swarmsByThread.get(threadId)?.members ?? []).flatMap((member) => (member.machine ? [[member.session.replace(/~\d+$/, ""), member.machine] as const] : [])),
+      ]),
+      movable: (id) => this.scheduledThread(id) !== null || (this.cards.has(id) && !this.cards.get(id)!.moved_to) || (this.isThreadRoot(id) && !this.ghostParents.has(id)),
+      goesWith: (id) => this.goesWith(id),
+      settleTags: (threads, from, to) => this.settleTags(threads, from, to),
+      left: (inboxes) => this.dropMovedInTags(inboxes),
+    });
     this.cache = new InboxThreadCache(
       {
         threadOf: (kind, id) => {
@@ -2249,6 +2311,7 @@ export class InboxStore {
       this.loadArtifactPins();
       this.loadSnoozes();
       this.loadPriority();
+      this.loadDoneMarks();
       this.loadThreadTags();
     }
     if (Number.isFinite(this.cache.limits.maxThreads) || Number.isFinite(this.cache.limits.maxBytes)) {
@@ -2623,6 +2686,7 @@ export class InboxStore {
   private placeMessage(record: InboxMessage, firstSeq: number, first: boolean, kept: InboxKept): void {
     if (record.launch !== undefined || record.scheduled_run || this.launchedRootIds.has(record.id)) this.launchesSeq++;
     this.cache.set("message", kept.thread, record.id, record, kept.bytes);
+    this.handover.changed(record);
     if (this.firstSessionAt.has(record.id)) this.firstSessionAt.set(record.id, record.created_at);
     const owner = this.latestAgentOwners.get(record.id);
     if (owner !== undefined) {
@@ -2638,8 +2702,10 @@ export class InboxStore {
       else this.candidatesByThread.set(record.thread_id, new Set([record.id]));
       const asked = record.reply_to ? this.messages.peek(record.reply_to) : undefined;
       if (asked) this.candidateAsked.set(record.id, asked.author.kind === "agent" ? (asked.author.session ?? null) : null);
+      this.deliveryWaits.put(record, record.to ? record.to.session : record.reply_to ? this.candidateAsked.get(record.id) : null);
     } else if (!first) {
       this.deliveryCandidates.delete(record.id);
+      this.deliveryWaits.drop(record.id);
       const inThread = this.candidatesByThread.get(record.thread_id);
       if (inThread?.delete(record.id) && inThread.size === 0) this.candidatesByThread.delete(record.thread_id);
     }
@@ -3017,10 +3083,10 @@ export class InboxStore {
     return `${this.reloads}.${this.threadLines.get(threadId) ?? 0}`;
   }
 
-  /** Every thread's root id, in the order the threads began. */
-  threadIds(): string[] {
+  /** The root id of every thread of `inbox`, in the order the threads began. */
+  threadIds(inbox: InboxScope): string[] {
     const out: string[] = [];
-    for (const threadId of this.records.threadsWithMessages()) if (this.messageThread(threadId) === threadId) out.push(threadId);
+    for (const threadId of this.records.threadsWithMessages()) if (this.messageThread(threadId) === threadId && this.inboxes.holds(inbox, threadId)) out.push(threadId);
     return out;
   }
 
@@ -3216,9 +3282,9 @@ export class InboxStore {
     return [...this.messageIndexes.rootAgentHosts.keys()];
   }
 
-  /** Per agent host, the newest `created_at` of its messages in `threadIds()`'s threads, taken back or not. */
+  /** Per agent host, the newest `created_at` of its messages in `threadIds`' threads, taken back or not. */
   agentHostsLastAt(): ReadonlyMap<string, string> {
-    const threads = this.threadIds();
+    const threads = this.threadIds("all");
     // The index counts every message: a message whose thread has no root of its own is read past only by the walk.
     if (this.messageIndexes.agentHostsLastAtExact && threads.length === this.records.messageThreadCount()) return this.messageIndexes.agentHostsLastAt;
     const out = new Map<string, string>();
@@ -3784,6 +3850,126 @@ export class InboxStore {
     return before;
   }
 
+  private loadDoneMarks(): void {
+    this.doneMarks = new Map([...readInboxDoneMarks(this.dir)].filter(([id]) => this.isThreadRoot(id)));
+    this.agentDoneMarks = new Map([...readInboxAgentDone(this.dir)].filter(([id]) => this.isThreadRoot(id)));
+  }
+
+  /** The person's Done or Not done on the thread (done-marks.ts writes both), or null. */
+  doneMark(threadId: string): InboxDoneRecord | null {
+    return this.doneMarks.get(threadId) ?? null;
+  }
+
+  /** The last Done an agent gave the thread, whether or not it still counts. */
+  agentDoneMark(threadId: string): InboxAgentDone | null {
+    return this.agentDoneMarks.get(threadId) ?? null;
+  }
+
+  /** The agent's Done that still counts (core `inboxAgentDoneStands`), or null. */
+  agentDone(threadId: string): InboxAgentDone | null {
+    const mark = this.agentDoneMarks.get(threadId);
+    if (!mark) return null;
+    const person = this.doneMark(threadId);
+    const from = person && !person.done && person.at < mark.at ? person.at : mark.at;
+    const log = this.threadMessages(threadId).flatMap((m): InboxAgentDoneEntry[] => {
+      if (m.created_at <= from || m.taken_back_at) return [];
+      if (m.author.kind === "agent") return [{ by: "agent", session: m.author.session, at: m.created_at, asks: this.questionRecords(m.id).length > 0 }];
+      return isInboxPersonSend(m) ? [{ by: "person", session: null, at: m.created_at, asks: false }] : [];
+    });
+    const lists = this.threadSteps(threadId).map((list) => ({ at: list.updated_at, left: list.steps.some((step) => step.status !== "done" && step.status !== "dropped") }));
+    return inboxAgentDoneStands(mark, person, log, lists) ? mark : null;
+  }
+
+  /**
+   * An agent that keeps `session` from moving the thread to Done: per message of the person's and each session it was
+   * for (its owner, its tags), one that never got the words, or another one that has not answered them (written since,
+   * or its own Done): while it runs, and once it ended only until any agent has written since. One the person removed
+   * after the message holds nothing.
+   */
+  agentOwing(threadId: string, session: string | null, live: (session: string) => boolean): { session: string; name: string | null; got: boolean } | null {
+    const answered = new Set<string>();
+    const messages = this.threadMessages(threadId);
+    const removed = this.removedFrom(threadId);
+    const mark = this.agentDoneMark(threadId);
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i]!;
+      if (m.author.kind === "agent") {
+        answered.add(m.author.session ?? "");
+        continue;
+      }
+      if (!isInboxPersonSend(m) || m.taken_back_at || m.passed_on) continue;
+      const author = m.reply_to ? this.messages.get(m.reply_to)?.author : undefined;
+      const asked = author?.kind === "agent" ? author : null;
+      const owner = m.to ?? (asked?.session ? { session: asked.session, host: asked.host, name: asked.name } : null);
+      const tags = (m.tags ?? []).filter((tag) => tag.session !== owner?.session && !tag.handed_away);
+      for (const one of owner ? [owner, ...tags] : tags) {
+        const removal = removed.get(one.session);
+        if (removal && removal.at >= m.created_at) continue;
+        const got = !this.pendingFor(m, one.session, {}) || this.hadBy(m.id, one.session) || !!tagOf(m, one.session)?.read_at;
+        const settled = one.session === session || answered.has(one.session) || (mark?.session === one.session && mark.at > m.created_at) || (!live(one.session) && answered.size > 0);
+        if (!got || !settled) return { session: one.session, name: ("name" in one ? one.name : null) ?? (one.host && (INBOX_HOST_NAMES[one.host] ?? one.host)), got };
+      }
+    }
+    return null;
+  }
+
+  setAgentDone(threadId: string, mark: InboxAgentDone | null): void {
+    if (!mark && !this.agentDoneMarks.has(threadId)) return;
+    const marks = new Map(this.agentDoneMarks);
+    if (mark) marks.set(threadId, mark);
+    else marks.delete(threadId);
+    writeInboxAgentDone(this.dir, marks);
+    this.agentDoneMarks = marks;
+    this.pinsChanged();
+  }
+
+  /** No message came since the person moved the thread to Done. */
+  personDoneStands(threadId: string): boolean {
+    const mark = this.doneMark(threadId);
+    return mark?.done === true && !this.threadDoneLog(threadId).some((entry) => entry.at > mark.at);
+  }
+
+  /** `at`: an earlier mark's own time (Undo). Writes no store line; the windows and linked machines read the list again, as for a pin. */
+  setDoneMark(threadId: string, mark: Omit<InboxDoneRecord, "at"> | null, at = this.now().toISOString()): void {
+    const marks = new Map(this.doneMarks);
+    if (mark) marks.set(threadId, { ...mark, at });
+    else marks.delete(threadId);
+    const wait = this.doneMarksWritten + DONE_MARKS_WRITE_MS - performance.now();
+    if (!this.doneMarksTimer && wait <= 0) this.writeDoneMarks(marks);
+    else this.doneMarksTimer ??= setTimeout(() => this.flushDoneMarks(), wait);
+    this.doneMarks = marks;
+    this.pinsChanged();
+  }
+
+  private writeDoneMarks(marks: ReadonlyMap<string, InboxDoneRecord>): void {
+    writeInboxDoneMarks(this.dir, marks);
+    this.doneMarksWritten = performance.now();
+  }
+
+  /** What waits for the file goes to it now (the Inbox stopping). */
+  flushDoneMarks(): void {
+    if (!this.doneMarksTimer) return;
+    clearTimeout(this.doneMarksTimer);
+    this.doneMarksTimer = null;
+    try {
+      this.writeDoneMarks(this.doneMarks);
+    } catch (error) {
+      process.stderr.write(`Inbox: Done's marks were not saved: ${error instanceof Error ? error.message : String(error)}\n`);
+    }
+  }
+
+  /** The standing Mark read closed a question that has not been replaced since. */
+  readClosedQuestions(threadId: string): boolean {
+    const root = this.messages.get(threadId);
+    return !!root && this.threadMessages(threadId).some((m) => m.author.kind === "agent" && this.questionRecords(m.id).some((q) => !q.superseded_by && this.closedByThisRead(q, root)));
+  }
+
+  /** When the plan that waits on the person in the thread was sent; null when none does. */
+  waitingPlanAt(threadId: string): string | null {
+    const plan = inboxPlanWaiting(this.threadMessages(threadId), isInboxNote);
+    return plan ? (this.messages.get(plan.message_id)?.created_at ?? null) : null;
+  }
+
   /** A thread's reply draft was saved or deleted: its row's `unsent` (and section) changed with no store line. */
   onReplyDraftChange(listener: (threadId: string) => void): () => void {
     this.replyDraftListeners.add(listener);
@@ -3954,6 +4140,19 @@ export class InboxStore {
 
   message(id: string): InboxMessage | null {
     return this.messages.get(id) ?? null;
+  }
+
+  /** The person's messages for `session` after the one delivered as `deliveryId`, in its thread: their delivery ids, and whether it has each. */
+  laterFor(deliveryId: string, session: string): { id: string; had: boolean }[] {
+    const id = inboxStopNoticeReply(deliveryId) ?? deliveryId;
+    const seq = this.messageSeq.get(id);
+    const threadId = this.messageThread(id);
+    if (seq === undefined || threadId === undefined) return [];
+    return this.threadMessages(threadId).flatMap((one) =>
+      isPersonAuthor(one.author) && !isInboxNote(one) && this.messageSeq.get(one.id)! > seq && this.isFor(one, session)
+        ? [{ id: this.deliveryIdOf(one, session), had: one.delivery?.session === session || one.read_by_agent?.session === session || !!tagOf(one, session)?.delivery }]
+        : [],
+    );
   }
 
   /** The seq of a message's first line. */
@@ -4166,12 +4365,13 @@ export class InboxStore {
   }
 
   /**
-   * Every stored message, thread by thread in the order the threads began and each thread's in log order: a thread in
+   * Every stored message of `inbox`'s threads, thread by thread in the order the threads began and each thread's in log order: a thread in
    * memory from there, any other read from its lines without keeping it, so a walk of every message never fills or
    * empties the thread cache. Callers that need an order across threads sort (`messageCursor`).
    */
-  *streamMessages(): Generator<InboxMessage> {
+  *streamMessages(inbox: InboxScope): Generator<InboxMessage> {
     for (const threadId of this.records.threadsWithMessages()) {
+      if (!this.inboxes.holds(inbox, threadId)) continue;
       if (this.cache.state(threadId) === "resident") {
         for (const id of this.memberIds(threadId)) {
           const message = this.messages.get(id);
@@ -4317,7 +4517,7 @@ export class InboxStore {
     const questions = this.questionsOf(message.id);
     // A subject is served as shown (displayInboxSubject), never as stored.
     // The person's own words are the window's (`windowThread` adds them back): an agent reads the body.
-    const { own_words: _ownWords, ...wired } = withoutInboxStoreOnlyFields(message);
+    const { own_words: _ownWords, agent_names: _names, ...wired } = withoutInboxStoreOnlyFields(message);
     const shown = message.subject ? { ...wired, subject: displayInboxSubject(message.subject) } : { ...wired };
     if (message.moved_to) shown.moved_to = this.movedToShown(message.moved_to);
     return questions.length > 0 ? { ...shown, questions } : shown;
@@ -4679,8 +4879,9 @@ export class InboxStore {
       carried.set(record.sent_reply_id, (carried.get(record.sent_reply_id) ?? 0) + 1);
     }
     const approvals = new Set(this.approvalWaitIds(threadId));
-    const lost = new Map<string, string[]>();
-    for (const { message, session } of this.lostReplies(threadId, lastNonNote(thread.messages)?.id ?? null)) lost.set(message.id, [...(lost.get(message.id) ?? []), session]);
+    const names = this.agentNames(threadId) ?? [];
+    const lost = new Map<string, { no_turn?: string[]; stuck?: string[] }>();
+    for (const { message, session, reason } of this.lostReplies(threadId, lastNonNote(thread.messages)?.id ?? null)) lost.set(message.id, { ...lost.get(message.id), [reason]: [...(lost.get(message.id)?.[reason] ?? []), session] });
     return {
       ...thread,
       archive_seq: this.archiveSeq(threadId),
@@ -4689,8 +4890,9 @@ export class InboxStore {
         return {
           ...message,
           ...(seq === undefined ? {} : { seq }),
+          ...(message.id === threadId && names.length > 1 ? { agent_names: [...names] } : {}),
           ...(approvals.has(message.id) ? { approval_waits: true as const } : {}),
-          ...(lost.has(message.id) ? { no_turn: lost.get(message.id)! } : {}),
+          ...lost.get(message.id),
           ...(isPersonAuthor(message.author) ? { sent_annotations: carried.get(message.id) ?? 0 } : {}),
           // The person's own words as typed, when the store kept them apart (`sendReply`): the window draws them as they are.
           ...(isPersonAuthor(message.author) && typeof this.messages.get(message.id)?.own_words === "string" ? { own_words: this.messages.get(message.id)!.own_words } : {}),
@@ -4769,10 +4971,11 @@ export class InboxStore {
     };
   }
 
-  /** A project's threads (a combined project's, all of them), the newest activity first. */
-  threadsOf(projectId: string): InboxThreadSummary[] {
+  /** A project's threads in `inbox` (a combined project's, all of them), the newest activity first. */
+  threadsOf(projectId: string, inbox: InboxScope): InboxThreadSummary[] {
     const out: InboxThreadSummary[] = [];
     for (const id of new Set(this.projectGroup(projectId).flatMap((group) => [...(this.rootsByProject.get(group) ?? [])]))) {
+      if (!this.inboxes.holds(inbox, id)) continue;
       const facts = this.summaryOf(id);
       if (facts && this.sameProject(facts.root.project_id, projectId)) out.push(summaryOfRow(facts.row));
     }
@@ -4784,12 +4987,12 @@ export class InboxStore {
    * combined projects too) or all of them (`inboxActivity`, ./activity.ts). Reads the in-memory log only: each
    * thread's message times, its name only when it has a message in the span. Writes and logs nothing.
    */
-  activity(span: { fromMs: number; toMs: number; projectId: string | null }): InboxActivityModel {
+  activity(span: { fromMs: number; toMs: number; projectId: string | null; inbox: InboxScope }): InboxActivityModel {
     const store = this;
     function* sources(): Iterable<InboxActivitySource> {
       for (const threadId of store.records.threadsWithMessages()) {
         // A thread quiet since before the span is passed over without reading it (the directory's newest time).
-        if (!(store.records.threadTime(threadId) >= span.fromMs)) continue;
+        if (!(store.records.threadTime(threadId) >= span.fromMs) || !store.inboxes.holds(span.inbox, threadId)) continue;
         const root = store.rootHead(threadId);
         if (!root || root.thread_id !== threadId || root.taken_back_at) continue;
         const members = store.memberIds(threadId);
@@ -5044,6 +5247,7 @@ export class InboxStore {
       author: this.pooled(summary.author),
       questions: quietQuestions(summary.questions),
       ...this.latestPreview(root, messages, unseen > 0 ? seenSeq : null),
+      ...(root.started_by_person && !root.thread_name?.trim() ? inboxRowSubjectLine(root.body, summary.subject) : {}),
       unsent: null,
       delivery: null,
       agent_after_archive: agentAfterArchive,
@@ -5070,7 +5274,7 @@ export class InboxStore {
       // the window draws that session, not the script, once it took the thread over (packages/inbox/scriptAuthor.ts).
       ...(participants.length > 1 || (participants.length === 1 && inboxScriptAuthor(root.author)) ? { participants } : {}),
       // With one agent too when its name is not its host's ("Oh My Pi" on a `pi` session): the held line names it so.
-      ...(lastAgent?.author.kind === "agent" && (participants.length > 1 || inboxRuntimeNamed(lastAgent.author.host, lastAgent.author.name)) ? { last_agent: { host: lastAgent.author.host, ...(lastAgent.author.name ? { name: lastAgent.author.name } : {}) } } : {}),
+      ...(lastAgent?.author.kind === "agent" && (participants.length > 1 || inboxRuntimeNamed(lastAgent.author.host, lastAgent.author.name)) ? { last_agent: { host: lastAgent.author.host, ...(lastAgent.author.name ? { name: lastAgent.author.name } : {}), ...(lastAgent.author.session ? { session: lastAgent.author.session } : {}) } } : {}),
       // What the Stopped / Holds up badge holds (approval "inbox-row-badges"): the window's hover card.
       ...(waits.length > 0 ? { waits } : {}),
       ...(superMeta ? { super: null } : {}),
@@ -5187,7 +5391,8 @@ export class InboxStore {
   /**
    * The row's grey line (approval "inbox-row-latest-preview"): while an agent message is unread (after `unreadAfter`,
    * the look's seq), the newest of them; else the newest message, the Inbox's own notes read past (a 👍's, Mark
-   * read's, a Tidy's). None for an unnamed thread whose latest message is its first: its title is that message's.
+   * read's, a Tidy's). For an unnamed thread whose latest message is its first, whose title is that message's: only
+   * a question it asks that the title does not say.
    * Reads one message's words (kept per record) and, for an answer with no words, the thread's questions.
    */
   private latestPreview(root: InboxMessage, messages: readonly InboxMessage[], unreadAfter: number | null): ReturnType<typeof inboxRowPreviewParts> {
@@ -5196,7 +5401,8 @@ export class InboxStore {
       const message = messages[i]!;
       if (unreadAfter !== null ? message.author.kind === "agent" && (this.messageSeq.get(message.id) ?? 0) > unreadAfter : !isInboxNote(message)) latest = message;
     }
-    if (!latest || (latest === root && !root.thread_name?.trim())) return { latest_preview: null };
+    const titled = latest === root && !root.thread_name?.trim();
+    if (!latest || (titled && (!isAgentAuthor(latest.author) || isInboxPermissionSession(latest.author.session)))) return { latest_preview: null };
     if (isPersonAuthor(latest.author)) {
       const kept = this.previewLines.get(latest);
       if (kept) return kept.line;
@@ -5218,6 +5424,10 @@ export class InboxStore {
     // no wire copy of each (`questionsOf`) is made for every row of every rebuild.
     const closed = this.closedByArchive(latest);
     const questions = this.questionRecords(latest.id).map((record) => ({ kind: record.kind, prompt: record.prompt, state: inboxQuestionState(record, closed), answer: null }));
+    if (titled) {
+      const asking = questions.find((q) => q.kind !== "action" && (q.state === "open" || q.state === "picked"));
+      if (!asking || titleAsks(this.threadSubject(root.id), asking.prompt)) return { latest_preview: null };
+    }
     const asks = questions.map((q) => q.state).join(",");
     const kept = this.previewLines.get(latest);
     if (kept && kept.asks === asks) return kept.line;
@@ -5298,24 +5508,35 @@ export class InboxStore {
     return last.to ?? (startedTo && last.reply_to && !otherSessionThan(askedBy, startedTo) ? startedTo : null);
   }
 
+  /** Whether `session` has the person's message `id` whatever became of its wake: it read it, or answered it. */
+  hadBy(id: string, session: string): boolean {
+    const message: InboxStoredMessage | undefined = this.messages.get(id);
+    if (!message) return false;
+    if (message.read_by_agent?.session === session || message.read_by_tagged?.includes(session)) return true;
+    return this.threadMessages(message.thread_id).some((one) => one.reply_to === id && one.author.kind === "agent" && one.author.session === session);
+  }
+
   /**
-   * The thread's messages Claude Code took for a session and never ran, oldest first, each with that session. Not while
-   * the thread's last message (`lastId`) still waits for it too: they go in together, and that one's line speaks for both.
+   * The thread's messages before its last (`lastId`) that a session never got, oldest first, each with that session.
+   * `no_turn`: Claude Code took it and never ran it; not while the last message still waits for it too: they go in
+   * together, and that one's line speaks for both. `stuck`: it is never sent to that session again, whatever goes there after it, and that session does not have it (`hadBy`).
    */
-  private lostReplies(threadId: string, lastId: string | null): { message: InboxMessage; session: string; host: string | null }[] {
-    const noTurn = this.deliveryPresence?.noTurn;
+  private lostReplies(threadId: string, lastId: string | null): { message: InboxMessage; session: string; host: string | null; reason: "no_turn" | "stuck" }[] {
+    const { noTurn, stuck } = this.deliveryPresence ?? {};
     const ids = this.candidatesByThread.get(threadId);
-    if (!noTurn || !ids) return [];
+    if ((!noTurn && !stuck) || !ids) return [];
     const last = lastId === null ? undefined : this.deliveryCandidates.get(lastId);
-    const found: { message: InboxMessage; session: string; host: string | null }[] = [];
+    const found: { message: InboxMessage; session: string; host: string | null; reason: "no_turn" | "stuck" }[] = [];
     for (const id of ids) {
       const message = this.deliveryCandidates.get(id);
       if (!message || message.thread_id !== threadId || !isPersonAuthor(message.author) || isInboxNote(message)) continue;
       const waits = (one: InboxMessage, session: string) => this.pendingFor(one, session, { tags: true });
       for (const session of new Set([message.to?.session ?? this.askedSession(message), ...(message.tags ?? []).map((tag) => tag.session)])) {
-        if (!session || !waits(message, session) || (last && waits(last, session)) || !noTurn(session, id)) continue;
+        if (!session || !waits(message, session)) continue;
+        const reason = id !== lastId && stuck?.(session, id) && !this.hadBy(id, session) ? "stuck" : !(last && waits(last, session)) && noTurn?.(session, id) ? "no_turn" : null;
+        if (!reason) continue;
         const asked = message.to || !message.reply_to ? null : this.messages.get(message.reply_to)?.author;
-        found.push({ message, session, host: tagOf(message, session)?.host ?? message.to?.host ?? (asked?.kind === "agent" ? asked.host : null) });
+        found.push({ message, session, reason, host: tagOf(message, session)?.host ?? message.to?.host ?? (asked?.kind === "agent" ? asked.host : null) });
       }
     }
     return found.length < 2 ? found : found.sort((a, b) => (this.messageSeq.get(a.message.id) ?? 0) - (this.messageSeq.get(b.message.id) ?? 0));
@@ -5340,7 +5561,7 @@ export class InboxStore {
     };
     const askerLive = (session: string): boolean => (presence ? presence.askerLive(session) : true);
     const uncertain = (session: string | null, itemId: string): boolean => (!!session && (presence?.uncertain?.(session, itemId) === true || presence?.notWoken?.(session, itemId) === true)) || (itemId === lastReal.id && lastReal.t3_removed === true);
-    const stuck = (session: string | null, itemId: string): boolean => !!session && presence?.stuck?.(session, itemId) === true;
+    const stuck = (session: string | null, itemId: string): boolean => !!session && presence?.stuck?.(session, itemId) === true && !this.hadBy(itemId, session);
     const noTurn = (session: string | null, itemId: string): boolean => !!session && presence?.noTurn?.(session, itemId) === true;
     const handed = (session: string | null, itemId: string): boolean => !!session && (presence?.handed ?? ((s: string, id: string) => this.handover.handedTo(s).includes(id)))(session, itemId);
     // How long it waited on a busy session, and whether it goes in by itself (approval "inbox-busy-agent-reply"):
@@ -5374,10 +5595,10 @@ export class InboxStore {
       return decision.reason === "handed" ? {} : { t3_wait: wait };
     };
 
-    // One that Claude Code never ran, whatever came after it: the row says so.
+    // One its session never got, whatever came after it: the row says so.
     const all = this.lostReplies(root.id, lastReal.id);
     const [lost] = all;
-    if (lost) return { kind: lost.message.reply_to ? "reply" : "message", state: "undelivered", reason: "no_turn", send_now: false, message_id: lost.message.id, at: null, host: lost.host, name: null, lost: all.map((one) => `${one.message.id} ${one.session}`) };
+    if (lost) return { kind: lost.message.reply_to ? "reply" : "message", state: "undelivered", reason: lost.reason, send_now: false, message_id: lost.message.id, at: null, host: lost.host, name: null, lost: all.map((one) => `${one.message.id} ${one.session}`) };
 
     if (isPersonAuthor(lastReal.author)) {
       // Only its tags get it (`inboxTagsOnly`): no owner's delivery to show.
@@ -5506,13 +5727,15 @@ export class InboxStore {
   }
 
   /**
-   * The list's rows, newest activity first: every thread, or one project's
+   * The list's rows of `inbox`, newest activity first: every thread, or one project's
    * (`projectId`), or the threads an agent session sent any message in
    * (`session`: the threads it started, joined or replied in).
    */
-  listRows(filter: { projectId?: string | null; session?: string | null } = {}): InboxListRow[] {
+  listRows(filter: { inbox: InboxScope; projectId?: string | null; session?: string | null }): InboxListRow[];
+  listRows(filter: { inbox?: InboxScope; projectId?: string | null; session?: string | null } = {}): InboxListRow[] {
     const presence = this.deliveryPresence;
-    return presence?.onePass ? presence.onePass(() => this.listRowsRead(filter)) : this.listRowsRead(filter);
+    const rows = presence?.onePass ? presence.onePass(() => this.listRowsRead(filter)) : this.listRowsRead(filter);
+    return (filter.inbox ?? "all") === "all" ? rows : rows.filter((row) => this.inboxes.holds(filter.inbox, row.thread_id));
   }
 
   private listRowsRead(filter: { projectId?: string | null; session?: string | null }): InboxListRow[] {
@@ -5608,6 +5831,12 @@ export class InboxStore {
     return this.messageIndexes.agentThreadsBySession.get(session) ?? EMPTY_IDS;
   }
 
+  /** The threads a session wrote in or the person wrote to it in, in the order they began. */
+  private threadsOfSession(session: string): string[] {
+    const threads = new Set([...this.threadsSessionWroteIn(session), ...(this.messageIndexes.personTo.get(session)?.keys() ?? [])]);
+    return [...threads].sort((a, b) => (this.messageSeq.get(a) ?? 0) - (this.messageSeq.get(b) ?? 0));
+  }
+
   /** Whether `session` wrote in a thread of the project (or one combined with it): no thread is read from disk. */
   wroteInProject(session: string, projectId: string): boolean {
     for (const threadId of this.threadsSessionWroteIn(session)) {
@@ -5641,7 +5870,8 @@ export class InboxStore {
    * it holds an answer or an action result not sent yet, which every picked
    * question and every action item in the draft does.
    */
-  unsentRows(options: { openOnly?: boolean } = {}): InboxListRow[] {
+  unsentRows(options: { inbox: InboxScope; openOnly?: boolean }): InboxListRow[];
+  unsentRows(options: { inbox?: InboxScope; openOnly?: boolean } = {}): InboxListRow[] {
     const build = (): InboxListRow[] => {
       const threads = new Set<string>([...this.replyDrafts.keys(), ...this.unsentAnnotations.keys()]);
       for (const id of this.unsentAnswers) {
@@ -5650,6 +5880,7 @@ export class InboxStore {
       }
       const out: InboxListRow[] = [];
       for (const threadId of threads) {
+        if (!this.inboxes.holds(options.inbox, threadId)) continue;
         if (options.openOnly) {
           const facts = this.summaryOf(threadId);
           if (!facts || inboxRowArchived(facts.row)) continue;
@@ -5683,11 +5914,12 @@ export class InboxStore {
    * ids, threads and the order alone, and building every card's excerpt was most of its time). `without`: threads left
    * out (snoozed) before the order is made, so one the window cannot see never moves the others.
    */
-  openDecisions(filter: { projectId?: string | null; only?: ReadonlySet<string>; counts?: Map<string, number>; bare?: boolean; without?: ReadonlySet<string> } = {}): InboxDecision[] {
+  openDecisions(filter: { inbox: InboxScope; projectId?: string | null; only?: ReadonlySet<string>; counts?: Map<string, number>; bare?: boolean; without?: ReadonlySet<string> }): InboxDecision[];
+  openDecisions(filter: { inbox?: InboxScope; projectId?: string | null; only?: ReadonlySet<string>; counts?: Map<string, number>; bare?: boolean; without?: ReadonlySet<string> } = {}): InboxDecision[] {
     const candidates: InboxDecisionCandidate[] = [];
     const asking = this.everyThreadOrNull() ?? this.threadsOfLiveQuestions(this.questionsWaiting);
     for (const threadId of this.records.threadsWithMessages()) {
-      if (!asking.has(threadId) || filter.without?.has(threadId)) continue;
+      if (!asking.has(threadId) || filter.without?.has(threadId) || !this.inboxes.holds(filter.inbox, threadId)) continue;
       let facts: InboxThreadFacts | null = null;
       let waiting: { message: InboxAskHead; question: InboxQuestion }[] | null;
       if (this.scanEveryThread) {
@@ -5817,8 +6049,8 @@ export class InboxStore {
   }
 
   /** The list, placed in its sections; a project filter keeps the sections and drops other rows. */
-  listSections(projectId?: string | null): InboxListSection[] {
-    return inboxListSections(this.listRows({ projectId }));
+  listSections(projectId: string | null, inbox: InboxScope): InboxListSection[] {
+    return inboxListSections(this.listRows({ inbox, projectId }));
   }
 
   /**
@@ -7158,7 +7390,9 @@ export class InboxStore {
     if (standing) return { removal: standing, root };
     // A swarm's member counts as in its thread, though it never wrote there (a sub-agent that joined).
     const joined = this.swarmOf(threadId)?.members.find((m) => m.session === session);
-    const member = this.participantsOf(messages).find((p) => p.session === session) ?? (joined ? { host: joined.host, session, name: joined.name } : undefined);
+    // Nor did an agent a message here started, until it writes.
+    const startedHere = messages.find((m) => m.started_with && m.to?.session === session)?.to;
+    const member = this.participantsOf(messages).find((p) => p.session === session) ?? (joined ? { host: joined.host, session, name: joined.name } : startedHere ? { host: startedHere.host, session } : undefined);
     if (!member) throw new InboxError("not_in_thread", "That agent is not in this thread.", { field: "session" });
     if (!inboxCanRemove(messages, session)) throw new InboxError("last_agent", "It is the last agent in this thread, so it stays.", { field: "session" });
     const at = this.stamp();
@@ -7812,19 +8046,22 @@ export class InboxStore {
     }
   }
 
-  /** The same, a project a turn, so other requests are answered between them (a delete's answer carries it). */
+  /** The same in short turns, so other requests are answered between them: one project's file alone can take seconds. */
   async diskUsageInTurns(): Promise<InboxDiskUsage> {
     const read = this.readDiskUsage();
     for (;;) {
       await new Promise((resolve) => setImmediate(resolve));
-      const step = read.next();
-      if (step.done) return step.value;
+      const until = performance.now() + DISK_USAGE_TURN_MS;
+      do {
+        const step = read.next();
+        if (step.done) return step.value;
+      } while (performance.now() < until);
     }
   }
 
   private *readDiskUsage(): Generator<void, InboxDiskUsage> {
     const projects: InboxProjectUsage[] = [];
-    const blobSizes = withInboxBlobCopySizes(this.dir, inboxBlobSizes(this.dir));
+    const blobSizes = yield* withInboxBlobCopySizes(this.dir, yield* readInboxBlobSizes(this.dir));
     // Every blob once in the total; a project and a thread count each blob they use once.
     // Drafts count in the total (compose); their files, uploaded or not yet sent, are blobs already counted. So does the saved index.
     let total = [...blobSizes.values()].reduce((sum, size) => sum + size, 0) + inboxDraftsBytes(this.dir) + this.replyDraftsBytes() + this.decisionLinesBytes() + inboxIndexBytes(this.dir);
@@ -7844,7 +8081,7 @@ export class InboxStore {
         perThread.set(threadId, threadBytes);
       }
       for (const sha256 of projectBlobs) bytes += blobSizes.get(sha256) ?? 0;
-      const onDisk = this.log.usage(project, ({ kind, id, bytes: lineBytes }) => {
+      const onDisk = yield* this.log.usage(project, ({ kind, id, bytes: lineBytes }) => {
         const messageId =
           kind === "message"
             ? id
@@ -7916,15 +8153,88 @@ export class InboxStore {
     if (!project) throw new InboxError("project_not_found", `No project ${message.project_id}.`);
     const cards = this.cardsOfThread(message.thread_id);
     const before = cards.length > 0 ? this.messages.get(message.id) : undefined;
+    const named = this.namesAfter(message);
+    const isRoot = message.id === message.thread_id;
+    this.inboxes.arriving(message, () => this.messages.get(message.id) ?? null);
+    // Before the message, so nobody reads one from an agent with no name.
+    if (!isRoot && named) this.writeAgentNames(message.thread_id, named);
     this.write(project, {
       v: INBOX_RECORD_VERSION,
       seq: this.seq + 1,
       at,
       kind: "message",
       id: message.id,
-      record: this.t3HeldStill(message),
+      record: this.t3HeldStill(isRoot && named ? { ...message, agent_names: [...named] } : message),
     });
     for (const id of cards) this.settleCard(id, before && { before, sessionName });
+  }
+
+  /** What names a thread's agents reads of it: its project's name, and where each live session works (agent-names.ts). */
+  private nameContext(projectId: string): NameContext {
+    const read = new Map<string, string | null | undefined>();
+    const folderOf = (session: string) => {
+      const root = this.deliveryPresence?.rootOf?.(session);
+      if (!root) return undefined;
+      const project = this.projectByRoot(root);
+      return project && this.sameProject(project.id, projectId) ? null : (project?.name ?? (root.split(/[\\/]/).filter(Boolean).at(-1) || root));
+    };
+    return {
+      project: this.shownProject(projectId)?.name ?? "",
+      folderOf: (session) => {
+        if (!read.has(session)) read.set(session, folderOf(session));
+        return read.get(session);
+      },
+      cameFrom: (session) => this.cameFrom(session),
+    };
+  }
+
+  /** The thread's names once `message` is in it: null when it brings nobody new, or the thread has one agent. */
+  private namesAfter(message: InboxMessage): readonly InboxAgentName[] | null {
+    if (this.ghostParents.has(message.thread_id)) return null;
+    const root = message.id === message.thread_id ? message : this.messages.get(message.thread_id);
+    const kept = this.messages.get(message.thread_id)?.agent_names;
+    const at = this.nameContext(message.project_id);
+    const entering = enteringSessions(message, at);
+    if (kept) {
+      const missing = entering.some((one) => !kept.some((name) => name.session === one.session));
+      const next = missing ? withEntering(this.agentNames(message.thread_id)!, entering) : kept;
+      return next !== kept || message === root ? next : null;
+    }
+    const first = root?.author.kind === "agent" ? root.author.session : root?.to?.session;
+    if (entering.every((one) => one.session === first)) return null;
+    const older = this.agentNames(message.thread_id) ?? [];
+    const next = withEntering(older.length > 0 || !root || message === root ? older : namesOfOlder([root], at), entering);
+    return next.length > 1 ? next : null;
+  }
+
+  /** Written whole on the root, as `removed` is: its place in the thread stays. */
+  writeAgentNames(threadId: string, names: readonly InboxAgentName[]): void {
+    const root = this.messages.get(threadId);
+    const project = root && this.projectsById.get(root.project_id);
+    if (!project || JSON.stringify(root.agent_names ?? null) === JSON.stringify(names)) return;
+    this.write(project, { v: INBOX_RECORD_VERSION, seq: this.seq + 1, at: this.stamp(), kind: "message", id: threadId, record: { ...root, agent_names: [...names] } });
+  }
+
+  /** The name of each of a thread's agents: as kept, else as an older thread's are worked out. Null: no such thread. */
+  agentNames(threadId: string): readonly InboxAgentName[] | null {
+    const root = this.messages.get(threadId);
+    if (!root || root.thread_id !== threadId) return null;
+    const at = this.nameContext(root.project_id);
+    const told = this.swarmsByThread.get(threadId)?.members;
+    return root.agent_names ? namesWithMissed(root.agent_names, this.threadMessages(threadId), at, told) : namesOfOlder(this.threadMessages(threadId), at, told);
+  }
+
+  sessionLive(threadId: string, session: string): boolean {
+    return this.deliveryPresence?.askerLive(session) === true && !this.deliveryPresence.launchGone?.(threadId, session);
+  }
+
+  sessionStartsAgain(threadId: string, session: string): boolean {
+    return this.deliveryPresence?.launchResumes?.(threadId, session) === true;
+  }
+
+  /** The sessions a live one's conversation goes on from: it is the same agent. */
+  cameFrom(session: string): readonly string[] {
+    return this.deliveryPresence?.standsInFor?.(session) ?? [];
   }
 
   /** What T3 Code holds of a message is one session's: gone once that session has it, or it is taken back, passed on or another's. */
@@ -8222,7 +8532,7 @@ export class InboxStore {
       }
     }
 
-    if (!replyTo) threadId = this.routeThread(projectId, threadName) ?? (input.author.kind === "agent" ? this.archivedShipping(projectId, input.author.session) : null);
+    if (!replyTo) threadId = this.routeThread(projectId, threadName) ?? (input.author.kind === "agent" && !input.inbox ? this.archivedShipping(projectId, input.author.session) : null);
     // A send across a combined project can land in the other folder's thread. Every message of a thread
     // stays in its root's project (deleting a thread reads one folder), so this one is written there, and
     // its relative files keep starting at the folder it came from.
@@ -8321,6 +8631,7 @@ export class InboxStore {
       ...(skipped.length > 0 ? { supersede_skipped: skipped } : {}),
       ...(holdsAlert ? { alert_held_until: new Date(Date.parse(at) + input.alert_hold_ms!).toISOString() } : {}),
     };
+    if (input.inbox && !threadId) this.inboxes.startIn(id, input.inbox);
     this.appendMessage(message, at);
     for (const question of parsed) {
       this.appendQuestion(
@@ -9488,6 +9799,7 @@ export class InboxStore {
       ...(to ? { to: { host: to.host, session: to.session, ...(to.machine ? { machine: to.machine } : {}) } } : {}),
       ...(to && input.took_over ? { took_over: true } : {}),
       ...(input.to && input.launch ? { launch: input.launch } : {}),
+      ...(input.started_with ? { started_with: input.started_with } : {}),
       ...(attachments.length > 0 ? { attachments: attachments.map((attachment) => ({ ...attachment, sent_at: at })) } : {}),
       ...(tags.length > 0 ? { tags } : {}),
       ...recipientTagOf([input.recipient_tag, ...(Array.isArray(input.tags) ? input.tags : [])], [to ?? (message.author.kind === "agent" ? message.author : null), handoff?.from]),
@@ -9523,7 +9835,8 @@ export class InboxStore {
     // a later reply never reaches the new owner before the hand-off does, and Undo can no longer
     // send the thread back past a reply the new owner already has. A coordinator's answer is not the person acting:
     // it leaves their hand-off's Undo window, their snooze and their Board tags as they are.
-    const byPerson = !input.coordinator_note;
+    // Nor is a new agent's copy of the reply that may carry the hand-off itself.
+    const byPerson = !input.coordinator_note && !input.started_with;
     if (byPerson) this.settleHandoffsIn(message.thread_id);
     try {
       for (const record of [...updated, ...actionsSent]) this.appendQuestion(record, at);
@@ -10552,8 +10865,8 @@ export class InboxStore {
     }
     const text = fields.text;
     const images = this.commentPictures(fields.images);
-    if (!(images && (text === undefined || text === "")) && (typeof text !== "string" || text.trim() === "" || text.length > INBOX_MESSAGE_COMMENT_TEXT_MAX)) {
-      throw new InboxError("validation_error", `annotation.text: the comment (1 to ${INBOX_MESSAGE_COMMENT_TEXT_MAX} characters).`, { field: "annotation.text" });
+    if (!(images && (text === undefined || text === "")) && (typeof text !== "string" || text.trim() === "")) {
+      throw new InboxError("validation_error", "annotation.text: the words of the comment.", { field: "annotation.text" });
     }
     const kept = guideCommentFields({ ...fields, images: undefined }, "general");
     if (this.closedByArchive(message)) throw new InboxError("thread_resolved", "This thread is resolved; reopen it to annotate.");
@@ -10618,16 +10931,14 @@ export class InboxStore {
     const deletion = fields.type === "DELETION";
     if (fields.type !== "COMMENT" && !deletion) throw new InboxError("validation_error", 'annotation.type: "COMMENT" (a comment on the words selected) or "DELETION" (remove them).', { field: "annotation.type" });
     const quote = fields.originalText;
-    if (typeof quote !== "string" || quote.trim() === "" || quote.length > INBOX_MESSAGE_COMMENT_QUOTE_MAX) {
-      throw new InboxError("validation_error", `annotation.originalText: the words selected (1 to ${INBOX_MESSAGE_COMMENT_QUOTE_MAX} characters).`, { field: "annotation.originalText" });
-    }
+    if (typeof quote !== "string" || quote.trim() === "") throw new InboxError("validation_error", "annotation.originalText: the words selected.", { field: "annotation.originalText" });
     // The comment itself: a quick label (👍) carries its label as its text, so every comment has words to send.
     // A deletion's words are the ones selected; it may carry none of its own.
     const text = fields.text;
     const noText = text === undefined || text === null || text === "";
     const pictured = Array.isArray(fields.images) && fields.images.length > 0;
-    if (!((deletion || pictured) && noText) && (typeof text !== "string" || text.trim() === "" || text.length > INBOX_MESSAGE_COMMENT_TEXT_MAX)) {
-      throw new InboxError("validation_error", `annotation.text: the comment (1 to ${INBOX_MESSAGE_COMMENT_TEXT_MAX} characters).`, { field: "annotation.text" });
+    if (!((deletion || pictured) && noText) && (typeof text !== "string" || text.trim() === "")) {
+      throw new InboxError("validation_error", "annotation.text: the words of the comment.", { field: "annotation.text" });
     }
     // A comment on an element of a live html block in the message (the owner's pick "A · In place", 2026-11-20): the
     // anchor names the block (its place, its source, its lines), and the element is the page's own anchor.
@@ -10642,6 +10953,7 @@ export class InboxStore {
     }
     // What the block's page supplied about the element is capped, as a running site's is.
     if (htmlBlockAnchor) {
+      if (quote.length > INBOX_MESSAGE_COMMENT_QUOTE_MAX) throw new InboxError("validation_error", `annotation.originalText: at most ${INBOX_MESSAGE_COMMENT_QUOTE_MAX} characters.`, { field: "annotation.originalText" });
       for (const key of ["elementContext", "htmlAnchor", "htmlAdditionalTargets"] as const) {
         if (fields[key] !== undefined && JSON.stringify(fields[key]).length > INBOX_LIVE_ELEMENT_MAX) {
           throw new InboxError("validation_error", `annotation.${key}: at most ${INBOX_LIVE_ELEMENT_MAX} characters as JSON.`, { field: `annotation.${key}` });
@@ -10726,8 +11038,8 @@ export class InboxStore {
     const text = fields.text;
     // A picture of the page alone (the browser panel's picture button) is a comment too.
     const pictureOnly = Array.isArray(fields.images) && fields.images.length > 0 && (text === undefined || text === "");
-    if (!pictureOnly && (typeof text !== "string" || text.trim() === "" || text.length > INBOX_MESSAGE_COMMENT_TEXT_MAX)) {
-      throw new InboxError("validation_error", `annotation.text: the comment (1 to ${INBOX_MESSAGE_COMMENT_TEXT_MAX} characters).`, { field: "annotation.text" });
+    if (!pictureOnly && (typeof text !== "string" || text.trim() === "")) {
+      throw new InboxError("validation_error", "annotation.text: the words of the comment.", { field: "annotation.text" });
     }
     // What the page itself supplies (the words or element text, the element's context and anchor) is
     // capped, since it rides into the agent's feedback: a page cannot fill a reply or the store.
@@ -10740,8 +11052,8 @@ export class InboxStore {
         throw new InboxError("validation_error", `annotation.${key}: at most ${INBOX_LIVE_ELEMENT_MAX} characters as JSON.`, { field: `annotation.${key}` });
       }
     }
-    if (JSON.stringify(fields).length > INBOX_LIVE_ANNOTATION_MAX) {
-      throw new InboxError("validation_error", `annotation: at most ${INBOX_LIVE_ANNOTATION_MAX} characters as JSON.`, { field: "annotation" });
+    if (JSON.stringify({ ...fields, text: undefined }).length > INBOX_LIVE_ANNOTATION_MAX) {
+      throw new InboxError("validation_error", `annotation: at most ${INBOX_LIVE_ANNOTATION_MAX} characters as JSON, its text aside.`, { field: "annotation" });
     }
     // The page: a path the site serves (`/settings?tab=billing`), never another origin's address.
     const page = fields.pageUrl;
@@ -11223,6 +11535,7 @@ export class InboxStore {
         this.log.deleteThreads(project, threads, asking, this.seq, (file, offsetOf) => this.records.relocateFile(file, offsetOf));
       }
       written = true;
+      this.inboxes.gone(threadIds);
     } finally {
       if (written && forget && this.forgetThreads(forget)) this.afterDeletion(markups, forget);
       else this.reload(markups);
@@ -11317,6 +11630,7 @@ export class InboxStore {
       this.candidatesByThread.delete(threadId);
     }
     for (const { id } of messages) {
+      this.deliveryWaits.drop(id);
       for (const kept of [this.messageQuestions, this.deliveryCandidates, this.candidateAsked, this.takenBackIds, this.tidyWakes, this.resolvedSeq, this.unarchivedSeq, this.readdressed, this.openPageRows, this.launchedRootIds, this.shipItRoots, this.firstSessionAt, this.firstAddressed, this.latestAgentOwners, this.personTagsByMessage, this.ghostParents, this.routedRoots]) kept.delete(id);
     }
     const goneRoots = new Set(threads.map((thread) => thread.id));
@@ -11471,7 +11785,9 @@ export class InboxStore {
     const markups = this.markupsOf((record) => record.project_id === projectId);
     this.keepDecisionLines(this.allQuestionRecords(), (question) => question.project_id === projectId);
     this.releaseScheduledThreads((id) => this.messages.get(id)?.project_id === projectId);
+    const threads = this.threadIds("all").filter((id) => this.messages.get(id)?.project_id === projectId);
     this.log.deleteProject(project, this.seq);
+    this.inboxes.gone(threads);
     this.reload(markups);
   }
 
@@ -11587,7 +11903,7 @@ export class InboxStore {
     return {
       headOf: (id) => (this.projectsById.has(id) ? this.canonicalProjectId(id) : id),
       labelOf: (id) => this.decisionProjectLabel(id),
-      messages: { [Symbol.iterator]: () => this.streamMessages() },
+      messages: { [Symbol.iterator]: () => this.streamMessages("all") },
       byId: this.messages,
       closedByArchive: (message) => this.closedByArchive(message),
       reaskListedIds: (threadId) => this.reaskListedIds(threadId),
@@ -11668,6 +11984,7 @@ export class InboxStore {
     this.deliveryCandidates.clear();
     this.candidatesByThread.clear();
     this.candidateAsked.clear();
+    this.deliveryWaits.clear();
     this.takenBackIds.clear();
     this.questionsOpenOrPicked.clear();
     this.askThreads = null;
@@ -11792,6 +12109,8 @@ export class InboxStore {
     if (held(this.artifactPinList)) this.loadArtifactPins();
     if (held(this.snoozeList) || [...gone].some((id) => this.snoozeBackAt.has(id))) this.loadSnoozes();
     if (held(this.priorityState.threads) || held(this.priorityState.off) || held(this.priorityState.items) || held(this.priorityState.added)) this.loadPriority();
+    this.flushDoneMarks();
+    if ([...gone].some((id) => this.doneMarks.has(id) || this.agentDoneMarks.has(id))) this.loadDoneMarks();
     if ([...gone].some((id) => this.threadTagMarks.has(id))) this.loadThreadTags();
   }
 
@@ -11814,9 +12133,16 @@ export class InboxStore {
    * person replied to you", which is not true.
    */
   pendingReplies(session: string, options: { tags?: boolean } = {}): InboxMessage[] {
+    this.findOwners();
+    return this.pendingOf(session, options);
+  }
+
+  private pendingOf(session: string, options: { tags?: boolean }): InboxMessage[] {
+    if (this.beingStopped(session)) return [];
     const out: { message: InboxMessage; seq: number }[] = [];
     this.inSwarmPass(() => {
-      for (const message of this.deliveryCandidates.values()) {
+      for (const id of this.deliveryWaits.of(session)) {
+        const message = this.deliveryCandidates.get(id)!;
         if (!isPersonAuthor(message.author) && !this.isGhostSay(message)) continue;
         if (this.pendingFor(message, session, options)) out.push({ message, seq: this.messageSeq.get(message.id) ?? 0 });
       }
@@ -11830,43 +12156,36 @@ export class InboxStore {
   }
 
   /**
-   * `pendingReplies` for many sessions in one pass over possible deliveries (the
-   * Codex wake, which delivers for every Codex thread itself): each session
-   * that has something waiting, with its items oldest first. A person's item
-   * is looked at only for its owner and the sessions it tags. `all`: every session something waits for.
+   * `pendingReplies` for many sessions in one pass (the Codex wake, which
+   * delivers for every Codex thread itself): each session that has something
+   * waiting, with its items oldest first. `all`: every session something waits for.
    */
   pendingRepliesFor(sessions: ReadonlySet<string> | "all", options: { tags?: boolean } = {}): Map<string, InboxMessage[]> {
-    const found = new Map<string, { message: InboxMessage; seq: number }[]>();
     if (sessions !== "all" && sessions.size === 0) return new Map();
-    const asked = (session: string) => sessions === "all" || sessions.has(session);
-    const checkTags = options.tags !== false;
+    this.findOwners();
+    const found: { session: string; items: InboxMessage[]; at: number; named: number }[] = [];
     this.inSwarmPass(() => {
-      for (const message of this.deliveryCandidates.values()) {
-        if (!isPersonAuthor(message.author) && !this.isGhostSay(message)) continue;
-        const owner = message.to ? message.to.session : this.askedSession(message);
-        if (owner && asked(owner) && this.pendingFor(message, owner, options)) {
-          const list = found.get(owner) ?? found.set(owner, []).get(owner)!;
-          list.push({ message, seq: this.messageSeq.get(message.id) ?? 0 });
-        }
-        const tags = checkTags ? message.tags : undefined;
-        if (tags && tags.length > 0) {
-          let seen: Set<string> | null = null;
-          for (const tag of tags) {
-            const session = tag.session;
-            if (session === owner || !asked(session)) continue;
-            if (tags.length > 1) {
-              seen ??= new Set();
-              if (seen.has(session)) continue;
-              seen.add(session);
-            }
-            if (!this.pendingFor(message, session, options)) continue;
-            const list = found.get(session) ?? found.set(session, []).get(session)!;
-            list.push({ message, seq: this.messageSeq.get(message.id) ?? 0 });
-          }
-        }
+      for (const session of sessions === "all" ? this.deliveryWaits.sessions() : sessions) {
+        const items = this.pendingOf(session, options);
+        if (items.length === 0) continue;
+        const first = items.reduce((a, b) => (this.deliveryWaits.placeOf(b.id) < this.deliveryWaits.placeOf(a.id) ? b : a));
+        const named = this.isOwner(first, session) ? -1 : first.tags!.findIndex((tag) => tag.session === session);
+        found.push({ session, items, at: this.deliveryWaits.placeOf(first.id), named });
       }
     });
-    return new Map([...found].map(([session, list]) => [session, list.sort((a, b) => a.seq - b.seq).map((entry) => entry.message)]));
+    // The session that began to wait first comes first; those one message names, in the order it names them.
+    return new Map(found.sort((a, b) => a.at - b.at || a.named - b.named).map(({ session, items }) => [session, items]));
+  }
+
+  /** The delivery candidates that may wait for `session` (`pendingFor` says which do). */
+  private mayWaitFor(session: string): InboxMessage[] {
+    this.findOwners();
+    return [...this.deliveryWaits.of(session)].map((id) => this.deliveryCandidates.get(id)!);
+  }
+
+  /** Whose the candidates are that were placed before the message they answer was in memory. */
+  private findOwners(): void {
+    for (const id of this.deliveryWaits.notOwned()) this.askedSession(this.deliveryCandidates.get(id)!);
   }
 
   /** Whether a person's `message` waits for `session` as its owner, untagged (`pendingReplies`' rule): read_thread lists it, and its mark never passes it unshown. */
@@ -11887,7 +12206,7 @@ export class InboxStore {
     if (ghostOf && (!tagOf(message, session) || !this.isSwarmMember(ghostOf, session) || !this.ghostSaidSinceOn(message))) return false;
     // A hand-off inside its Undo window goes to nobody yet; nor does a burst of page actions still going on.
     if (handoffHeld(message) || message.taken_back_at || message.passed_on || (message.page_actions && !message.page_actions.settled_at)) return false;
-    // A session removed before it took the message it was started with gets nothing while it is being ended.
+    // A session removed before it took the message it was started with never gets it.
     if (message.launch?.deleted_at && inboxLaunchedSession(message) === session) return false;
     // The Inbox's own notes (a Mark read's set-aside note, a 👍's) written after the person removed the session from
     // the thread wait while it stays out: only the person writing to it brings it back (inbox-removed.ts).
@@ -12084,7 +12403,7 @@ export class InboxStore {
         this.appendMessage({ ...message, tags: message.tags!.map((t) => (t.session === session ? { ...t, read_at: at } : t)) }, at);
         continue;
       }
-      if (!this.pendingFor(message, session, {})) continue;
+      if (this.beingStopped(session) || !this.pendingFor(message, session, {})) continue;
       const host = tag ? tag.host : this.recipientOf(message)?.host;
       const wakes = tag ? true : this.wakesRecipient(message);
       // A plain reply it owns that the read mark could not cover (a reply still owed to another
@@ -12125,7 +12444,7 @@ export class InboxStore {
   taggedThreadsOf(session: string): string[] {
     const found: string[] = [];
     // A tag not taken yet has no delivery: its message is a delivery candidate.
-    for (const message of this.deliveryCandidates.values()) {
+    for (const message of this.mayWaitFor(session)) {
       if (!isPersonAuthor(message.author) || this.isOwner(message, session)) continue;
       const tag = tagOf(message, session);
       // A hand-off's stop notice is not a tag: the former owner was not tagged here.
@@ -12140,9 +12459,10 @@ export class InboxStore {
    * message), wherever their project is.
    */
   addressedThreadsOf(session: string): string[] {
+    if (this.beingStopped(session)) return [];
     const found: string[] = [];
     // Pending for its owner means no delivery yet: a delivery candidate.
-    for (const message of this.deliveryCandidates.values()) {
+    for (const message of this.mayWaitFor(session)) {
       if (isPersonAuthor(message.author) && message.to?.session === session && this.pendingFor(message, session, {})) found.push(message.id);
     }
     return [...new Set(this.inLogOrder(found).map((message) => message.thread_id))];
@@ -12170,7 +12490,10 @@ export class InboxStore {
     if (known !== undefined) return known;
     const asked = message.reply_to ? this.messages.get(message.reply_to) : undefined;
     const session = asked?.author.kind === "agent" ? (asked.author.session ?? null) : null;
-    if (asked && this.deliveryCandidates.has(message.id)) this.candidateAsked.set(message.id, session);
+    if (asked && this.deliveryCandidates.has(message.id)) {
+      this.candidateAsked.set(message.id, session);
+      this.deliveryWaits.owned(message.id, session);
+    }
     return session;
   }
 
@@ -12387,6 +12710,9 @@ export class InboxStore {
     if (message.taken_back_at) return message;
     const blocked = refused === undefined ? this.takeBackBlock(message) : refused;
     if (blocked) throw blocked;
+    const starts = this.startedBy(message.id);
+    if (starts.some((start) => !start.launch?.deleted_at)) throw new InboxError("cannot_take_back", "It started an agent that is still running.");
+    for (const start of starts) this.appendMessage({ ...start, taken_back_at: this.stamp() }, this.stamp());
     // The same answers as they went to the workers' agents, first: the cards open again on both sides.
     for (const { reply, held } of this.passedOnBy(message.id)) {
       if (reply) this.takeBack(reply);
@@ -12424,11 +12750,22 @@ export class InboxStore {
     return taken;
   }
 
+  /** The messages that carry this reply's words to the new agents it started. */
+  startedBy(replyId: string): InboxMessage[] {
+    const reply = this.messages.get(replyId);
+    return reply ? this.threadMessages(reply.thread_id).filter((m) => m.started_with?.reply === replyId && !m.started_with.own) : [];
+  }
+
   /** Why this message cannot be taken back now (refused, or an agent has it), or null: Take back's one rule. */
   private takeBackBlock(message: InboxMessage): InboxError | null {
     const refusal = inboxTakeBackRefusal(message, { comments: this.carriesComments(message.id), loneRoot: this.threadMessages(message.thread_id).every((m) => m.id === message.id) });
     if (refusal) return new InboxError("cannot_take_back", refusal);
-    const holder = this.holderOf(message);
+    let holder = this.holderOf(message);
+    for (const start of holder ? [] : this.startedBy(message.id)) {
+      // T3 Code and Orca are given the words as they start it.
+      const app = !!start.launch && (inboxLaunchInT3(start.launch) || inboxLaunchInOrca(start.launch)) && !(start.launch.deleted_at && !start.launch.session_ref);
+      holder ??= this.holderOf(start) ?? (app ? { by: "handed", session: start.to?.session ?? null, host: start.to?.host ?? null } : null);
+    }
     for (const { reply, held } of holder ? [] : this.passedOnBy(message.id)) {
       const sent = reply ? this.messages.get(reply) : undefined;
       const blocked = sent && !sent.taken_back_at ? this.takeBackBlock(sent) : null;
@@ -12519,13 +12856,17 @@ export class InboxStore {
       const id = queue[i]!;
       if (visited.has(id)) continue;
       visited.add(id);
-      const message = this.messages.get(id);
+      const message: InboxStoredMessage | undefined = this.messages.get(id);
       if (message?.author.kind !== "person" || isInboxNote(message) || message.taken_back_at) continue;
       for (const earlier of this.repliesRepeatedBy(message)) if (!visited.has(earlier)) queue.push(earlier);
       const owner = reader !== null && this.isOwner(message, reader);
-      if (owner ? !!message.delivery || message.read_by_agent?.session === reader : !!message.read_by_agent || !!this.heldBy(message)) continue;
+      const known = owner ? !!message.delivery || message.read_by_agent?.session === reader : !!message.read_by_agent || !!this.heldBy(message);
+      const tag = reader === null || owner ? null : tagOf(message, reader);
+      const tagged = reader !== null && tag?.wakes === true && !tag.delivery && !message.read_by_tagged?.includes(reader);
+      if (known && !tagged) continue;
       const at = this.stamp();
-      this.appendMessage({ ...message, read_by_agent: { session: reader, at } }, at);
+      const next: InboxStoredMessage = { ...message, ...(known ? {} : { read_by_agent: { session: reader, at } }), ...(tagged ? { read_by_tagged: [...(message.read_by_tagged ?? []), reader] } : {}) };
+      this.appendMessage(next, at);
     }
   }
 
@@ -12595,14 +12936,15 @@ export class InboxStore {
     return tag ? { by: "handed", session: tag.session, host: tag.host } : null;
   }
 
-  heldBy(message: InboxMessage): InboxHolder | null {
+  /** `its`: only the agent the message is for counts, not one it tags, for Remove on one still starting. */
+  heldBy(message: InboxMessage, its = false): InboxHolder | null {
     if (message.delivery) return { by: "delivered", session: message.delivery.session, host: message.delivery.host };
-    // A coordinator's words for one session: neither another agent's read nor the thread's mark, which that or a later
-    // message moves, says that this one has them (`settledByMark`).
-    const own = message.coordinator_note && message.to ? message.to : null;
+    // For one session (a coordinator's words too): neither another agent's read nor the thread's mark, which that or a later message moves, says
+    // that this one has them (`settledByMark`).
+    const own = (its || message.coordinator_note) && message.to ? message.to : null;
     const read = message.read_by_agent;
     if (read && (!own || !read.session || read.session === own.session)) return { by: "read", session: read.session, host: null };
-    const tag = message.tags?.find((t) => t.delivery || t.read_at);
+    const tag = message.tags?.find((t) => (t.delivery || t.read_at) && (!its || t.session === own?.session));
     if (tag) return { by: tag.delivery ? "delivered" : "read", session: tag.session, host: tag.host };
     if (own) return this.unsure(message.id, own.session) ? { by: "handed", session: own.session, host: own.host } : null;
     const root = this.messages.get(message.thread_id);
@@ -12763,6 +13105,7 @@ export class InboxStore {
 
   /** Same oldest eligible wake as pendingReplies, without visiting unrelated message history. */
   pendingTidyWake(session: string): InboxMessage | undefined {
+    if (this.beingStopped(session)) return undefined;
     let oldest: InboxMessage | undefined;
     for (const id of this.tidyWakes) {
       const note = this.messages.get(id)!;
@@ -12826,6 +13169,8 @@ export class InboxStore {
     decision_ask?: unknown;
     /** Sent from Settings → Rows' ask box: the root carries `rows_ask`, and what the agent receives for it carries the Rows instructions. */
     rows_ask?: unknown;
+    /** The Inbox the window shows as it is sent (`placeNewThread` picks one when none is named). */
+    inbox?: unknown;
     /** "": a coordinator started with no goal (server inbox-compose.ts): the body is the Inbox's, for its agent only. Never from a request's body. */
     own_words?: "";
     /**
@@ -12866,14 +13211,16 @@ export class InboxStore {
       return { message, replayed: true };
     }
     if (!input.to) {
-      throw new InboxError("session_not_live", "That session is not live any more: nothing was sent. Pick a live session, or save it as a draft.");
+      throw new InboxError("session_not_live", "That session is not live any more: nothing was sent. Pick a live session, or keep it as a draft.");
     }
     // Words or files: a message of attached files alone (a long paste) is the person's too, as a reply of files is.
     if (!body && !(input.attachments && input.attachments.length > 0)) throw new InboxError("validation_error", "body: write a message.", { field: "body" });
     if (!this.projectsById.has(input.project_id)) throw new InboxError("project_not_found", `No project ${input.project_id}.`);
     threadName = this.freeThreadName(input.project_id, threadName, auto, input.thread_name_numbered === true);
+    const inbox = this.inboxes.asked(input.inbox);
     const at = this.stamp();
     const id = inboxId("msg");
+    if (inbox) this.inboxes.startIn(id, inbox);
     const message: InboxMessage = {
       id,
       project_id: input.project_id,
@@ -13150,6 +13497,8 @@ export class InboxStore {
       | { to: InboxAddressee; session_ref: string; delivered?: boolean; rebind?: true; lost?: true; rex?: InboxLaunchRecord["rex"]; t3?: InboxLaunchRecord["t3"]; orca?: InboxLaunchRecord["orca"]; inner?: InboxLaunchInner; not_full?: true }
       | { error: InboxLaunchError | null; rex?: InboxLaunchRecord["rex"]; t3?: InboxLaunchRecord["t3"]; orca?: InboxLaunchRecord["orca"] }
       | { deleted_at: string }
+      | { ending_at: string }
+      | { deleted_at: null; error: InboxLaunchError | null; stop_failed?: true; ended?: true }
       | { also_folders: string[] }
       | { skip_rm_prompts: boolean }
       | { clone: InboxLaunchClone; made_inode?: string | null }
@@ -13159,6 +13508,19 @@ export class InboxStore {
     const message = this.messages.get(messageId);
     if (!message?.launch) throw new InboxError("message_not_found", `No launched thread ${messageId}.`);
     if ("to" in outcome) return this.settleLaunchStarted(message, outcome);
+    // A start called off for a take-back that did not happen: its line is back.
+    // `ended`: its session is gone, so there is none to stop, and Try again starts a new one.
+    if ("deleted_at" in outcome && outcome.deleted_at === null) {
+      const { deleted_at: _deleted, ending_at: _ending, stop_failed: _failed, ...launch } = message.launch;
+      const next: InboxMessage = { ...message, launch: { ...launch, error: outcome.error, ...(outcome.ended ? { session_ref: null } : {}), ...(outcome.stop_failed ? { stop_failed: true } : {}) } };
+      this.appendMessage(next, this.stamp());
+      return next;
+    }
+    if ("ending_at" in outcome) {
+      const next: InboxMessage = { ...message, launch: { ...message.launch, ending_at: outcome.ending_at } };
+      this.appendMessage(next, this.stamp());
+      return next;
+    }
     if ("also_folders" in outcome) {
       const next: InboxMessage = { ...message, launch: { ...message.launch, also_folders: outcome.also_folders } };
       this.appendMessage(next, this.stamp());
@@ -13181,7 +13543,8 @@ export class InboxStore {
       return next;
     }
     if ("stopped" in outcome) {
-      const { stopped_by_person_at: _at, stopped_by_coordinator_at: _byCoordinator, stopped_by_command: _byCommand, held_reply: _held, ...rest } = message.launch;
+      const { stopped_by_person_at: _at, stopped_by_coordinator_at: _byCoordinator, stopped_by_command: _byCommand, held_reply: _held, ...was } = message.launch;
+      const { stop_failed: _failed, ...rest } = was;
       const stop = outcome.stopped;
       if (stop && rest.limit_pause) rest.limit_pause = { ...rest.limit_pause, phase: "cancelled" };
       const at = stop ? (stop.by === "person" ? { stopped_by_person_at: stop.at } : { stopped_by_coordinator_at: stop.at, ...(stop.by === "command" ? { stopped_by_command: true as const } : {}) }) : null;
@@ -13192,12 +13555,13 @@ export class InboxStore {
     // A clone's folder: a new identity when the Inbox made it again, or none (`null`) once it is gone or no longer
     // the Inbox's, so a later Cancel never removes a folder made at that path since.
     const { made_folder: _madeFolder, made_inode: _madeInode, ...unmade } = message.launch;
+    const { ending_at: _ending, ...kept } = message.launch;
     const next: InboxMessage =
       "clone" in outcome
         ? { ...message, launch: { ...(outcome.made_inode === null ? unmade : message.launch), clone: outcome.clone, ...(outcome.made_inode ? { made_folder: true as const, made_inode: outcome.made_inode } : {}) } }
         : "error" in outcome
           ? { ...message, launch: { ...message.launch, error: outcome.error, ...withPicks(message.launch, outcome) } }
-          : { ...message, launch: { ...message.launch, deleted_at: outcome.deleted_at } };
+          : { ...message, launch: { ...kept, deleted_at: outcome.deleted_at } };
     this.appendMessage(next, this.stamp());
     return next;
   }
@@ -13225,6 +13589,7 @@ export class InboxStore {
       launch: { ...(outcome.lost ? begun : outcome.not_full ? notFull : message.launch!), session: outcome.to.session, session_ref: outcome.session_ref, error: null, ...(outcome.lost ? { lost_sessions: [...(message.launch!.lost_sessions ?? []), inboxLaunchedSession(message)!] } : {}), ...withPicks(message.launch!, outcome), ...(outcome.inner ? { inner: outcome.inner } : {}) },
       ...(delivered ? { delivery: { state: "delivered" as const, host: outcome.to.host, session: outcome.to.session, at } } : {}),
     };
+    this.moveAgentName(message, outcome.to.session, outcome.lost === true);
     this.appendMessage(next, at);
     if (delivered) this.markAgentChecked(message.thread_id, this.messageSeq.get(message.id) ?? 0, at, outcome.to.session);
     if (next.handoff && !message.handoff) this.moveUnreadTo(next, next.handoff.from?.session ?? null);
@@ -13247,6 +13612,14 @@ export class InboxStore {
     return next;
   }
 
+  /** The session a start got, or the one in a lost one's place, has the name of the agent it is. */
+  private moveAgentName(message: InboxMessage, to: string, lost: boolean): void {
+    const kept = this.messages.get(message.thread_id)?.agent_names;
+    if (!kept) return;
+    const from = [message.to?.session, `launch:${message.launch!.id}`, inboxLaunchedSession(message)].find((session) => !!session && session !== to && kept.some((one) => one.session === session));
+    if (from) this.writeAgentNames(message.thread_id, agentNameMoved(kept, from, to, lost && !from.startsWith("launch:")));
+  }
+
   /**
    * What waits for a session whose conversation was lost goes to the one in its place, in order: in its launch's thread
    * and in any other, also where it was only tagged. Also what comes for the old one later: an answer to what it wrote.
@@ -13259,7 +13632,7 @@ export class InboxStore {
     if (!root?.to || !lost || root.launch!.session !== root.to.session) return;
     const to = { host: root.to.host, session: root.to.session };
     for (const session of lost) {
-      const waiting = this.pendingReplies(session).filter((m) => m.id !== root.id && isPersonAuthor(m.author) && !this.ghostParents.has(m.thread_id) && !(m.launch && this.isOwner(m, session)) && !m.moved_note && m.ship_note?.kind !== "stop" && m.coordinator_note?.kind !== "switch" && !this.unsure(m.id, session));
+      const waiting = this.pendingReplies(session).filter((m) => m.id !== root.id && isPersonAuthor(m.author) && !this.ghostParents.has(m.thread_id) && !(m.launch && this.isOwner(m, session)) && !m.moved_note && m.ship_note?.kind !== "stop" && m.ship_note?.kind !== "done" && m.coordinator_note?.kind !== "switch" && !this.unsure(m.id, session));
       const byThread = new Map<string, InboxMessage[]>();
       for (const message of waiting) byThread.set(message.thread_id, [...(byThread.get(message.thread_id) ?? []), message]);
       for (const [thread, list] of byThread) {
@@ -13321,7 +13694,13 @@ export class InboxStore {
     return [...this.launches().roots];
   }
 
-  private launches(): { roots: InboxMessage[]; runs: InboxMessage[] } {
+  /** Take back is ending this session's agent (`ending_at`): it is handed nothing, from any thread, until the stop
+   * ends or fails. What it is owed (`owedTo`, `hiddenByMark`) stays owed, so a read meanwhile never settles a reply unshown. */
+  beingStopped(session: string): boolean {
+    return this.launches().stopping.has(session);
+  }
+
+  private launches(): NonNullable<InboxStore["launchesRead"]> {
     if (this.launchesRead?.seq === this.launchesSeq) return this.launchesRead;
     const roots = [...this.launchedRootIds].flatMap((id) => {
       const message = this.messages.get(id);
@@ -13332,7 +13711,7 @@ export class InboxStore {
       const message = this.messages.get(id);
       return message ? [message] : [];
     });
-    this.launchesRead = { seq: this.launchesSeq, roots, runs };
+    this.launchesRead = { seq: this.launchesSeq, roots, runs, stopping: new Set(roots.filter((m) => m.launch!.ending_at).map(inboxLaunchedSession)) };
     return this.launchesRead;
   }
 
@@ -13353,9 +13732,25 @@ export class InboxStore {
     return { run: (lines?.run && this.messages.get(lines.run)) || null, due: lines?.due ?? null };
   }
 
-  /** The routines not deleted, oldest first. */
-  scheduledThreads(): InboxScheduledThread[] {
-    return [...this.scheduledById.values()].filter((record) => !record.deleted_at).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  /** What changes Inbox with a thread or a routine (placement.ts `move`). */
+  private goesWith(id: string): string[] {
+    const record = this.scheduledThread(id);
+    if (record?.triggers?.length) return this.threadIds("all").filter((thread) => this.messages.get(thread)?.super_event?.super_id === id);
+    if (record) return record.thread_id ? [record.thread_id] : [];
+    if (!this.isThreadRoot(id)) return [];
+    const routines = [...this.scheduledById.values()].filter((one) => !one.deleted_at && !one.triggers?.length && one.thread_id === id);
+    return [...routines, ...[...this.cards.values()].filter((card) => !card.moved_to && card.threads.length === 1 && card.threads[0] === id)].map((one) => one.id);
+  }
+
+  /** The routines and super threads of `inbox` not deleted, oldest first. */
+  scheduledThreads(inbox: InboxScope): InboxScheduledThread[];
+  scheduledThreads(inbox: InboxScope = "all"): InboxScheduledThread[] {
+    return [...this.scheduledById.values()].filter((record) => !record.deleted_at && (inbox === "all" || this.scheduledInbox(record) === inbox)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+
+  /** A routine is where its one thread is; with none yet, and a super thread (it has many), where it was made or moved to. */
+  scheduledInbox(record: InboxScheduledThread): InboxBoxId {
+    return this.inboxes.inboxOf(!record.triggers?.length && record.thread_id && this.isThreadRoot(record.thread_id) ? record.thread_id : record.id);
   }
 
   scheduledThread(id: string): InboxScheduledThread | null {
@@ -13379,8 +13774,9 @@ export class InboxStore {
     return this.inLogOrder(this.messageIndexes.scheduledChanges.get(id) ?? []);
   }
 
-  /** One snapshot of a routine (its own file in the inbox folder, on the one seq). */
-  putScheduledThread(record: InboxScheduledThread): InboxScheduledThread {
+  /** One snapshot of a routine (its own file in the inbox folder, on the one seq). `inbox`: where a new one starts; none: with the agent that made it. */
+  putScheduledThread(record: InboxScheduledThread, inbox: InboxBoxId | null = null): InboxScheduledThread {
+    if (!this.scheduledById.has(record.id)) this.inboxes.startIn(record.id, inbox ?? this.inboxes.startsFor(record.made_by?.session ?? null));
     this.write(null, { v: INBOX_RECORD_VERSION, seq: this.seq + 1, at: record.updated_at, kind: "scheduled", id: record.id, record });
     return record;
   }
@@ -13519,7 +13915,7 @@ export class InboxStore {
   /** `latestAgentMessages` from every message: the index's check. */
   private scanLatestAgentMessages(): Map<string, InboxMessage> {
     const latest = new Map<string, { message: InboxMessage; seq: number }>();
-    for (const message of this.streamMessages()) {
+    for (const message of this.streamMessages("all")) {
       if (!isAgentAuthor(message.author) || !message.author.session) continue;
       const seq = this.messageSeq.get(message.id) ?? 0;
       const known = latest.get(message.author.session);
@@ -13647,7 +14043,7 @@ export class InboxStore {
     let value: InboxTurnLast | null = null;
     for (let i = ids.length - 1; i >= 0; i--) {
       const message = this.messages.get(ids[i]!);
-      if (!message || message.moved_note || message.ship_note?.kind === "stop") continue;
+      if (!message || message.moved_note || message.ship_note?.kind === "stop" || message.ship_note?.kind === "done") continue;
       value = { person: message.author.kind === "person", to: message.to?.session ?? null, scheduledRun: !!message.scheduled_run };
       break;
     }
@@ -14020,7 +14416,7 @@ export class InboxStore {
     const kept = previous && !input.correction ? keepCorrections(previous, checked.steps, history) : [];
     const receipt = (list: InboxSteps | null) => list && kept.length ? { ...list, kept } : list;
     if (previous ? sameInboxSteps(previous.steps, checked.steps) : checked.steps.length === 0) {
-      if (previous && !input.correction && inboxStepsLeftOpen(previous, Date.parse(at))) this.writeSteps({ ...previous, checked_at: at }, history);
+      if (previous && !input.correction && inboxStepsCheckedAgain(previous, Date.parse(at))) this.writeSteps({ ...previous, checked_at: at }, history);
       return { record: receipt(previous), changed: false };
     }
     const record: InboxSteps = {
@@ -14220,6 +14616,7 @@ export class InboxStore {
     const turnedOn = record.on && !this.swarmsByThread.get(record.thread_id)?.on;
     const next: InboxSwarmRecord = { ...record, updated_at: at, ...(turnedOn ? { on_seq: seq } : {}) };
     this.write(project, { v: INBOX_RECORD_VERSION, seq, at, kind: "swarm", id: next.id, record: next });
+    this.inboxes.swarmJoined(next.thread_id);
     return next;
   }
 
@@ -14236,7 +14633,7 @@ export class InboxStore {
   }
 
   /** Words in a ghost thread, an agent's or the person's, for the members `to` names (one tag each). */
-  writeGhostMessage(ghostId: string, author: InboxMessage["author"], body: string, to: InboxTag[], key: string | null = null): InboxMessage {
+  writeGhostMessage(ghostId: string, author: InboxMessage["author"], body: string, to: InboxTag[], key: string | null = null, attachments: InboxAttachment[] = []): InboxMessage {
     const root = this.messages.get(ghostId);
     if (!root || !this.ghostParents.has(ghostId)) throw new InboxError("thread_not_found", `No ghost thread ${ghostId}.`);
     // A held `swarm say` from a linked computer sent again (its answer was lost): the words it wrote, once.
@@ -14248,7 +14645,7 @@ export class InboxStore {
       throw new InboxError("not_in_swarm", "Only a member of the swarm writes in its ghost thread.");
     }
     const at = this.stamp();
-    const message: InboxMessage = { id: inboxId("msg"), project_id: root.project_id, thread_id: ghostId, reply_to: ghostId, author, subject: null, body, created_at: at, resolved_at: null, idempotency_key: key, ...(to.length > 0 ? { tags: to } : {}) };
+    const message: InboxMessage = { id: inboxId("msg"), project_id: root.project_id, thread_id: ghostId, reply_to: ghostId, author, subject: null, body, created_at: at, resolved_at: null, idempotency_key: key, ...(to.length > 0 ? { tags: to } : {}), ...(attachments.length > 0 ? { attachments } : {}) };
     this.appendMessage(message, at);
     return message;
   }
@@ -14468,7 +14865,7 @@ export class InboxStore {
     threadId: string,
     key: string,
     /** `read_at`: when another thread's coupling read it (a state copied from there keeps its time). */
-    read: { state: InboxThreadPullState; title: string | null; base: string | null; head: string | null; read_at?: string | null },
+    read: { state: InboxThreadPullState; title: string | null; base: string | null; head: string | null; read_at?: string | null; ended_at?: string | null },
   ): InboxThreadPull | null {
     const root = this.messageThread(threadId) ?? threadId;
     const prev = this.pullsById.get(`${root}:${key}`);
@@ -14477,13 +14874,17 @@ export class InboxStore {
     const title = read.title ?? prev.title;
     const base = read.base ?? prev.base;
     const head = read.head ?? prev.head;
-    if (prev.state === read.state && prev.title === title && prev.base === base && prev.head === head) return null;
+    const over = read.state === "merged" || read.state === "closed";
+    const kept = over && prev.state === read.state ? prev.ended_at : undefined;
+    const endedAt = !over || read.ended_at === undefined ? kept : (isoOrNull(read.ended_at) ?? kept ?? null);
+    if (prev.state === read.state && prev.title === title && prev.base === base && prev.head === head && prev.ended_at === endedAt) return null;
     const project = this.projectsById.get(prev.project_id);
     if (!project) return null;
     const at = this.now().toISOString();
-    // A merged or closed PR keeps the time it ended: a later title or branch change does not move it (the Done pile's end).
-    const ended = prev.state === read.state && (prev.state === "merged" || prev.state === "closed") && prev.read_at !== null;
-    const record: InboxThreadPull = { ...prev, state: read.state, title, base, head, read_at: ended ? prev.read_at : (read.read_at ?? at) };
+    // A merged or closed PR keeps when it was first read so: a later title or branch change does not move it.
+    const ended = prev.state === read.state && over && prev.read_at !== null;
+    const { ended_at: _was, ...rest } = prev;
+    const record: InboxThreadPull = { ...rest, state: read.state, title, base, head, read_at: ended ? prev.read_at : (read.read_at ?? at), ...(endedAt === undefined ? {} : { ended_at: endedAt }) };
     this.write(project, { v: INBOX_RECORD_VERSION, seq: this.seq + 1, at, kind: "thread_pull", id: record.id, record });
     return record;
   }
@@ -14534,14 +14935,17 @@ export class InboxStore {
 
   /** A card as readers get it: only the linked threads that still exist, and the seq of its last write. */
   cardWire(card: InboxCard): InboxCardWire {
-    const threads = card.threads.filter((id) => this.isThreadRoot(id));
+    const inbox = this.inboxes.inboxOf(card.id);
+    // A link to a thread of another Inbox stays on the record and shows again when they are in one.
+    const threads = card.threads.filter((id) => this.isThreadRoot(id) && this.inboxes.holds(inbox, id));
     // A combined project's cards read the project it went into, as its rows do. The record keeps its own.
     // A card whose initiative was deleted reads as in none (the record keeps the id, for its history).
     // A raw line an older Inbox wrote has no field: it reads the initiative the store kept (apply carries it).
     const held = card.initiative === undefined ? this.cards.get(card.id)?.initiative : card.initiative;
-    const initiative = held ? (this.initiativesById.get(held)?.deleted_at === null ? held : null) : null;
+    const tag = held ? this.initiativesById.get(held) : undefined;
+    const initiative = tag?.deleted_at === null && (tag.inbox ?? INBOX_FIRST_ID) === inbox ? tag.id : null;
     const priority = card.priority === undefined ? this.cards.get(card.id)?.priority : card.priority;
-    return { ...card, project_id: this.canonicalProjectId(card.project_id), threads, initiative, ...(priority === undefined ? {} : { priority }), heard_seq: this.cardHeardSeq.get(card.id) ?? 0, ...(card.sent ? { picked_up: this.cardPickedUp(card) } : {}) };
+    return { ...card, project_id: this.canonicalProjectId(card.project_id), threads, initiative, ...(priority === undefined ? {} : { priority }), heard_seq: this.cardHeardSeq.get(card.id) ?? 0, ...(card.sent ? { picked_up: this.cardPickedUp(card) } : {}), ...this.inboxes.placeOf(card.id, inbox) };
   }
 
   // ─────────────────────────── initiatives ───────────────────────────
@@ -14561,8 +14965,32 @@ export class InboxStore {
    * millisecond keep the order they were made in (the map's: the log's seq order on load), never their ids', whose
    * random part sorts them either way.
    */
-  initiatives(): InboxInitiative[] {
-    return [...this.initiativesById.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  initiatives(inbox: InboxScope): InboxInitiative[];
+  initiatives(inbox: InboxScope = "all"): InboxInitiative[] {
+    return this.madeIn(inbox).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+
+  private madeIn(inbox: InboxScope): InboxInitiative[] {
+    const all = [...this.initiativesById.values()];
+    return inbox === "all" ? all : all.filter((tag) => (tag.inbox ?? INBOX_FIRST_ID) === inbox);
+  }
+
+  /** Every live tag of the Inboxes there are, oldest first: a deleted Inbox's wait for its Undo. */
+  shownTags(): InboxInitiative[] {
+    return this.initiatives("all").filter((tag) => tag.deleted_at === null && (!tag.inbox || this.inboxes.places.stands(tag.inbox) === tag.inbox));
+  }
+
+  /** The live tag this one reads as: itself, or, its Inbox deleted or joined to another, the one of its name where its threads went. */
+  shownTag(id: string): string | null {
+    const tag = this.initiativesById.get(id);
+    if (!tag || tag.deleted_at !== null) return null;
+    const inbox = tag.inbox ? (this.inboxes.places.stands(tag.inbox) ?? INBOX_FIRST_ID) : INBOX_FIRST_ID;
+    return inbox === (tag.inbox ?? INBOX_FIRST_ID) ? id : (this.tagOfName(tag.name, inbox)?.id ?? null);
+  }
+
+  private tagOfName(name: string, inbox: InboxBoxId): InboxInitiative | undefined {
+    const key = inboxInitiativeNameKey(name);
+    return this.madeIn(inbox).find((tag) => tag.deleted_at === null && inboxInitiativeNameKey(tag.name) === key);
   }
 
   initiative(id: string): InboxInitiative | null {
@@ -14575,15 +15003,19 @@ export class InboxStore {
     return found;
   }
 
+  /** A live tag of that Inbox. */
+  private tagIn(id: unknown, inbox: InboxBoxId): InboxInitiative {
+    const tag = this.liveInitiative(id);
+    if ((tag.inbox ?? INBOX_FIRST_ID) !== this.inboxes.means(inbox)) throw new InboxError("initiative_not_found", `No initiative ${tag.id} in this Inbox.`, { field: "initiative" });
+    return tag;
+  }
+
   /** A name the person typed, one line; refused when a live initiative (not `self`) already has it, ignoring case. */
-  private initiativeName(value: unknown, self: string | null): string {
+  private initiativeName(value: unknown, self: string | null, inbox: InboxBoxId): string {
     const name = this.cardText(value, "name", INBOX_INITIATIVE_NAME_MAX);
     const key = inboxInitiativeNameKey(name);
-    for (const other of this.initiativesById.values()) {
-      if (other.id !== self && other.deleted_at === null && inboxInitiativeNameKey(other.name) === key) {
-        throw new InboxError("initiative_exists", `There is already a tag named ${other.name}.`, { field: "name", initiative_id: other.id });
-      }
-    }
+    const other = this.madeIn(inbox).find((tag) => tag.id !== self && tag.deleted_at === null && inboxInitiativeNameKey(tag.name) === key);
+    if (other) throw new InboxError("initiative_exists", `There is already a tag named ${other.name}.`, { field: "name", initiative_id: other.id });
     return name;
   }
 
@@ -14591,45 +15023,54 @@ export class InboxStore {
     this.write(null, { v: INBOX_RECORD_VERSION, seq: this.seq + 1, at, kind: "initiative", id: record.id, record });
   }
 
-  /** A new initiative, named `name`: the person's, or an agent's by command (`plannotator inbox initiatives create`), recorded as that agent's. */
-  createInitiative(input: { name: unknown; by: InboxAuthor }): InboxInitiative {
-    const name = this.initiativeName(input.name, null);
-    return this.appendNewInitiative(name, input.by);
+  /** A new initiative, named `name`: the person's, or an agent's by command (`plannotator inbox initiatives create`), recorded as that agent's. `inbox`: where (none: the first). */
+  createInitiative(input: { name: unknown; by: InboxAuthor; inbox?: unknown }): InboxInitiative {
+    const inbox = input.inbox === undefined ? INBOX_FIRST_ID : isInboxBoxId(input.inbox) ? this.inboxes.places.stands(input.inbox) : null;
+    if (!inbox) throw new InboxError("inbox_not_found", "No such Inbox.", { field: "inbox" });
+    const name = this.initiativeName(input.name, null, inbox);
+    return this.appendNewInitiative(name, input.by, inbox);
   }
 
-  private appendNewInitiative(name: string, by: InboxAuthor): InboxInitiative {
+  /** `like`: the tag whose threads bring it here (`settleTags`); it has that one's colour. */
+  private appendNewInitiative(name: string, by: InboxAuthor, inbox: InboxBoxId, like?: string): InboxInitiative {
     const at = this.stamp();
-    const record: InboxInitiative = { id: inboxId("ini"), name, created_at: at, created_by: by, updated_at: at, deleted_at: null };
+    const record: InboxInitiative = { id: inboxId("ini"), name, created_at: at, created_by: by, updated_at: at, deleted_at: null, ...(inbox === INBOX_FIRST_ID ? {} : { inbox }), ...(like ? { moved_in: true } : {}) };
     this.appendInitiative(record, at);
-    this.giveTagColours();
+    const look = like ? this.tagLook(like) : undefined;
+    if (look) this.commitTagColours({ ...this.tagColourState, looks: new Map(this.tagColourState.looks).set(record.id, look) });
+    else this.giveTagColours();
     return record;
   }
 
   /**
-   * The live initiative a card tool's `initiative` means: its `ini_` id, or
+   * The live initiative of `inbox` a card tool's `initiative` means: its `ini_` id, or
    * its name, ignoring case, or else the first made with the same join key
    * (inboxInitiativeJoinKey). Null when none is, a stale id included.
    */
-  initiativeNamed(value: string): InboxInitiative | null {
-    return this.initiativeAnswering(value, inboxInitiativeJoinKey);
+  initiativeNamed(value: string, inbox: InboxBoxId = INBOX_FIRST_ID): InboxInitiative | null {
+    return this.initiativeAnswering(value, inboxInitiativeJoinKey, inbox);
   }
 
   /**
    * The live initiative `initiative_delete` means: its `ini_` id, or its name
    * ignoring case, spaces and a leading `#` only. Narrower than initiativeNamed:
-   * a card put in the wrong one can be moved, a deleted initiative cannot.
+   * a card put in the wrong one can be moved, a deleted initiative cannot. By name, one of the Inboxes `session` is in.
    */
-  initiativeToDelete(value: string): InboxInitiative | null {
-    return this.initiativeAnswering(value, (name) => inboxInitiativeNameKey(inboxInitiativeBareName(name)).normalize("NFC").replace(/\s+/gu, ""));
+  initiativeToDelete(value: string, session: string | null): InboxInitiative | null {
+    for (const inbox of this.inboxes.lookIn(session)) {
+      const found = this.initiativeAnswering(value, (name) => inboxInitiativeNameKey(inboxInitiativeBareName(name)).normalize("NFC").replace(/\s+/gu, ""), inbox);
+      if (found) return found;
+    }
+    return null;
   }
 
   /** A live one by `ini_` id, else by name ignoring case, else the first made with `name`'s `key` (an empty key matches nothing). */
-  private initiativeAnswering(value: string, key: (name: string) => string): InboxInitiative | null {
+  private initiativeAnswering(value: string, key: (name: string) => string, inbox: InboxBoxId): InboxInitiative | null {
     const text = value.trim();
     const byId = isInboxInitiativeId(text) ? this.initiativesById.get(text) : undefined;
     if (byId?.deleted_at === null) return byId;
     // In the order they were made, as a tag reads them (`initiatives()` breaks a same-millisecond tie by random id).
-    const live = [...this.initiativesById.values()].filter((i) => i.deleted_at === null);
+    const live = this.madeIn(inbox).filter((i) => i.deleted_at === null);
     const name = text.replace(/\s+/g, " ");
     const exact = live.find((i) => inboxInitiativeNameKey(i.name) === inboxInitiativeNameKey(name));
     if (exact) return exact;
@@ -14649,11 +15090,11 @@ export class InboxStore {
    * here (one line, the length) and made by `initiativeOfPick` only once the card
    * write can no longer be refused, so a refused card leaves no initiative behind.
    */
-  private initiativePick(value: unknown): { id: string | null } | { make: string } | null {
+  private initiativePick(value: unknown, inbox: InboxBoxId): { id: string | null } | { make: string } | null {
     if (typeof value !== "string") throw new InboxError("validation_error", "initiative: a name, or \"\" for none.", { field: "initiative" });
     const text = value.trim();
     if (text === "" || text === '""' || text === "''") return { id: null };
-    const named = this.initiativeNamed(text);
+    const named = this.initiativeNamed(text, inbox);
     if (named) return { id: named.id };
     if (isInboxInitiativeId(text)) return null;
     const name = inboxInitiativeBareName(text);
@@ -14661,8 +15102,8 @@ export class InboxStore {
     return { make: this.cardText(name, "initiative", INBOX_INITIATIVE_NAME_MAX) };
   }
 
-  private initiativeOfPick(pick: { id: string | null } | { make: string }, by: InboxAuthor): string | null {
-    return "make" in pick ? this.appendNewInitiative(pick.make, by).id : pick.id;
+  private initiativeOfPick(pick: { id: string | null } | { make: string }, by: InboxAuthor, inbox: InboxBoxId): string | null {
+    return "make" in pick ? this.appendNewInitiative(pick.make, by, inbox).id : pick.id;
   }
 
   /**
@@ -14671,11 +15112,12 @@ export class InboxStore {
    */
   renameInitiative(id: string, name: unknown): InboxInitiative {
     const current = this.liveInitiative(id);
-    const next = this.initiativeName(name, current.id);
+    const next = this.initiativeName(name, current.id, current.inbox ?? INBOX_FIRST_ID);
     if (next === current.name) return current;
     if (inboxInitiativeTagKey(next) !== inboxInitiativeTagKey(current.name)) this.markTypedMembers(current.id);
     const at = this.stamp();
-    const record: InboxInitiative = { ...current, name: next, updated_at: at };
+    const { moved_in: _kept, ...own } = current;
+    const record: InboxInitiative = { ...own, name: next, updated_at: at };
     this.appendInitiative(record, at);
     return record;
   }
@@ -14698,7 +15140,7 @@ export class InboxStore {
     const current = isInboxInitiativeId(id) ? this.initiativesById.get(id) : undefined;
     if (!current) throw new InboxError("initiative_not_found", `No initiative ${id}.`, { field: "initiative" });
     if (current.deleted_at === null) return current;
-    this.initiativeName(current.name, current.id);
+    this.initiativeName(current.name, current.id, current.inbox ?? INBOX_FIRST_ID);
     const at = this.stamp();
     const record: InboxInitiative = { ...current, updated_at: at, deleted_at: null };
     this.appendInitiative(record, at);
@@ -14777,13 +15219,13 @@ export class InboxStore {
    * Answers whether any was given.
    */
   private giveTagColours(tell = true): boolean {
-    const live = this.initiatives().filter((tag) => tag.deleted_at === null);
+    const live = this.initiatives("all").filter((tag) => tag.deleted_at === null);
     const looks = this.tagColourState.looks;
     const missing = live.filter((tag) => !looks.has(tag.id));
     if (missing.length === 0) return false;
     const next = new Map(looks);
     for (const tag of missing) {
-      const used = live.flatMap((t) => (next.has(t.id) ? [inboxTagLookColour(next.get(t.id))] : []));
+      const used = live.flatMap((t) => (t.inbox === tag.inbox && next.has(t.id) ? [inboxTagLookColour(next.get(t.id))] : []));
       next.set(tag.id, { colour: inboxNextTagColour(used), by: "auto", at: tag.created_at });
     }
     const state = { ...this.tagColourState, looks: next };
@@ -14875,9 +15317,9 @@ export class InboxStore {
     marks.set(mark.tag, mark);
   }
 
-  /** The live tags, oldest first, and the one each tag key names (the first live one with it, as a sent tag reads). */
-  private liveTags(): { live: InboxInitiative[]; byKey: Map<string, string> } {
-    const live = this.initiatives().filter((i) => i.deleted_at === null);
+  /** The live tags of `inbox`, oldest first, and the one each tag key names (the first live one with it, as a sent tag reads). */
+  private liveTags(inbox: InboxBoxId): { live: InboxInitiative[]; byKey: Map<string, string> } {
+    const live = this.initiatives(inbox).filter((i) => i.deleted_at === null);
     const byKey = new Map<string, string>();
     for (const tag of live) {
       const key = inboxInitiativeTagKey(tag.name);
@@ -14913,20 +15355,23 @@ export class InboxStore {
       .map((tag) => tag.id);
   }
 
-  /** The live tags a thread is in, oldest tag first. */
+  /** The live tags of its Inbox a thread is in, oldest tag first. */
   threadTags(threadId: string): string[] {
     if (!this.isThreadRoot(threadId)) return [];
     if (!this.threadTagMarks.has(threadId) && !this.personTagMessages.get(threadId)?.size) return [];
-    return this.threadTagsWith(threadId, this.liveTags());
+    return this.threadTagsWith(threadId, this.liveTags(this.inboxes.inboxOf(threadId)));
   }
 
   /** Every thread in at least one live tag, with its tags (oldest tag first): the list model's rows carry them. */
   allThreadTags(): Map<string, string[]> {
     const out = new Map<string, string[]>();
-    const tags = this.liveTags();
-    if (tags.live.length === 0) return out;
+    if (this.initiativesById.size === 0) return out;
+    const byInbox = new Map<InboxBoxId, ReturnType<InboxStore["liveTags"]>>();
     for (const threadId of new Set([...this.threadTagMarks.keys(), ...this.personTagMessages.keys()])) {
       if (!this.isThreadRoot(threadId)) continue;
+      const inbox = this.inboxes.inboxOf(threadId);
+      let tags = byInbox.get(inbox);
+      if (!tags) byInbox.set(inbox, (tags = this.liveTags(inbox)));
       const ids = this.threadTagsWith(threadId, tags);
       if (ids.length > 0) out.set(threadId, ids);
     }
@@ -14959,7 +15404,7 @@ export class InboxStore {
    */
   setThreadTag(threadId: string, tagId: unknown, on: boolean): string[] {
     if (!this.isThreadRoot(threadId)) throw new InboxError("thread_not_found", `No thread ${threadId}.`);
-    const tag = this.liveInitiative(tagId);
+    const tag = this.tagIn(tagId, this.inboxes.inboxOf(threadId));
     if (this.threadTags(threadId).includes(tag.id) === on) return this.threadTags(threadId);
     this.commitThreadTagMarks([{ thread_id: threadId, tag: tag.id, on, seq: this.seq, at: this.stamp() }]);
     return this.threadTags(threadId);
@@ -14982,30 +15427,74 @@ export class InboxStore {
   setThreadTagNamed(threadId: string, name: unknown, on: boolean): string[] {
     if (!this.isThreadRoot(threadId)) throw new InboxError("thread_not_found", `No thread ${threadId}.`);
     const text = this.cardText(name, "name", INBOX_INITIATIVE_NAME_MAX);
-    const key = inboxInitiativeNameKey(text);
-    const found = [...this.initiativesById.values()].find((tag) => tag.deleted_at === null && inboxInitiativeNameKey(tag.name) === key);
+    const inbox = this.inboxes.inboxOf(threadId);
+    const found = this.tagOfName(text, inbox);
     if (found) return this.setThreadTag(threadId, found.id, on);
     if (!on) return this.threadTags(threadId);
-    return this.setThreadTag(threadId, this.appendNewInitiative(text, { kind: "person" }).id, true);
+    return this.setThreadTag(threadId, this.appendNewInitiative(text, { kind: "person" }, inbox).id, true);
   }
 
   /** Before a rename that changes a tag's key: each thread in it only through a typed `#Name` gets an `on` mark. */
   private markTypedMembers(tagId: string): void {
-    const tags = this.liveTags();
+    const inbox = this.initiativesById.get(tagId)!.inbox ?? INBOX_FIRST_ID;
+    const tags = this.liveTags(inbox);
     const at = this.stamp();
     const marks: InboxThreadTagMark[] = [];
     for (const threadId of this.personTagMessages.keys()) {
-      if (!this.isThreadRoot(threadId) || this.threadTagMarks.get(threadId)?.get(tagId)?.on === true) continue;
+      if (!this.isThreadRoot(threadId) || !this.inboxes.holds(inbox, threadId) || this.threadTagMarks.get(threadId)?.get(tagId)?.on === true) continue;
       if (this.threadTagsWith(threadId, tags).includes(tagId)) marks.push({ thread_id: threadId, tag: tagId, on: true, seq: this.seq, at });
     }
     this.commitThreadTagMarks(marks);
+  }
+
+  /**
+   * The threads and cards leave one Inbox for another: each is there in the tags it showed here, by name, and in no other (one typed
+   * long ago and taken off never comes back). Tags missing there are made. The same again changes nothing.
+   */
+  private settleTags(items: readonly string[], from: InboxBoxId, to: InboxBoxId): void {
+    const at = this.stamp();
+    const marks: InboxThreadTagMark[] = [];
+    const carried = (tag: InboxInitiative): InboxInitiative => this.tagOfName(tag.name, to) ?? this.appendNewInitiative(tag.name, tag.created_by, to, tag.id);
+    for (const id of items) {
+      const card = this.cards.get(id);
+      const tag = card?.initiative ? this.initiativesById.get(card.initiative) : undefined;
+      if (card && tag?.deleted_at === null && (tag.inbox ?? INBOX_FIRST_ID) === from) this.appendCard({ ...card, initiative: carried(tag).id }, at);
+    }
+    const here = this.liveTags(from);
+    let there = this.liveTags(to);
+    for (const threadId of items) {
+      if (!this.isThreadRoot(threadId) || (!this.threadTagMarks.has(threadId) && !this.personTagMessages.get(threadId)?.size)) continue;
+      const shown = new Set(this.threadTagsWith(threadId, here));
+      const names = new Set<string>();
+      for (const tag of here.live) {
+        if (!shown.has(tag.id)) continue;
+        names.add(inboxInitiativeNameKey(tag.name));
+        carried(tag);
+        there = this.liveTags(to);
+      }
+      const has = new Set(this.threadTagsWith(threadId, there));
+      for (const tag of there.live) {
+        const on = names.has(inboxInitiativeNameKey(tag.name));
+        if (has.has(tag.id) !== on) marks.push({ thread_id: threadId, tag: tag.id, on, seq: this.seq, at });
+      }
+    }
+    this.commitThreadTagMarks(marks);
+  }
+
+  /** Threads left these Inboxes: a tag only they brought (`moved_in`), and nothing else uses, goes with them. */
+  private dropMovedInTags(inboxes: ReadonlySet<InboxBoxId>): void {
+    const brought = this.shownTags().filter((tag) => tag.moved_in && inboxes.has(tag.inbox ?? INBOX_FIRST_ID));
+    if (brought.length === 0) return;
+    const used = new Set([...this.allThreadTags().values(), ...readInboxProjectTags(this.dir).values()].flat());
+    for (const card of this.cards.values()) if (card.initiative) used.add(card.initiative);
+    for (const tag of brought) if (!used.has(tag.id)) this.deleteInitiative(tag.id);
   }
 
   /** The person put a card in an initiative, or took it out of one (null): one card line, a history entry. */
   setCardInitiative(id: string, initiative: unknown, by: InboxAuthor): InboxCard {
     if (by.kind !== "person") throw new InboxError("initiative_person_only", "Only the person puts a card in an initiative.");
     const card = this.cardToWrite(id);
-    const next = initiative === null ? null : this.liveInitiative(initiative).id;
+    const next = initiative === null ? null : this.tagIn(initiative, this.inboxes.inboxOf(id)).id;
     const now = this.cardWire(card).initiative ?? null;
     if (next === now) return card;
     const at = this.stamp();
@@ -15022,9 +15511,8 @@ export class InboxStore {
     if (by.kind !== "person") throw new InboxError("initiative_person_only", "Only the person puts a card in an initiative.");
     this.cardToWrite(id);
     const text = this.cardText(name, "name", INBOX_INITIATIVE_NAME_MAX);
-    const key = inboxInitiativeNameKey(text);
-    const found = [...this.initiativesById.values()].find((tag) => tag.deleted_at === null && inboxInitiativeNameKey(tag.name) === key);
-    return this.setCardInitiative(id, (found ?? this.appendNewInitiative(text, by)).id, by);
+    const inbox = this.inboxes.inboxOf(id);
+    return this.setCardInitiative(id, (this.tagOfName(text, inbox) ?? this.appendNewInitiative(text, by, inbox)).id, by);
   }
 
   /**
@@ -15034,7 +15522,7 @@ export class InboxStore {
    */
   markCardDropsSeen(projectIds: ReadonlySet<string> | null = null, cardIds: ReadonlySet<string> | null = null): InboxCard[] {
     const marked: InboxCard[] = [];
-    for (const card of this.listCards({ projectIds, columns: new Set(["dropped"]) })) {
+    for (const card of this.listCards({ inbox: "all", projectIds, columns: new Set(["dropped"]) })) {
       if (!isInboxCardDropUnseen(card)) continue;
       // Only the drops the person was shown (the window names them): one that landed after the page drew stays unseen.
       if (cardIds && !cardIds.has(card.id)) continue;
@@ -15050,11 +15538,12 @@ export class InboxStore {
    * Cards in the Board's column order, then the latest move first. Filters:
    * the projects; the columns; the agent session a card belongs to.
    */
-  listCards(filter: { projectIds?: ReadonlySet<string> | null; columns?: ReadonlySet<InboxCardColumn> | null; agentSession?: string | null } = {}): InboxCard[] {
+  listCards(filter: { inbox: InboxScope; projectIds?: ReadonlySet<string> | null; columns?: ReadonlySet<InboxCardColumn> | null; agentSession?: string | null }): InboxCard[];
+  listCards(filter: { inbox?: InboxScope; projectIds?: ReadonlySet<string> | null; columns?: ReadonlySet<InboxCardColumn> | null; agentSession?: string | null } = {}): InboxCard[] {
     const out: InboxCard[] = [];
     const heads = filter.projectIds ? new Set([...filter.projectIds].map((id) => this.canonicalProjectId(id))) : null;
     for (const card of this.cards.values()) {
-      if (card.moved_to) continue;
+      if (card.moved_to || !this.inboxes.holds(filter.inbox, card.id)) continue;
       // A card the person sent it is an agent's own whatever its project is.
       const given = !!filter.agentSession && card.sent?.to.kind === "agent" && card.sent.to.session === filter.agentSession;
       if (heads && !given && !heads.has(this.canonicalProjectId(card.project_id))) continue;
@@ -15204,6 +15693,8 @@ export class InboxStore {
     initiative?: unknown;
     /** The card tool's `initiative` (anyone, agents included): a name, matched or made (initiativePick); `""` is none. */
     initiative_name?: unknown;
+    /** The Inbox whose Board the person made it on; none: its thread's, else its tag's, else its agent's. */
+    inbox?: unknown;
   }): { card: InboxCard; replayed: boolean; tag_decided?: true } {
     const project = this.projectsById.get(input.project_id);
     if (!project) throw new InboxError("project_not_found", `No project ${input.project_id}.`);
@@ -15220,6 +15711,10 @@ export class InboxStore {
     const target = sending ? this.cardSendTarget(project.id, input.send_thread_id) : null;
     const threads = this.cardThreads(input.threads ?? [], project.id);
     if (target && !threads.includes(target.thread)) threads.push(target.thread);
+    const inbox =
+      this.inboxes.asked(input.inbox) ??
+      (threads.length > 0 ? this.inboxes.realInboxOf(threads[0]!) : initiativeById ? (this.initiativesById.get(initiativeById)!.inbox ?? INBOX_FIRST_ID) : this.inboxes.startsFor(input.by.kind === "agent" ? input.by.session : null));
+    if (initiativeById) this.tagIn(initiativeById, inbox);
     // Made for a thread of a combined project: filed in that thread's folder, so an undo takes the card along.
     const owner = threads.length > 0 ? this.messages.get(threads[0]!)!.project_id : project.id;
     let titleValue = input.title;
@@ -15249,7 +15744,7 @@ export class InboxStore {
     }
     if (id !== null && this.cards.has(id)) throw new InboxError("card_exists", `Card ${id} is another card.`);
     // Checked here, after a replay answered (a retry makes no initiative), and made only just before the card is written.
-    const pick = givenName ? this.initiativePick(input.initiative_name) : null;
+    const pick = givenName ? this.initiativePick(input.initiative_name, this.inboxes.means(inbox)) : null;
     // An agent's card is work it took on (Todo), the person's an idea (Backlog).
     const column = input.column === undefined || input.column === null ? (byAgent ? "todo" : "backlog") : this.cardColumn(input.column);
     if (column === "dropped") throw new InboxError("validation_error", "column: a new card starts in a live column (or done), never dropped.", { field: "column" });
@@ -15265,8 +15760,8 @@ export class InboxStore {
     const notes = this.cardNotes(input.notes);
     // Made for a thread the person tagged (`#Shape`, approval "board-hashtags"): it starts in that initiative,
     // over an agent's name (none is made for it) or "". Only the person's own pick on New card holds.
-    const tagged = initiativeById === null ? this.threadTaggedInitiative(threads) : null;
-    const initiative = tagged ? null : pick ? this.initiativeOfPick(pick, input.by) : initiativeById;
+    const tagged = initiativeById === null ? this.threadTaggedInitiative(threads, this.inboxes.means(inbox)) : null;
+    const initiative = tagged ? null : pick ? this.initiativeOfPick(pick, input.by, this.inboxes.means(inbox)) : initiativeById;
     const at = this.stamp();
     const card: InboxCard = {
       id: id ?? inboxId("crd"),
@@ -15293,6 +15788,7 @@ export class InboxStore {
       ...(column === "done" && !target ? { done_prs: inboxCardDonePrs({ refs, prs }) } : {}),
       initiative,
     };
+    this.inboxes.startIn(card.id, inbox);
     this.appendCard(card, at);
     if (tagged) {
       // The tag is what decided it, unless the agent named that very one.
@@ -15402,8 +15898,8 @@ export class InboxStore {
     this.checkLinkCounts(threads.length, refs.length);
     const notes = input.notes === undefined ? card.notes : this.cardNotes(input.notes);
     // Made (when new) only now, with nothing left to refuse the card's write.
-    const pick = given(input.initiative_name) ? this.initiativePick(input.initiative_name) : null;
-    const picked = pick ? { initiative: this.initiativeOfPick(pick, input.by) } : {};
+    const pick = given(input.initiative_name) ? this.initiativePick(input.initiative_name, this.inboxes.inboxOf(card.id)) : null;
+    const picked = pick ? { initiative: this.initiativeOfPick(pick, input.by, this.inboxes.inboxOf(card.id)) } : {};
     const at = this.stamp();
     // Leaving a live column (or Done) for Dropped remembers it, so restoring goes back there.
     const asideFrom =
@@ -15438,7 +15934,7 @@ export class InboxStore {
     this.appendCard(next, at);
     // A thread the person tagged, linked now to a card in none: the card goes in that initiative.
     const added = threads.filter((thread) => !card.threads.includes(thread));
-    const tagged = added.length > 0 && this.cardWire(next).initiative === null ? this.threadTaggedInitiative(added) : null;
+    const tagged = added.length > 0 && this.cardWire(next).initiative === null ? this.threadTaggedInitiative(added, this.inboxes.inboxOf(card.id)) : null;
     if (tagged) return this.setCardInitiative(id, tagged, { kind: "person" });
     return this.cards.get(id) ?? next;
   }
@@ -15507,23 +16003,26 @@ export class InboxStore {
    * threads there are. Walks the index from its newest end and stops at `limit`: no sort, no message parsed,
    * so a tag used in thousands of threads costs the same as one used in a few.
    */
-  initiativeThreads(options: { limit?: number; linked?: (initiativeId: string) => ReadonlySet<string> | undefined } = {}): Record<string, { threads: string[]; total: number }> {
+  initiativeThreads(options: { inbox: InboxScope; limit?: number; linked?: (initiativeId: string) => ReadonlySet<string> | undefined }): Record<string, { threads: string[]; total: number }>;
+  initiativeThreads(options: { inbox?: InboxScope; limit?: number; linked?: (initiativeId: string) => ReadonlySet<string> | undefined } = {}): Record<string, { threads: string[]; total: number }> {
     const limit = options.limit ?? Infinity;
     const out: Record<string, { threads: string[]; total: number }> = {};
-    for (const initiative of this.initiativesById.values()) {
+    for (const initiative of this.madeIn(options.inbox ?? "all")) {
       if (initiative.deleted_at !== null) continue;
       const entry = this.tagThreads.get(inboxInitiativeTagKey(initiative.name));
       if (!entry || entry.latest.size === 0) continue;
+      const inbox = initiative.inbox ?? INBOX_FIRST_ID;
       const linked = options.linked?.(initiative.id);
       let total = entry.latest.size;
-      if (linked) for (const id of linked) if (entry.latest.has(id)) total--;
+      if (this.inboxes.places.active()) total = [...entry.latest.keys()].filter((id) => this.inboxes.holds(inbox, id)).length;
+      if (linked) for (const id of linked) if (entry.latest.has(id) && this.inboxes.holds(inbox, id)) total--;
       const threads: string[] = [];
       const seen = new Set<string>();
       for (let i = entry.order.length - 1; i >= 0 && threads.length < limit; i--) {
         const id = entry.order[i]!;
         if (seen.has(id)) continue;
         seen.add(id);
-        if (linked?.has(id)) continue;
+        if (linked?.has(id) || !this.inboxes.holds(inbox, id)) continue;
         // A delete reloads the store, so every indexed thread exists; checked anyway, cheaply.
         if (this.isThreadRoot(id)) threads.push(id);
       }
@@ -15539,18 +16038,18 @@ export class InboxStore {
    * each). A cancelled card stays as it is.
    */
   private tagThreadCards(threadId: string, words: string): void {
-    const tagged = inboxTaggedInitiative(words, [...this.initiativesById.values()]);
+    const tagged = inboxTaggedInitiative(words, this.madeIn(this.inboxes.inboxOf(threadId)));
     if (!tagged) return;
     for (const card of [...this.cards.values()]) {
-      if (card.moved_to || card.column === "dropped" || !card.threads.includes(threadId)) continue;
+      if (card.moved_to || card.column === "dropped" || !card.threads.includes(threadId) || this.inboxes.inboxOf(card.id) !== this.inboxes.inboxOf(threadId)) continue;
       if (this.cardWire(card).initiative === tagged.id) continue;
       this.setCardInitiative(card.id, tagged.id, { kind: "person" });
     }
   }
 
-  /** The initiative the person's latest tag in any of `threads` names (newest message first), or null. */
-  private threadTaggedInitiative(threads: readonly string[]): string | null {
-    const live = [...this.initiativesById.values()];
+  /** The initiative of `inbox` the person's latest tag in any of `threads` names (newest message first), or null. */
+  private threadTaggedInitiative(threads: readonly string[], inbox: InboxBoxId): string | null {
+    const live = this.madeIn(inbox);
     if (!live.some((i) => i.deleted_at === null)) return null;
     let best: { seq: number; id: string } | null = null;
     for (const thread of threads) {
@@ -15777,8 +16276,9 @@ export class InboxStore {
     const route = input.route as { key?: unknown; to?: unknown } | null | undefined;
     const to = readInboxCardRouteTo(route?.to);
     if (!to || typeof route?.key !== "string" || !/^[0-9a-f-]{36}$/.test(route.key)) throw new InboxError("validation_error", "route: who the card goes to, with its key.", { field: "route" });
-    const pick = input.initiative_name === undefined || input.initiative_name === null || input.initiative_name === "" ? null : this.initiativePick(input.initiative_name);
-    const initiative = pick ? this.initiativeOfPick(pick, person) : null;
+    const inbox = this.inboxes.asked(input.inbox) ?? this.inboxes.startsFor("session" in to ? to.session : null);
+    const pick = input.initiative_name === undefined || input.initiative_name === null || input.initiative_name === "" ? null : this.initiativePick(input.initiative_name, this.inboxes.means(inbox));
+    const initiative = pick ? this.initiativeOfPick(pick, person, this.inboxes.means(inbox)) : null;
     const at = this.stamp();
     const { history, ...origin } = from;
     const card: InboxCard = {

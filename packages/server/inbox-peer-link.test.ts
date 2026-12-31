@@ -370,9 +370,12 @@ describe("the list (rule 5)", () => {
       frames: [frame({ runs: ["msg_a"], steps: { msg_b: { stp_1: "working", stp_2: "idle" } } }), frame({ agents: true, runs: ["msg_c", "msg_a"], steps: { msg_b: { stp_1: "ended" } } })],
       threads: () => Response.json({ cursor: 3, sections: [{ threads: [{ thread_id: "msg_a" }] }] }),
     });
-    const { peer } = link(d.url, { onDeliveries: (change) => void told.push(change.moved) });
+    const atOnce: unknown[] = [];
+    const { peer } = link(d.url, { onDeliveries: (change) => void told.push(change.moved), onMoved: (threads) => void atOnce.push([told.length, ...threads]) });
     peer.start();
     await until("told", () => told.length === 1);
+    // A window showing one of them hears it before the list is read.
+    expect(atOnce).toEqual([[0, "msg_a"], [0, "msg_c", "msg_a"]]);
     expect(told).toEqual([{ runs: ["msg_a", "msg_c"], steps: { msg_b: { stp_1: "ended", stp_2: "idle" } } }]);
     peer.gridChanged();
     await until("told again", () => told.length === 2);
@@ -404,6 +407,16 @@ describe("the list (rule 5)", () => {
     expect(peer.list!.agents!.machine).toBe(B);
     expect(peer.list!.agents!.agents.length).toBe(INBOX_AGENTS_LISTED_MAX);
     expect(peer.list!.agents!.total).toBe(302);
+  });
+
+  test("a machine with more named sessions than are kept loses its oldest names, never its newest; a refused name takes no place", () => {
+    const { peer } = link("http://127.0.0.1:9");
+    const names = Object.fromEntries(Array.from({ length: 900 }, (_, i) => [`ses_${i}`, `Name ${i}`]));
+    const sent = { ...names, ses_refused: " ", ses_live: "Release notes" };
+    peer.acceptList({ cursor: 1, sections: [], session_labels: sent, session_titles: sent });
+    const newest = [...Object.keys(names).slice(-499), "ses_live"];
+    expect(Object.keys(peer.list!.session_labels)).toEqual(newest);
+    expect(Object.keys(peer.list!.session_titles)).toEqual(newest);
   });
 
   test("an older Inbox's list (no `rules`) says no rules, so nothing here is merged with it or taken out; a newer one's carries them and their stamp", () => {

@@ -576,6 +576,21 @@ const { args: rawArgs, origin: originFlag } = takeOriginFlag(process.argv.slice(
     );
   }
 }
+// `plannotator inbox join [<name>]` (inbox-join-command.ts). With one Inbox there is no such command: it goes on below, as any unknown word does.
+{
+  const args = rawArgs;
+  if (args[0] === "inbox" && args[1] === "join") {
+    const { runInboxJoinCommand } = await import("./inbox-join-command");
+    const joinDataDir = getPlannotatorDataDir();
+    const code = await runInboxJoinCommand(args.slice(2), {
+      cwd: process.env.PLANNOTATOR_CWD || process.cwd(),
+      env: process.env,
+      askAiChild: isAskAiChild(process.env),
+      ensureRunning: () => ensureInboxRunning(joinDataDir),
+    });
+    if (code !== null) process.exit(code);
+  }
+}
 // `plannotator inbox bring|quiet <event-id> --why "..."`: Super Threads reading-agent verdicts (inbox-super-verdict-command.ts).
 {
   const args = rawArgs;
@@ -620,6 +635,7 @@ const { args: rawArgs, origin: originFlag } = takeOriginFlag(process.argv.slice(
       await runInboxCoordinatorCommand(args.slice(args[1] === "coordinator" ? 2 : 1), {
         env: process.env,
         askAiChild: isAskAiChild(process.env),
+        cwd: process.env.PLANNOTATOR_CWD || process.cwd(),
         ensureRunning: () => ensureInboxRunning(coordinatorDataDir),
       }),
     );
@@ -1692,7 +1708,7 @@ if (args[0] === "sessions") {
   let rawPatch: string;
   let gitRef: string;
   let diffError: string | undefined;
-  let initialFingerprint: string | undefined;
+  let initialFingerprint: Awaited<ReturnType<typeof prepareLocalReviewDiff>>["fingerprint"];
   let initialFileIdentities: Record<string, string> | undefined;
   let gitContext: Awaited<ReturnType<typeof prepareLocalReviewDiff>>["gitContext"] | undefined;
   let prMetadata: Awaited<ReturnType<typeof fetchPR>>["metadata"] | undefined;
@@ -3033,7 +3049,7 @@ if (args[0] === "sessions") {
   let rawPatch: string;
   let gitRef: string;
   let diffError: string | undefined;
-  let initialFingerprint: string | undefined;
+  let initialFingerprint: Awaited<ReturnType<typeof prepareLocalReviewDiff>>["fingerprint"];
   let initialFileIdentities: Record<string, string> | undefined;
   let userDiffType: DiffType | WorkspaceDiffType | undefined;
   let gitContext: Awaited<ReturnType<typeof prepareLocalReviewDiff>>["gitContext"] | undefined;

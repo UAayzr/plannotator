@@ -58,6 +58,7 @@ import { cardProblem, refUnsupportedLine } from '@plannotator/core/problem-words
 import { loadRefCard, peekRefCard, refCardKnownMissing, refCardTarget } from '../utils/refCard';
 import { refCardActionFor, useRefCardActionVersion, type RefCardActionLink } from '../utils/refCardAction';
 import { REF_CARD_PROSE_ATTR, refCardClickOn, refCardClickPins, refUrlIsWhole } from '../utils/refCardClick';
+import { CopyLinkButton } from './CopyLinkButton';
 import { ProblemNotice } from './ProblemNotice';
 import { providedRefCardLabel, providedRefCardOnlyWithData, providedRefCardView } from '../utils/refCardProviders';
 import { RenderedMarkdown } from './RenderedMarkdown';
@@ -542,12 +543,28 @@ function SheetRow({ children }: { children: (closeIcon: boolean) => React.ReactN
   );
 }
 
+/**
+ * Copy link, at the right end of the card's first line, in the same place while it loads and when it failed. Drawn last
+ * in the card, so its first stop by the keyboard stays the description.
+ */
+function CopyRefLink({ url, of }: { url: string; of: string }) {
+  return (
+    <CopyLinkButton
+      url={url}
+      of={of}
+      className="absolute right-2.5 top-2 inline-flex h-6 w-6 items-center justify-center rounded-md bg-popover text-muted-foreground hover:bg-muted hover:text-foreground [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-2.5 [@media(pointer:coarse)]:after:content-['']"
+    />
+  );
+}
+
 export function RefCardView({ target, href, result, pinned, onClose, sheet, tight, action, recap }: RefCardViewProps) {
   // A provider's own card (utils/refCardProviders.ts).
   const Provided = providedRefCardView(target);
   if (Provided) return <Provided target={target} href={href} result={result} pinned={pinned} onClose={onClose} sheet={sheet} tight={tight} />;
   const repoName = `${target.owner}/${target.repo}`;
   const forge = forgeName(target.platform);
+  const url = result?.ok ? result.data.url : href;
+  const copy = <CopyRefLink url={url} of={forgeRefLabel(result?.ok ? result.data : target)} />;
   // A narrow phone: less padding, never a shorter word.
   const btn = sheet ? 'min-h-11 px-3 max-[379px]:px-2' : 'h-7 px-2.5';
   const buttons = (closeIcon: boolean) => (
@@ -582,7 +599,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
         </button>
       ) : null}
       <a
-        href={result?.ok ? result.data.url : href}
+        href={url}
         target="_blank"
         rel="noopener noreferrer"
         className={`${btn} inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 font-medium text-primary hover:bg-primary/15`}
@@ -608,9 +625,9 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
 
   if (result === undefined) {
     return (
-      <div aria-busy="true" data-ref-card-loading="">
+      <div className="relative" aria-busy="true" data-ref-card-loading="">
         <div className="px-3.5 pb-3 pt-3">
-          <div className="text-[11.5px] text-muted-foreground">
+          <div className="pr-7 text-[11.5px] text-muted-foreground">
             {repoName} · {forgeRefLabel(target)}
           </div>
           <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-muted" />
@@ -619,6 +636,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
           <div className="mt-1.5 h-3 w-11/12 animate-pulse rounded bg-muted/70" />
         </div>
         {footer()}
+        {copy}
       </div>
     );
   }
@@ -629,9 +647,9 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
     // requests page say. No answer at all (the route failed) claims nothing about the tool: a neutral line.
     const problem = result ? cardProblem(result, target) : null;
     return (
-      <div>
+      <div className="relative">
         <div className="px-3.5 pt-3">
-          <div className="text-[11.5px] text-muted-foreground">{repoName}</div>
+          <div className="pr-7 text-[11.5px] text-muted-foreground">{repoName}</div>
           <div className="mt-1 text-[13.5px] font-semibold text-foreground">
             {refKindName(target)} {forgeRefLabel(target)}
           </div>
@@ -651,6 +669,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
           </p>
         )}
         {footer()}
+        {copy}
       </div>
     );
   }
@@ -663,13 +682,13 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
   const together = !!tight && !sheet;
   const scroller = { 'data-ref-card-scroll': '', tabIndex: 0 };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         className={together ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'flex min-h-0 flex-1 flex-col'}
         {...(together ? { ...scroller, 'aria-label': `${refKindName(ref)} details` } : {})}
       >
         <div className="flex-none px-3.5 pt-3" data-ref-card-head="">
-          <div className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 pr-7 text-[11.5px] text-muted-foreground">
             <span className="truncate">{d.repo || repoName}</span>
             <span aria-hidden="true">·</span>
             <span className="flex-none">{timeAgo(d.createdAt)}打开</span>
@@ -781,6 +800,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
         </div>
       </div>
       {footer(commentForms(d.comments, !!pinned && !sheet))}
+      {copy}
     </div>
   );
 }
@@ -1028,6 +1048,9 @@ export function useRefHoverCards(
     };
     const onPointerDown = (e: PointerEvent) => {
       lastPointer.current = e.pointerType;
+      // A press ends the wait of a hover too.
+      if (openTimer.current !== null) window.clearTimeout(openTimer.current);
+      openTimer.current = null;
       // A press on a ref a click opens: its answer is asked now, so the click it ends in more often knows it (a ref
       // with no card then follows its link at once).
       const a = linkOf(e.target);
@@ -1035,7 +1058,8 @@ export function useRefHoverCards(
       if (a && target) void loadRefCard(a.href, target);
     };
     const onOver = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' || touchOnly()) return;
+      // `buttons`: a drag that selects words passes over the link, and rests on nothing.
+      if (e.pointerType === 'touch' || e.buttons || touchOnly()) return;
       const a = linkOf(e.target);
       const target = targetOf(a);
       if (!a || !target) return;
@@ -1344,4 +1368,4 @@ export function RefHoverCards({
 }
 
 // The card's parts, for a provider's own card (utils/refCardProviders.ts).
-export { Avatar as RefCardAvatar, SafeMarkdown as RefCardMarkdown, StateIcon as RefCardStateIcon, timeAgo as refCardTimeAgo };
+export { Avatar as RefCardAvatar, SafeMarkdown as RefCardMarkdown, CopyRefLink as RefCardCopyLink, StateIcon as RefCardStateIcon, timeAgo as refCardTimeAgo };

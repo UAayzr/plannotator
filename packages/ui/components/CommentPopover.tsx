@@ -12,7 +12,7 @@ import { SparklesIcon } from './SparklesIcon';
 import { PlanIcon } from './inbox-thread/planIcons';
 import { commentCardAimX, getCommentCardEnabled, getCommentCardLayout } from '../utils/commentCardPolicy';
 import { hasUnsavedCommentContent } from '../utils/commentContent';
-import { commentBoxDrafts, commentDraftEpoch, draftWriting, mayRestoreCommentDraft, noteCommentBox, noteCommentDraftSent, onCommentDraftsReset, spendCommentDraft, type DraftMark, type StoredCommentDraft } from '../utils/commentDraftStore';
+import { commentBoxDrafts, commentDraftEpoch, draftWriting, mayRestoreCommentDraft, noteCommentBox, noteCommentDraftSent, onCommentDraftsReset, openedBox, opensQuietly, spendCommentDraft, type DraftMark, type StoredCommentDraft } from '../utils/commentDraftStore';
 import { isCommentSubmitKey, isImeCompositionKey } from '../utils/commentSubmitKey';
 import { useConfigValue } from '../config/useConfig';
 import { useSkillReferenceAutocomplete } from '../hooks/useSkillReferenceAutocomplete';
@@ -487,7 +487,7 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
   keepAbove,
   within,
   zIndex,
-  autoFocus = true,
+  autoFocus: takesFocus = true,
 }) => {
   const visibleBounds = useVisibleViewportBounds(16);
   const coarsePointer = hasPrimaryCoarsePointer();
@@ -511,6 +511,11 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
   // A preference-driven dialog is never the forced kind.
   const forcedDialog = dialogIsForced && !prefersExpandedComposer;
   const [openedAt, setOpenedAt] = useState(commentDraftEpoch);
+  // Words put back while the person is on something else (`arrivingMark`).
+  const [quietKey] = useState(() => (opensQuietly(draftKey) ? draftKey : undefined));
+  const quiet = quietKey !== undefined && quietKey === draftKey;
+  const autoFocus = takesFocus && !quiet;
+  useEffect(() => openedBox(draftKey), [draftKey]);
   const [initialDraft] = useState(() => (draftKey ? draftStore.get(draftKey) : undefined));
   const ownOpening = useTypedOpening(anchorEl, initialText);
   const typed = typedOpening === undefined ? ownOpening : typedOpening;
@@ -569,7 +574,7 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
   const [cardGeo, setCardGeo] = useState<CommentCardGeometry | null>(null);
   const cardPhone = card && prefersExpandedComposer;
   const cardAim = useRef<number | null | undefined>(undefined);
-  if (cardAim.current === undefined) cardAim.current = card ? commentCardAimX() : null;
+  if (cardAim.current === undefined) cardAim.current = card && !quiet ? commentCardAimX() : null;
   // A layout effect, as the popover's position below: the textarea is there (and focused) before the next key.
   useLayoutEffect(() => {
     if (!card) return;
@@ -606,7 +611,7 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
   // Docked at the foot: the words the comment is about are scrolled up above the card, never left under it.
   const cardDocked = cardGeo?.docked ?? false;
   useEffect(() => {
-    if (!card || !cardDocked) return;
+    if (!card || !cardDocked || (quiet && !cardExpanded)) return;
     const frame = requestAnimationFrame(() => {
       const box = popoverRef.current?.getBoundingClientRect();
       const rect = cardAnchorRect(anchorEl, anchorRect);
@@ -932,7 +937,7 @@ export const CommentPopover: React.FC<CommentPopoverProps> = ({
   const mentionChips: ComposerMentionChips | null = useMemo(
     () =>
       mentionSource
-        ? { people: mentionChipPeople, tokenClassName: mentionTokenClassName }
+        ? { people: mentionChipPeople, tokenClassName: mentionTokenClassName, fullNames: mentionSource.fullNames }
         : null,
     [mentionSource, mentionChipPeople, mentionTokenClassName],
   );
